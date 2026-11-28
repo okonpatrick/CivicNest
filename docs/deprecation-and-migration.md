@@ -132,14 +132,11 @@ attach the following evidence to the release record:
 
 ## Focus-ring color migration
 
-The semantic-token taxonomy's deprecated `focus.ring.color` path is a live
-example of the staged replacement policy. The replacement paths,
-release ordering, unchanged legacy value, contrast comparison, independently
-owned consumer changes, migration checks, and recovery instructions are
-recorded in the [focus-ring migration record](./focus-ring-token-migration.md).
-The legacy path remains supported with its original value and behavior until
-the migration window and major-release removal gates are satisfied; consumers
-must not reinterpret it as either surface-specific replacement.
+The [focus-ring migration record](./focus-ring-token-migration.md) tracks the
+replacement-first source release. Its initial revision exposes the
+surface-specific tokens separately and preserves the existing taxonomy and
+path union. Deprecation and service migration are a subsequent phase; the old
+focus value must retain its meaning and behavior throughout that migration.
 
 ## Implemented example: `colorAccent` to `colorEmphasis`
 

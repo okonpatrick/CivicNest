@@ -1,5 +1,4 @@
-import { useState, type CSSProperties } from "react";
-import { civicNestSemanticTokenTaxonomy } from "@civicnest/design-tokens";
+import { useState } from "react";
 import { ServiceCard } from "@civicnest/ui";
 import { normalizeDisplayText } from "@civicnest/utils";
 import {
@@ -7,15 +6,6 @@ import {
   communityServicesSuccessDemoFixture,
   type CommunityServicesDemoFixture,
 } from "./demo-fixtures";
-
-type ServiceFocusStyle = CSSProperties & {
-  [key: `--cn-${string}`]: string;
-};
-
-const focusRingStyle: ServiceFocusStyle = {
-  "--cn-focus-ring-color":
-    civicNestSemanticTokenTaxonomy.focus.ring.colorOnLightSurface,
-};
 
 export function CommunityServicesModule() {
   const [fixture, setFixture] = useState<CommunityServicesDemoFixture>(
@@ -27,10 +17,7 @@ export function CommunityServicesModule() {
       title="Community services"
       description={normalizeDisplayText("Example community resources.")}
     >
-      <section
-        aria-labelledby="community-services-heading"
-        style={focusRingStyle}
-      >
+      <section aria-labelledby="community-services-heading">
         <h3 id="community-services-heading">Community resources</h3>
         {fixture.status === "error" ? (
           <p className="service-demo__error" role="alert">

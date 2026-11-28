@@ -7,13 +7,14 @@ CivicNest. The public semantic object is
 `civicNestSemanticTokenTaxonomy`, imported only from the package root:
 
 ```ts
-import { civicNestSemanticTokenTaxonomy } from "@civicnest/design-tokens";
+import {
+  civicNestFocusRingTokens,
+  civicNestSemanticTokenTaxonomy,
+} from "@civicnest/design-tokens";
 
 const textColor = civicNestSemanticTokenTaxonomy.color.text.primary;
-const lightSurfaceFocusColor =
-  civicNestSemanticTokenTaxonomy.focus.ring.colorOnLightSurface;
-const darkSurfaceFocusColor =
-  civicNestSemanticTokenTaxonomy.focus.ring.colorOnDarkSurface;
+const lightSurfaceFocusColor = civicNestFocusRingTokens.colorOnLightSurface;
+const darkSurfaceFocusColor = civicNestFocusRingTokens.colorOnDarkSurface;
 ```
 
 Services and shared UI depend on the semantic role and its type, not a raw
@@ -31,15 +32,15 @@ card and synthetic service modules. Add a token only for a demonstrated shared
 need, with an owner and reviewed semantic meaning; do not pre-build a complete
 design catalog.
 
-| Family             | Example paths                                                                                                                                                                                                                                                                                                                                                           | Intended meaning                                                                                                                                      |
-| ------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Color              | `color.text.primary`, `color.text.muted`, `color.surface.canvas`, `color.surface.card`, `color.surface.inverse`, `color.action.text`, `color.action.surface`, `color.border.emphasis`, `color.state.success`, `color.state.successBorder`, `color.state.warning`, `color.state.warningBorder`, `color.state.error`, `color.state.errorBorder`, `color.validation.error` | Content, action, light/dark surface, border, status, and validation roles; names describe purpose, not hue or palette index.                          |
-| Typography         | `typography.family.body`, `typography.size.body`, `typography.size.heading`, `typography.weight.semibold`, `typography.lineHeight.body`                                                                                                                                                                                                                                 | Shared text family, scale, weight, and line-height roles.                                                                                             |
-| Spacing            | `spacing.inline.regular`, `spacing.stack.relaxed`, `spacing.inset.card`                                                                                                                                                                                                                                                                                                 | Distances by relationship and density, independent of primitive scale numbers.                                                                        |
-| Sizing             | `sizing.icon.default`, `sizing.control.minHeight`, `sizing.content.maxWidth`, `sizing.radius.card`                                                                                                                                                                                                                                                                      | Shared component and content dimensions.                                                                                                              |
-| Responsive layout  | `responsive.breakpoint.compact`, `responsive.breakpoint.wide`, `responsive.gutter.pageCompact`, `responsive.gutter.pageWide`, `responsive.inset.cardCompact`, `responsive.inset.cardWide`, `responsive.sizing.cardMinimum`, `responsive.sizing.contentMaxWidth`                                                                                                         | Shared viewport steps, page gutters, card insets, minimum card width, and content cap. Service modules compose their own pages.                       |
-| Focus              | `focus.ring.colorOnLightSurface`, `focus.ring.colorOnDarkSurface`, `focus.ring.width`, `focus.ring.offset`; deprecated alias: `focus.ring.color`                                                                                                                                                                                                                        | Visible keyboard focus indicator properties with explicit surface contrast roles. The old one-color path retains its original value during migration. |
-| Interaction states | `interaction.hover.surface`, `interaction.active.surface`, `interaction.disabled.text`, `interaction.disabled.surface`                                                                                                                                                                                                                                                  | Distinct normal, hover, focus-visible, active, and disabled treatments. Disabled colors retain readable contrast.                                     |
+| Family             | Example paths                                                                                                                                                                                                                                                                                                                                  | Intended meaning                                                                                                                                |
+| ------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| Color              | `color.text.primary`, `color.text.muted`, `color.surface.canvas`, `color.surface.card`, `color.action.text`, `color.action.surface`, `color.border.emphasis`, `color.state.success`, `color.state.successBorder`, `color.state.warning`, `color.state.warningBorder`, `color.state.error`, `color.state.errorBorder`, `color.validation.error` | Content, action, surface, border, status, and validation roles; names describe purpose, not hue or palette index.                               |
+| Typography         | `typography.family.body`, `typography.size.body`, `typography.size.heading`, `typography.weight.semibold`, `typography.lineHeight.body`                                                                                                                                                                                                        | Shared text family, scale, weight, and line-height roles.                                                                                       |
+| Spacing            | `spacing.inline.regular`, `spacing.stack.relaxed`, `spacing.inset.card`                                                                                                                                                                                                                                                                        | Distances by relationship and density, independent of primitive scale numbers.                                                                  |
+| Sizing             | `sizing.icon.default`, `sizing.control.minHeight`, `sizing.content.maxWidth`, `sizing.radius.card`                                                                                                                                                                                                                                             | Shared component and content dimensions.                                                                                                        |
+| Responsive layout  | `responsive.breakpoint.compact`, `responsive.breakpoint.wide`, `responsive.gutter.pageCompact`, `responsive.gutter.pageWide`, `responsive.inset.cardCompact`, `responsive.inset.cardWide`, `responsive.sizing.cardMinimum`, `responsive.sizing.contentMaxWidth`                                                                                | Shared viewport steps, page gutters, card insets, minimum card width, and content cap. Service modules compose their own pages.                 |
+| Focus              | Existing taxonomy: `focus.ring.color`, `focus.ring.width`, `focus.ring.offset`; opt-in `civicNestFocusRingTokens.colorOnLightSurface` and `.colorOnDarkSurface`                                                                                                                                                                                | Visible keyboard focus indicator properties. The separate opt-in replacement export avoids expanding the existing taxonomy shape or path union. |
+| Interaction states | `interaction.hover.surface`, `interaction.active.surface`, `interaction.disabled.text`, `interaction.disabled.surface`                                                                                                                                                                                                                         | Distinct normal, hover, focus-visible, active, and disabled treatments. Disabled colors retain readable contrast.                               |
 
 `CivicNestSemanticTokenTaxonomy` types the nested readonly shape.
 `CivicNestSemanticTokenPath` is the union of supported dotted leaf paths, and
@@ -78,9 +79,10 @@ replace human review of semantic meaning, visual risk, accessibility impact,
 or release classification.
 
 The [focus-ring token migration record](./focus-ring-token-migration.md)
-documents the staged replacement of `focus.ring.color`, the contrast evidence,
-service owners, and rollback steps. New consumers must choose the light- or
-dark-surface token matching the actual focused control surface.
+documents the replacement-first source release, type compatibility evidence,
+and subsequent migration plan. New consumers can choose the light- or
+dark-surface token matching the actual focused control surface without
+changing the existing semantic taxonomy contract.
 
 ## Accessible visual states and contrast
 

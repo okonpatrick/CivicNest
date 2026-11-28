@@ -1,5 +1,4 @@
 let warnedDeprecatedColorAccent = false;
-let warnedDeprecatedFocusRingColor = false;
 
 const primitiveValues = {
   color: {
@@ -86,7 +85,6 @@ export interface CivicNestSemanticTokenTaxonomy {
     readonly surface: {
       readonly canvas: (typeof primitiveValues.color.neutral)[50];
       readonly card: (typeof primitiveValues.color.neutral)[0];
-      readonly inverse: (typeof primitiveValues.color.neutral)[900];
       readonly interactiveHover: (typeof primitiveValues.color.green)[50];
       readonly interactiveActive: (typeof primitiveValues.color.green)[100];
       readonly disabled: (typeof primitiveValues.color.neutral)[100];
@@ -194,14 +192,7 @@ export interface CivicNestSemanticTokenTaxonomy {
   };
   readonly focus: {
     readonly ring: {
-      /**
-       * @deprecated Use colorOnLightSurface or colorOnDarkSurface according
-       * to the component's surface. This value remains unchanged during the
-       * deprecation window and may only be removed in a future major release.
-       */
       readonly color: (typeof primitiveValues.color.neutral)[900];
-      readonly colorOnLightSurface: typeof primitiveValues.focus.colorOnLightSurface;
-      readonly colorOnDarkSurface: typeof primitiveValues.focus.colorOnDarkSurface;
       readonly width: typeof primitiveValues.focus.width;
       readonly offset: typeof primitiveValues.focus.offset;
     };
@@ -236,7 +227,6 @@ export const civicNestSemanticTokenTaxonomy: CivicNestSemanticTokenTaxonomy = {
     surface: {
       canvas: primitiveValues.color.neutral[50],
       card: primitiveValues.color.neutral[0],
-      inverse: primitiveValues.color.neutral[900],
       interactiveHover: primitiveValues.color.green[50],
       interactiveActive: primitiveValues.color.green[100],
       disabled: primitiveValues.color.neutral[100],
@@ -344,17 +334,7 @@ export const civicNestSemanticTokenTaxonomy: CivicNestSemanticTokenTaxonomy = {
   },
   focus: {
     ring: {
-      get color() {
-        if (import.meta.env.DEV && !warnedDeprecatedFocusRingColor) {
-          warnedDeprecatedFocusRingColor = true;
-          console.warn(
-            "[CivicNest/@civicnest/design-tokens] `focus.ring.color` is deprecated. Use `focus.ring.colorOnLightSurface` or `focus.ring.colorOnDarkSurface` according to the component's surface; the legacy value remains unchanged during the migration window and may only be removed in a future major release.",
-          );
-        }
-        return primitiveValues.color.neutral[900];
-      },
-      colorOnLightSurface: primitiveValues.focus.colorOnLightSurface,
-      colorOnDarkSurface: primitiveValues.focus.colorOnDarkSurface,
+      color: primitiveValues.color.neutral[900],
       width: primitiveValues.focus.width,
       offset: primitiveValues.focus.offset,
     },
@@ -375,13 +355,26 @@ export const civicNestSemanticTokenTaxonomy: CivicNestSemanticTokenTaxonomy = {
   },
 };
 
+export interface CivicNestFocusRingTokens {
+  readonly colorOnLightSurface: typeof primitiveValues.focus.colorOnLightSurface;
+  readonly colorOnDarkSurface: typeof primitiveValues.focus.colorOnDarkSurface;
+}
+
+/**
+ * Surface-specific focus-ring colors. This opt-in export leaves the existing
+ * semantic taxonomy and path union unchanged for current consumers.
+ */
+export const civicNestFocusRingTokens: CivicNestFocusRingTokens = {
+  colorOnLightSurface: primitiveValues.focus.colorOnLightSurface,
+  colorOnDarkSurface: primitiveValues.focus.colorOnDarkSurface,
+};
+
 export type CivicNestSemanticTokenPath =
   | "color.text.primary"
   | "color.text.muted"
   | "color.text.inverse"
   | "color.surface.canvas"
   | "color.surface.card"
-  | "color.surface.inverse"
   | "color.surface.interactiveHover"
   | "color.surface.interactiveActive"
   | "color.surface.disabled"
@@ -436,8 +429,6 @@ export type CivicNestSemanticTokenPath =
   | "responsive.sizing.cardMinimum"
   | "responsive.sizing.contentMaxWidth"
   | "focus.ring.color"
-  | "focus.ring.colorOnLightSurface"
-  | "focus.ring.colorOnDarkSurface"
   | "focus.ring.width"
   | "focus.ring.offset"
   | "interaction.hover.surface"

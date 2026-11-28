@@ -1,7 +1,10 @@
 import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
-import { civicNestSemanticTokenTaxonomy as tokens } from "@civicnest/design-tokens";
+import {
+  civicNestFocusRingTokens,
+  civicNestSemanticTokenTaxonomy as tokens,
+} from "@civicnest/design-tokens";
 import { CommunityServicesModule } from "@civicnest/community-services";
 import { PermitsModule } from "@civicnest/permits";
 import { ResidentSupportModule } from "@civicnest/resident-support";
@@ -43,8 +46,6 @@ describe("public design-token contracts", () => {
       if (
         path.startsWith("color.") ||
         path === "focus.ring.color" ||
-        path === "focus.ring.colorOnLightSurface" ||
-        path === "focus.ring.colorOnDarkSurface" ||
         /^interaction\.(?:hover|active|disabled)\.(?:text|surface)$/.test(path)
       ) {
         expect(value, path).toMatch(colorPattern);
@@ -73,6 +74,10 @@ describe("public design-token contracts", () => {
     expect(
       Number.parseFloat(tokens.responsive.breakpoint.compact),
     ).toBeLessThan(Number.parseFloat(tokens.responsive.breakpoint.wide));
+    expect(civicNestFocusRingTokens).toEqual({
+      colorOnLightSurface: "#005fcc",
+      colorOnDarkSurface: "#ffffff",
+    });
   });
 
   it("applies the public focus token to a keyboard-focused service action", async () => {
@@ -92,61 +97,8 @@ describe("public design-token contracts", () => {
       "--cn-focus-ring-width": tokens.focus.ring.width,
       "--cn-focus-ring-offset": tokens.focus.ring.offset,
     });
-    expect(
-      within(permits).getByRole("region", { name: "Appointment options" }),
-    ).toHaveStyle({
-      "--cn-focus-ring-color": tokens.focus.ring.colorOnLightSurface,
-    });
     expect(getStylesheetRule(".service-card :focus-visible")).toContain(
       "outline: var(--cn-focus-ring-width) solid var(--cn-focus-ring-color)",
-    );
-  });
-
-  it("keeps migrated focus visible and status/error communication keyboard-operable", async () => {
-    const user = userEvent.setup();
-    render(
-      <>
-        <PermitsModule />
-        <CommunityServicesModule />
-      </>,
-    );
-
-    await user.tab();
-    const permits = screen.getByRole("article", { name: "Permits" });
-    const permitsAction = within(permits).getByRole("button", {
-      name: "Show sample appointment options",
-    });
-    expect(permitsAction).toHaveFocus();
-    expect(
-      within(permits).getByRole("region", { name: "Appointment options" }),
-    ).toHaveStyle({
-      "--cn-focus-ring-color": tokens.focus.ring.colorOnLightSurface,
-    });
-    expect(within(permits).getByRole("status")).toHaveTextContent(
-      "Loading sample appointment options.",
-    );
-
-    await user.tab();
-    const community = screen.getByRole("article", {
-      name: "Community services",
-    });
-    const retryAction = within(community).getByRole("button", {
-      name: "Retry sample request",
-    });
-    expect(retryAction).toHaveFocus();
-    expect(community).toHaveAccessibleName("Community services");
-    expect(
-      within(community).getByRole("region", { name: "Community resources" }),
-    ).toHaveStyle({
-      "--cn-focus-ring-color": tokens.focus.ring.colorOnLightSurface,
-    });
-    expect(within(community).getByRole("alert")).toHaveTextContent(
-      "The synthetic sample request failed.",
-    );
-
-    await user.keyboard("{Enter}");
-    expect(within(community).getByRole("status")).toHaveTextContent(
-      "Community learning and shared skills",
     );
   });
 

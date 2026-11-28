@@ -2,6 +2,7 @@ import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import {
+  civicNestFocusRingTokens,
   civicNestSemanticTokens,
   civicNestSemanticTokenTaxonomy,
   civicNestTokens,
@@ -166,15 +167,17 @@ describe("governed workspace public APIs", () => {
     );
     expect(civicNestSemanticTokenTaxonomy.focus.ring).toEqual({
       color: "#183229",
-      colorOnLightSurface: "#005fcc",
-      colorOnDarkSurface: "#ffffff",
       width: "3px",
       offset: "3px",
+    });
+    expect(civicNestFocusRingTokens).toEqual({
+      colorOnLightSurface: "#005fcc",
+      colorOnDarkSurface: "#ffffff",
     });
   });
 
   it("meets documented text, state, border, and focus contrast thresholds", () => {
-    const { color, focus, interaction } = civicNestSemanticTokenTaxonomy;
+    const { color, interaction } = civicNestSemanticTokenTaxonomy;
 
     expect(
       contrastRatio(color.text.primary, color.surface.card),
@@ -232,11 +235,14 @@ describe("governed workspace public APIs", () => {
       interaction.active.surface,
     ]) {
       expect(
-        contrastRatio(focus.ring.colorOnLightSurface, surface),
+        contrastRatio(civicNestFocusRingTokens.colorOnLightSurface, surface),
       ).toBeGreaterThanOrEqual(3);
     }
     expect(
-      contrastRatio(focus.ring.colorOnDarkSurface, color.surface.inverse),
+      contrastRatio(
+        civicNestFocusRingTokens.colorOnDarkSurface,
+        color.text.primary,
+      ),
     ).toBeGreaterThanOrEqual(3);
   });
 
