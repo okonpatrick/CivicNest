@@ -1,4 +1,5 @@
 let warnedDeprecatedColorAccent = false;
+let warnedDeprecatedFocusRingColor = false;
 
 const primitiveValues = {
   color: {
@@ -192,6 +193,12 @@ export interface CivicNestSemanticTokenTaxonomy {
   };
   readonly focus: {
     readonly ring: {
+      /**
+       * @deprecated Use civicNestFocusRingTokens.colorOnLightSurface or
+       * civicNestFocusRingTokens.colorOnDarkSurface according to the surface.
+       * Remains unchanged during migration and is removable only in a future
+       * major release after the deprecation window.
+       */
       readonly color: (typeof primitiveValues.color.neutral)[900];
       readonly width: typeof primitiveValues.focus.width;
       readonly offset: typeof primitiveValues.focus.offset;
@@ -334,7 +341,15 @@ export const civicNestSemanticTokenTaxonomy: CivicNestSemanticTokenTaxonomy = {
   },
   focus: {
     ring: {
-      color: primitiveValues.color.neutral[900],
+      get color() {
+        if (import.meta.env.DEV && !warnedDeprecatedFocusRingColor) {
+          warnedDeprecatedFocusRingColor = true;
+          console.warn(
+            "[CivicNest/@civicnest/design-tokens] `focus.ring.color` is deprecated. Use `civicNestFocusRingTokens.colorOnLightSurface` or `civicNestFocusRingTokens.colorOnDarkSurface` according to the surface; the original value remains supported during the migration window and may only be removed in a future major release.",
+          );
+        }
+        return primitiveValues.color.neutral[900];
+      },
       width: primitiveValues.focus.width,
       offset: primitiveValues.focus.offset,
     },

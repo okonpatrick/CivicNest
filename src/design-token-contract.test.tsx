@@ -97,8 +97,61 @@ describe("public design-token contracts", () => {
       "--cn-focus-ring-width": tokens.focus.ring.width,
       "--cn-focus-ring-offset": tokens.focus.ring.offset,
     });
+    expect(
+      within(permits).getByRole("region", { name: "Appointment options" }),
+    ).toHaveStyle({
+      "--cn-focus-ring-color": civicNestFocusRingTokens.colorOnLightSurface,
+    });
     expect(getStylesheetRule(".service-card :focus-visible")).toContain(
       "outline: var(--cn-focus-ring-width) solid var(--cn-focus-ring-color)",
+    );
+  });
+
+  it("keeps migrated focus visible and status/error communication keyboard-operable", async () => {
+    const user = userEvent.setup();
+    render(
+      <>
+        <PermitsModule />
+        <CommunityServicesModule />
+      </>,
+    );
+
+    await user.tab();
+    const permits = screen.getByRole("article", { name: "Permits" });
+    const permitsAction = within(permits).getByRole("button", {
+      name: "Show sample appointment options",
+    });
+    expect(permitsAction).toHaveFocus();
+    expect(
+      within(permits).getByRole("region", { name: "Appointment options" }),
+    ).toHaveStyle({
+      "--cn-focus-ring-color": civicNestFocusRingTokens.colorOnLightSurface,
+    });
+    expect(within(permits).getByRole("status")).toHaveTextContent(
+      "Loading sample appointment options.",
+    );
+
+    await user.tab();
+    const community = screen.getByRole("article", {
+      name: "Community services",
+    });
+    const retryAction = within(community).getByRole("button", {
+      name: "Retry sample request",
+    });
+    expect(retryAction).toHaveFocus();
+    expect(community).toHaveAccessibleName("Community services");
+    expect(
+      within(community).getByRole("region", { name: "Community resources" }),
+    ).toHaveStyle({
+      "--cn-focus-ring-color": civicNestFocusRingTokens.colorOnLightSurface,
+    });
+    expect(within(community).getByRole("alert")).toHaveTextContent(
+      "The synthetic sample request failed.",
+    );
+
+    await user.keyboard("{Enter}");
+    expect(within(community).getByRole("status")).toHaveTextContent(
+      "Community learning and shared skills",
     );
   });
 

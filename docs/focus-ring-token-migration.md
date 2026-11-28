@@ -1,66 +1,136 @@
 # Focus-ring token migration record
 
-## Phase 1: Replacement-only source release
+## Status and release sequence
 
-- **Status:** Implemented on the task branch before deprecation or service
-  migration. No package registry or publishing automation is configured, so
-  this is a source-level release step, not an external package publication.
+- **Status:** Replacement-only source revision is available on the task branch;
+  this follow-up source revision deprecates the legacy value and migrates two
+  service consumers. The repository has no package registry or publishing
+  automation, so neither step is represented as an external package release.
 - **Package owner:** Frontend Platform / Platform Contract Steward.
 - **Affected contract:** `@civicnest/design-tokens` package-root exports
-  `civicNestFocusRingTokens` and `CivicNestFocusRingTokens`.
-- **Compatibility classification:** Additive minor change. It introduces two
-  optional values through a separate export; the established
-  `CivicNestSemanticTokenTaxonomy` structure and closed
-  `CivicNestSemanticTokenPath` union are unchanged.
-- **Proposed version sequence:** The replacement-only source revision is the
-  first step (proposed `0.2.0`). A later revision may deprecate
-  `focus.ring.color` (proposed `0.3.0`) only after this replacement-only
-  revision is available on the task branch. These are illustrative package
-  versions, not published artifacts.
-- **Visual-contract change:** Consumers that opt in to
-  `colorOnLightSurface` choose a blue focus ring (`#005fcc`) instead of the
-  existing dark neutral (`#183229`). `colorOnDarkSurface` supplies white
-  (`#ffffff`) for dark surfaces. Existing consumers keep their unchanged
-  taxonomy and focus values.
-- **Next step:** Keep service modules on the legacy path in this replacement
-  revision. In the next independently reviewable source revision, add the
-  deprecation notice and warning while preserving the original value, then
-  migrate Permits and Community Services independently. Resident Support
-  remains an unmigrated compatibility consumer.
+  `civicNestSemanticTokenTaxonomy.focus.ring.color`,
+  `civicNestFocusRingTokens.colorOnLightSurface`,
+  `civicNestFocusRingTokens.colorOnDarkSurface`, and
+  `CivicNestFocusRingTokens`. Existing `CivicNestSemanticTokenTaxonomy` and
+  `CivicNestSemanticTokenPath` remain unchanged.
+- **Auditable ordering:** Replacement-only source revision
+  [`bdb2c2c`](https://github.com/okonpatrick/CivicNest/commit/bdb2c2cdd622d11d0698fb617ce2fb73fa888abd)
+  added the new public object and type, with the old taxonomy path and shape
+  intact. It passed `pnpm check` and was pushed before this follow-up adds the
+  deprecation notice and service adoption. The previous revision
+  [`4d066fc`](https://github.com/okonpatrick/CivicNest/commit/4d066fc) was an
+  initial combined prototype, not a package publication; the replacement-only
+  revision is the governing source release-order evidence. No package
+  registry publication is claimed.
+- **Compatibility classification:** Both source steps are additive minor
+  changes. The replacement is an independent opt-in object rather than new
+  members on the existing closed path union or required fields on the
+  taxonomy interface. Deprecation changes editor/runtime warning metadata
+  only; `focus.ring.color` retains the exact `#183229` value and behavior.
+- **Proposed package versions (not published):** `0.2.0` replacement-only,
+  followed by `0.3.0` deprecation notice and migration guidance. These are
+  planning labels only because the shared package has no manifest or release
+  pipeline.
+- **Visual-contract change:** Migrating a light-surface consumer changes its
+  focus ring from dark neutral `#183229` to blue `#005fcc`. The dark-surface
+  replacement is white (`#ffffff`). Existing consumers retain the exact
+  legacy value; no old token is repurposed.
+- **Deprecation window:** Begins when this deprecation notice is available on
+  the branch / to package consumers. Keep the legacy value supported for at
+  least one full minor-release cycle and 90 calendar days, whichever is
+  longer. Since no package has been published, the 90-day clock is not
+  represented as elapsed.
+- **Removal condition:** Removal can be proposed only in a future major
+  release after the window, one completed minor review cycle, zero references
+  in service/package/test/documentation source, passing consumer and
+  accessibility checks, and approval from the package owner and every affected
+  service owner. Any unmigrated consumer or unresolved regression blocks
+  removal.
 
-## Backward-compatibility type evidence
+## Contract and independently owned consumers
 
-The downstream-style `consumer-fixtures/design-tokens/index.ts` compiles the
-previous `CivicNestSemanticTokenPath` exhaustively by mapping every path in a
-`Record`-like mapped type and proving the taxonomy's leaf paths equal that
-union. It also constructs the previous focus-subtree shape with only
-`color`, `width`, and `offset`. Replacement colors are imported and checked
-through their separate opt-in type; neither replacement value is added to the
-old path union or taxonomy.
+The replacement API, available before the deprecation revision, is:
 
-## Accessibility comparison
+```ts
+import { civicNestFocusRingTokens } from "@civicnest/design-tokens";
 
-Ratios use WCAG relative luminance and are compared against adjacent supported
-surfaces. The focus indicator target is at least 3:1.
-
-| Path and surface                                  | Foreground / adjacent surface | Contrast | Result                                 |
-| ------------------------------------------------- | ----------------------------- | -------: | -------------------------------------- |
-| Existing `focus.ring.color` on white              | `#183229` / `#ffffff`         |  13.75:1 | Pass; existing behavior retained.      |
-| Replacement `colorOnLightSurface` on white        | `#005fcc` / `#ffffff`         |   5.98:1 | Pass; deliberate opt-in visual change. |
-| Replacement `colorOnLightSurface` on hover green  | `#005fcc` / `#edf5f0`         |   5.39:1 | Pass.                                  |
-| Replacement `colorOnLightSurface` on active green | `#005fcc` / `#dcebe1`         |   4.85:1 | Pass.                                  |
-| Replacement `colorOnDarkSurface` on dark neutral  | `#ffffff` / `#183229`         |  13.75:1 | Pass.                                  |
-
-The service migration and its legacy-path accessibility comparison are
-recorded in Phase 2 after those changes and checks are complete.
-
-## Checks for this phase
-
-```powershell
-pnpm contracts
-pnpm check
+civicNestFocusRingTokens.colorOnLightSurface; // "#005fcc"
+civicNestFocusRingTokens.colorOnDarkSurface; // "#ffffff"
 ```
 
-The consumer fixture proves that prior path/type consumers continue to
-type-check while replacement consumers can explicitly import the new object.
-No package publication is claimed by this record.
+`focus.ring.color` keeps returning `#183229`; width and offset remain `3px`.
+The existing focus taxonomy retains only `color`, `width`, and `offset`.
+`CivicNestSemanticTokenPath` also remains the original closed list. The legacy
+property is now marked `@deprecated` and emits a development-only
+once-per-session warning that identifies the replacement tokens; it is not
+redirected to either new value.
+
+| Owner                                         | Migration status and verification responsibility                                                                            |
+| --------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| Frontend Platform / Platform Contract Steward | Owns the token definitions, unchanged old types/value, contrast review, deprecation window, and major-release removal gate. |
+| Permits service owner                         | Migrates independently to `colorOnLightSurface`; verifies keyboard focus and the appointment loading/success status.        |
+| Community Services owner                      | Migrates independently to `colorOnLightSurface`; verifies keyboard focus, error alert, retry, and success status.           |
+| Resident Support owner                        | Remains on the legacy alias during the window; verifies keyboard focus and validation error association.                    |
+| Accessibility reviewer                        | Reviews visual contrast, keyboard behavior, forced-colors rendering, semantic structure, and status/error communication.    |
+
+Permits and Community Services override only the focus custom property on
+their light-surface content sections. Resident Support and shared `ServiceCard`
+continue to consume the old focus color. None of the migrations changes
+markup, accessible names, button behavior, status/error semantics, or synthetic
+fixtures.
+
+## Backward-compatible type verification
+
+The consumer fixture preserves a snapshot of the previous
+`CivicNestSemanticTokenPath` union and asserts exact type equality with the
+current export. Its exhaustive path-value map also proves each old path still
+resolves. A separate literal constructs the previously valid focus-subtree
+shape with only `color`, `width`, and `offset`, and a legacy consumer accepts
+the unchanged `CivicNestSemanticTokenTaxonomy` type. Replacement values are
+checked separately through `CivicNestFocusRingTokens`.
+
+## Accessibility comparison and verification
+
+Ratios use WCAG relative luminance and are compared against adjacent
+representative surfaces. The focus indicator target is at least 3:1.
+
+| Path and surface                                  | Foreground / adjacent surface | Contrast | Result                                                                  |
+| ------------------------------------------------- | ----------------------------- | -------: | ----------------------------------------------------------------------- |
+| Legacy `focus.ring.color` on white                | `#183229` / `#ffffff`         |  13.75:1 | Pass; original value retained.                                          |
+| Legacy `focus.ring.color` on dark neutral         | `#183229` / `#183229`         |      1:1 | Fail; illustrates why one ambiguous color cannot support both surfaces. |
+| Replacement `colorOnLightSurface` on white        | `#005fcc` / `#ffffff`         |   5.98:1 | Pass; deliberate visual change.                                         |
+| Replacement `colorOnLightSurface` on hover green  | `#005fcc` / `#edf5f0`         |   5.39:1 | Pass.                                                                   |
+| Replacement `colorOnLightSurface` on active green | `#005fcc` / `#dcebe1`         |   4.85:1 | Pass.                                                                   |
+| Replacement `colorOnDarkSurface` on dark neutral  | `#ffffff` / `#183229`         |  13.75:1 | Pass.                                                                   |
+
+Both paths use the same solid `3px` `:focus-visible` outline and `3px`
+offset; the existing forced-colors rule sets the outline to `CanvasText`.
+Automated consumer checks tab to migrated actions and the unmigrated input,
+verify Enter activates retry, retain article/region names, and assert Permit
+status plus Community Services alert-to-status communication. The legacy
+Resident Support input retains `aria-invalid` and `aria-describedby` pointing
+to its visible alert. Test data is synthetic.
+
+| Verification                                                   | Result                                                                                                                                            |
+| -------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `pnpm contracts`                                               | Pass on replacement-only revision `bdb2c2c`; validates public exports, exhaustive old path fixture, and typecheck.                                |
+| `pnpm check`                                                   | Pass on replacement-only revision `bdb2c2c`; full check includes lint, boundaries, contracts, tests, formatting, typecheck, and production build. |
+| `pnpm contracts` on deprecation/migration revision              | Pass on 2026-11-28; 5 focused design-token tests passed, including type compatibility and both migration paths.                                     |
+| Focused service and workspace tests                             | Pass on 2026-11-28; 20 tests across design-token contract, workspace, Permits, Community Services, and Resident Support passed.                     |
+| `pnpm check` on deprecation/migration revision                  | Pass on 2026-11-28; lint, boundaries (25 source files), contracts, all 26 tests in 9 files, formatting, typecheck, and 39-module build passed.      |
+| Chromium keyboard and visual review at 100%                     | Pass on 2026-11-28; Tab focus showed `#005fcc solid 3px` for migrated services and `#183229 solid 3px` for legacy Resident Support. Enter on Community Services changed the synthetic error alert to success status; Resident Support showed its validation alert and kept `aria-invalid=true`. |
+| Chromium 200% zoom and narrow reflow                            | Pass on 2026-11-28; CSS viewport was 640px with 632px document scroll width (no horizontal overflow). Migrated keyboard focus remained visible.     |
+| Chromium forced-colors emulation                                | Pass on 2026-11-28; focused migrated action retained `:focus-visible` and a solid 3px system black (`CanvasText`) outline. This is browser emulation, not OS-level assistive-technology certification. |
+
+## Safe rollback
+
+If a migrated service detects a regression, revert only its
+`focusRingStyle` override and `civicNestFocusRingTokens` import, or restore its
+last verified service artifact. The service then inherits the unchanged
+`focus.ring.color` from `ServiceCard`. Keep unrelated markup, keyboard
+handling, roles, error associations, and status copy intact. Run the focused
+service test and `pnpm contracts`, then `pnpm check`; confirm visible focus and
+status/error behavior before retrying. Record the service revision and a
+sanitized failure category. If a package downgrade is required, pin a
+compatible version that still exposes the legacy alias; never rely on an
+implicit shared-package substitution.
