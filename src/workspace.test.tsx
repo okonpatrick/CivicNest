@@ -166,6 +166,8 @@ describe("governed workspace public APIs", () => {
     );
     expect(civicNestSemanticTokenTaxonomy.focus.ring).toEqual({
       color: "#183229",
+      colorOnLightSurface: "#005fcc",
+      colorOnDarkSurface: "#ffffff",
       width: "3px",
       offset: "3px",
     });
@@ -229,10 +231,13 @@ describe("governed workspace public APIs", () => {
       interaction.hover.surface,
       interaction.active.surface,
     ]) {
-      expect(contrastRatio(focus.ring.color, surface)).toBeGreaterThanOrEqual(
-        3,
-      );
+      expect(
+        contrastRatio(focus.ring.colorOnLightSurface, surface),
+      ).toBeGreaterThanOrEqual(3);
     }
+    expect(
+      contrastRatio(focus.ring.colorOnDarkSurface, color.surface.inverse),
+    ).toBeGreaterThanOrEqual(3);
   });
 
   it("uses the semantic disabled treatment on shared action controls", () => {

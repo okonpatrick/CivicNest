@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useState, type CSSProperties } from "react";
+import { civicNestSemanticTokenTaxonomy } from "@civicnest/design-tokens";
 import { ServiceCard } from "@civicnest/ui";
 import { normalizeDisplayText } from "@civicnest/utils";
 import {
@@ -6,6 +7,15 @@ import {
   permitsSuccessDemoFixture,
   type PermitsDemoFixture,
 } from "./demo-fixtures";
+
+type ServiceFocusStyle = CSSProperties & {
+  [key: `--cn-${string}`]: string;
+};
+
+const focusRingStyle: ServiceFocusStyle = {
+  "--cn-focus-ring-color":
+    civicNestSemanticTokenTaxonomy.focus.ring.colorOnLightSurface,
+};
 
 export function PermitsModule() {
   const [fixture, setFixture] = useState<PermitsDemoFixture>(
@@ -17,7 +27,7 @@ export function PermitsModule() {
       title="Permits"
       description={normalizeDisplayText("Example permit appointment options.")}
     >
-      <section aria-labelledby="permits-options-heading">
+      <section aria-labelledby="permits-options-heading" style={focusRingStyle}>
         <h3 id="permits-options-heading">Appointment options</h3>
         <p
           className="service-demo__status service-demo__status--warning"

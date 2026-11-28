@@ -28,6 +28,8 @@ export const taxonomyPathsMatchPublicContract: TaxonomyPathsMatchPublicContract 
 type TokenValueFor<Path extends CivicNestSemanticTokenPath> = Path extends
   | `color.${string}`
   | "focus.ring.color"
+  | "focus.ring.colorOnLightSurface"
+  | "focus.ring.colorOnDarkSurface"
   | `interaction.${string}.text`
   | `interaction.${string}.surface`
   ? HexColor
@@ -46,6 +48,7 @@ export const publicTokenValues = {
   "color.text.inverse": tokens.color.text.inverse,
   "color.surface.canvas": tokens.color.surface.canvas,
   "color.surface.card": tokens.color.surface.card,
+  "color.surface.inverse": tokens.color.surface.inverse,
   "color.surface.interactiveHover": tokens.color.surface.interactiveHover,
   "color.surface.interactiveActive": tokens.color.surface.interactiveActive,
   "color.surface.disabled": tokens.color.surface.disabled,
@@ -100,6 +103,8 @@ export const publicTokenValues = {
   "responsive.sizing.cardMinimum": tokens.responsive.sizing.cardMinimum,
   "responsive.sizing.contentMaxWidth": tokens.responsive.sizing.contentMaxWidth,
   "focus.ring.color": tokens.focus.ring.color,
+  "focus.ring.colorOnLightSurface": tokens.focus.ring.colorOnLightSurface,
+  "focus.ring.colorOnDarkSurface": tokens.focus.ring.colorOnDarkSurface,
   "focus.ring.width": tokens.focus.ring.width,
   "focus.ring.offset": tokens.focus.ring.offset,
   "interaction.hover.surface": tokens.interaction.hover.surface,

@@ -130,6 +130,17 @@ attach the following evidence to the release record:
 - Verify both unmigrated and migrated consumers with Testing Library role,
   accessible-name, accessible-description, status/alert, and keyboard checks.
 
+## Focus-ring color migration
+
+The semantic-token taxonomy's deprecated `focus.ring.color` path is a live
+example of the staged replacement policy. The replacement paths,
+release ordering, unchanged legacy value, contrast comparison, independently
+owned consumer changes, migration checks, and recovery instructions are
+recorded in the [focus-ring migration record](./focus-ring-token-migration.md).
+The legacy path remains supported with its original value and behavior until
+the migration window and major-release removal gates are satisfied; consumers
+must not reinterpret it as either surface-specific replacement.
+
 ## Implemented example: `colorAccent` to `colorEmphasis`
 
 `@civicnest/design-tokens` exported `colorAccent` (`"#39765c"`) used ambiguously

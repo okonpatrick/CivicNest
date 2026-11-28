@@ -4,6 +4,7 @@ import { describe, expect, it } from "vitest";
 import { civicNestSemanticTokenTaxonomy as tokens } from "@civicnest/design-tokens";
 import { CommunityServicesModule } from "@civicnest/community-services";
 import { PermitsModule } from "@civicnest/permits";
+import { ResidentSupportModule } from "@civicnest/resident-support";
 import { publicTokenValues } from "../consumer-fixtures/design-tokens";
 
 function getStylesheetRule(selector: string): string | undefined {
@@ -42,6 +43,8 @@ describe("public design-token contracts", () => {
       if (
         path.startsWith("color.") ||
         path === "focus.ring.color" ||
+        path === "focus.ring.colorOnLightSurface" ||
+        path === "focus.ring.colorOnDarkSurface" ||
         /^interaction\.(?:hover|active|disabled)\.(?:text|surface)$/.test(path)
       ) {
         expect(value, path).toMatch(colorPattern);
@@ -80,6 +83,7 @@ describe("public design-token contracts", () => {
     const action = screen.getByRole("button", {
       name: "Show sample appointment options",
     });
+
     expect(action).toHaveFocus();
 
     const permits = screen.getByRole("article", { name: "Permits" });
@@ -88,9 +92,85 @@ describe("public design-token contracts", () => {
       "--cn-focus-ring-width": tokens.focus.ring.width,
       "--cn-focus-ring-offset": tokens.focus.ring.offset,
     });
+    expect(
+      within(permits).getByRole("region", { name: "Appointment options" }),
+    ).toHaveStyle({
+      "--cn-focus-ring-color": tokens.focus.ring.colorOnLightSurface,
+    });
     expect(getStylesheetRule(".service-card :focus-visible")).toContain(
       "outline: var(--cn-focus-ring-width) solid var(--cn-focus-ring-color)",
     );
+  });
+
+  it("keeps migrated focus visible and status/error communication keyboard-operable", async () => {
+    const user = userEvent.setup();
+    render(
+      <>
+        <PermitsModule />
+        <CommunityServicesModule />
+      </>,
+    );
+
+    await user.tab();
+    const permits = screen.getByRole("article", { name: "Permits" });
+    const permitsAction = within(permits).getByRole("button", {
+      name: "Show sample appointment options",
+    });
+    expect(permitsAction).toHaveFocus();
+    expect(
+      within(permits).getByRole("region", { name: "Appointment options" }),
+    ).toHaveStyle({
+      "--cn-focus-ring-color": tokens.focus.ring.colorOnLightSurface,
+    });
+    expect(within(permits).getByRole("status")).toHaveTextContent(
+      "Loading sample appointment options.",
+    );
+
+    await user.tab();
+    const community = screen.getByRole("article", {
+      name: "Community services",
+    });
+    const retryAction = within(community).getByRole("button", {
+      name: "Retry sample request",
+    });
+    expect(retryAction).toHaveFocus();
+    expect(community).toHaveAccessibleName("Community services");
+    expect(
+      within(community).getByRole("region", { name: "Community resources" }),
+    ).toHaveStyle({
+      "--cn-focus-ring-color": tokens.focus.ring.colorOnLightSurface,
+    });
+    expect(within(community).getByRole("alert")).toHaveTextContent(
+      "The synthetic sample request failed.",
+    );
+
+    await user.keyboard("{Enter}");
+    expect(within(community).getByRole("status")).toHaveTextContent(
+      "Community learning and shared skills",
+    );
+  });
+
+  it("preserves the legacy focus alias and accessible keyboard error path", async () => {
+    const user = userEvent.setup();
+    render(<ResidentSupportModule />);
+
+    const card = screen.getByRole("article", { name: "Resident support" });
+    const input = within(card).getByRole("textbox", { name: "Example topic" });
+    expect(card).toHaveStyle({
+      "--cn-focus-ring-color": tokens.focus.ring.color,
+    });
+
+    await user.tab();
+    expect(input).toHaveFocus();
+    await user.tab();
+    await user.keyboard("{Enter}");
+
+    const alert = within(card).getByRole("alert");
+    expect(alert).toHaveTextContent(
+      "Enter a fictional example topic to continue.",
+    );
+    expect(input).toHaveAttribute("aria-invalid", "true");
+    expect(input).toHaveAttribute("aria-describedby", alert.id);
   });
 
   it("communicates token-backed request errors through an accessible alert", () => {
