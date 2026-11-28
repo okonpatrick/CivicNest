@@ -16,8 +16,10 @@
 - **Auditable ordering:** Replacement-only source revision
   [`bdb2c2c`](https://github.com/okonpatrick/CivicNest/commit/bdb2c2cdd622d11d0698fb617ce2fb73fa888abd)
   added the new public object and type, with the old taxonomy path and shape
-  intact. It passed `pnpm check` and was pushed before this follow-up adds the
-  deprecation notice and service adoption. The previous revision
+  intact. It passed `pnpm check` and was pushed before deprecation. Follow-up
+  source revision
+  [`caa44ab`](https://github.com/okonpatrick/CivicNest/commit/caa44ab1188cd0bd52427f883add4f42b23c46a1)
+  adds the deprecation notice and service adoption. The previous revision
   [`4d066fc`](https://github.com/okonpatrick/CivicNest/commit/4d066fc) was an
   initial combined prototype, not a package publication; the replacement-only
   revision is the governing source release-order evidence. No package
@@ -111,16 +113,16 @@ status plus Community Services alert-to-status communication. The legacy
 Resident Support input retains `aria-invalid` and `aria-describedby` pointing
 to its visible alert. Test data is synthetic.
 
-| Verification                                                   | Result                                                                                                                                            |
-| -------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `pnpm contracts`                                               | Pass on replacement-only revision `bdb2c2c`; validates public exports, exhaustive old path fixture, and typecheck.                                |
-| `pnpm check`                                                   | Pass on replacement-only revision `bdb2c2c`; full check includes lint, boundaries, contracts, tests, formatting, typecheck, and production build. |
-| `pnpm contracts` on deprecation/migration revision              | Pass on 2026-11-28; 5 focused design-token tests passed, including type compatibility and both migration paths.                                     |
-| Focused service and workspace tests                             | Pass on 2026-11-28; 20 tests across design-token contract, workspace, Permits, Community Services, and Resident Support passed.                     |
-| `pnpm check` on deprecation/migration revision                  | Pass on 2026-11-28; lint, boundaries (25 source files), contracts, all 26 tests in 9 files, formatting, typecheck, and 39-module build passed.      |
-| Chromium keyboard and visual review at 100%                     | Pass on 2026-11-28; Tab focus showed `#005fcc solid 3px` for migrated services and `#183229 solid 3px` for legacy Resident Support. Enter on Community Services changed the synthetic error alert to success status; Resident Support showed its validation alert and kept `aria-invalid=true`. |
-| Chromium 200% zoom and narrow reflow                            | Pass on 2026-11-28; CSS viewport was 640px with 632px document scroll width (no horizontal overflow). Migrated keyboard focus remained visible.     |
-| Chromium forced-colors emulation                                | Pass on 2026-11-28; focused migrated action retained `:focus-visible` and a solid 3px system black (`CanvasText`) outline. This is browser emulation, not OS-level assistive-technology certification. |
+| Verification                                                                                                              | Result                                                                                                                                                                                                                                                                                          |
+| ------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `pnpm contracts`                                                                                                          | Pass on replacement-only revision `bdb2c2c`; validates public exports, exhaustive old path fixture, and typecheck.                                                                                                                                                                              |
+| `pnpm check`                                                                                                              | Pass on replacement-only revision `bdb2c2c`; full check includes lint, boundaries, contracts, tests, formatting, typecheck, and production build.                                                                                                                                               |
+| `pnpm contracts` on [`caa44ab`](https://github.com/okonpatrick/CivicNest/commit/caa44ab1188cd0bd52427f883add4f42b23c46a1) | Pass on 2026-11-28; 5 focused design-token tests passed, including type compatibility and both migration paths.                                                                                                                                                                                 |
+| Focused service and workspace tests                                                                                       | Pass on 2026-11-28; 20 tests across design-token contract, workspace, Permits, Community Services, and Resident Support passed.                                                                                                                                                                 |
+| `pnpm check` on [`caa44ab`](https://github.com/okonpatrick/CivicNest/commit/caa44ab1188cd0bd52427f883add4f42b23c46a1)     | Pass on 2026-11-28; lint, boundaries (25 source files), contracts, all 26 tests in 9 files, formatting, typecheck, and 39-module build passed.                                                                                                                                                  |
+| Chromium keyboard and visual review at 100%                                                                               | Pass on 2026-11-28; Tab focus showed `#005fcc solid 3px` for migrated services and `#183229 solid 3px` for legacy Resident Support. Enter on Community Services changed the synthetic error alert to success status; Resident Support showed its validation alert and kept `aria-invalid=true`. |
+| Chromium 200% zoom and narrow reflow                                                                                      | Pass on 2026-11-28; CSS viewport was 640px with 632px document scroll width (no horizontal overflow). Migrated keyboard focus remained visible.                                                                                                                                                 |
+| Chromium forced-colors emulation                                                                                          | Pass on 2026-11-28; focused migrated action retained `:focus-visible` and a solid 3px system black (`CanvasText`) outline. This is browser emulation, not OS-level assistive-technology certification.                                                                                          |
 
 ## Safe rollback
 
