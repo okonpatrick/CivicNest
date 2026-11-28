@@ -86,3 +86,7 @@ the recorded test output and live startup/browser checks.
 See [the configuration and test-data rules](./docs/configuration-and-test-data.md)
 for the required typed runtime setting, visible failure behavior, secret
 handling, and fictional fixture-data policy.
+
+For the token-system taxonomy, local portfolio walkthrough, release workflow,
+rollback guidance, and readiness review, see the
+[token-system handoff](./docs/token-system-handoff.md).

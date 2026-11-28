@@ -25,5 +25,31 @@ describe("App", () => {
     expect(
       screen.getByRole("heading", { name: "Community services" }),
     ).toBeInTheDocument();
+    expect(
+      screen.getByRole("heading", {
+        name: "Shared token and release reference",
+      }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(
+        "@civicnest/design-tokens: Unversioned workspace source",
+      ),
+    ).toBeInTheDocument();
+    for (const moduleName of [
+      "Resident Support",
+      "Permits",
+      "Community Services",
+    ]) {
+      expect(
+        screen.getByText(`${moduleName} module`).parentElement,
+      ).toHaveTextContent("Unversioned workspace source");
+    }
+    expect(
+      screen.getByText(/not independently published or deployed/i),
+    ).toBeInTheDocument();
+    expect(screen.getByText("#005fcc")).toBeInTheDocument();
+    expect(
+      screen.getByText("Dark-surface focus").parentElement,
+    ).toHaveTextContent("#ffffff");
   });
 });
