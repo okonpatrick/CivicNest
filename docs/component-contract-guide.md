@@ -130,7 +130,14 @@ representative consumer importing both public paths. It checks that the
 fixture is actually exported by the service entry point and that the imported
 fixture's fields remain type-safe. It does not add the fixture to `@civicnest/ui`.
 
-**Verification receipt (2026-11-29):** `pnpm contracts` passed: 19 documented
-exports across 3 shared packages and 1 service entry point; approved consumer
-import paths; strict type-checking of the Permits fixture import; and all 5
-focused token contract tests.
+**Clean-checkout verification receipt (2026-11-29):** Verified from a detached
+Git worktree at revision
+`80ae45ee2629a71a3d8ac5ff33e154d2dea10248` on Windows PowerShell with Node.js
+`v22.19.0` and pnpm `10.17.1`. Before installation, the worktree had no
+`node_modules/`, `dist/`, or `.env.local`.
+
+| Command                          | Result                                                                                                                                     | Scope                                                                                                                                                                                                                                 |
+| -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `pnpm install --frozen-lockfile` | Passed; installed all 260 lockfile packages without changing the lockfile. pnpm reported its normal ignored `esbuild` build-script notice. | Fresh detached worktree; no existing dependencies or build output.                                                                                                                                                                    |
+| `pnpm contracts`                 | Passed; 19 documented exports across 3 shared packages and 1 service entry point; 5 focused token contract tests passed.                   | Checked documented `@civicnest/ui` and `@civicnest/permits` exports, then strictly compiled `consumer-fixtures/permits/index.tsx`, which imports `ServiceCard` and `permitsSuccessDemoFixture` through those respective public roots. |
+| `git status --short`             | Clean.                                                                                                                                     | No tracked or untracked changes after installation and verification.                                                                                                                                                                  |
