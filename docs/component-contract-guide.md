@@ -150,6 +150,29 @@ do not provide collapsible menus, responsive breakpoints controlled by
 services, route transitions, or a full page shell. Verify narrow layouts with
 a 320px viewport, long synthetic navigation labels, and keyboard focus.
 
+#### Browser verification receipt
+
+Verified revision `d2964c433189ce59871d7497b99a6fef2f144bfd` on
+2026-11-29 using Chromium through the browser's Playwright controls.
+`pnpm check` passed on this revision: lint, dependency boundaries, public
+contracts and consumer type-check, all 27 tests in 10 files, formatting,
+TypeScript, and the Vite production build.
+
+The composed app was inspected at 320px, 768px, and 1280px viewport widths.
+Resident Support, Permits, and Community Services were visible at every
+width. The service cards reflowed from one column at 320px, to two columns at
+768px, to three columns at 1280px. The document had no horizontal overflow at
+any width. A long synthetic navigation label was also checked at all three
+widths: it wrapped within the navigation, remained inside the page, and did
+not cause horizontal scrolling.
+
+With the keyboard, Tab focused the skip link first and showed a 3px outline.
+Enter moved focus to `main#main-content`, updated the URL fragment, and kept
+the main target's 3px outline visible. The navigation links and the
+Resident Support input/action, Permits action, and Community Services retry
+control were reachable by keyboard and showed visible focus outlines. No
+clipped controls or layout issues were observed.
+
 The app's `src/styles.css` owns the current structural component CSS in this
 single Vite workspace. It styles the public structural classes, but those
 class names remain implementation details; consumer modules use the component
