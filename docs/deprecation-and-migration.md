@@ -130,6 +130,14 @@ attach the following evidence to the release record:
 - Verify both unmigrated and migrated consumers with Testing Library role,
   accessible-name, accessible-description, status/alert, and keyboard checks.
 
+## Focus-ring color migration
+
+The [focus-ring migration record](./focus-ring-token-migration.md) documents
+the replacement-only source revision, the subsequent deprecation revision,
+the unchanged public taxonomy/path types, service owners, accessibility
+checks, and rollback. The legacy focus value remains unchanged through the
+deprecation window and is never repurposed as a surface-specific value.
+
 ## Implemented example: `colorAccent` to `colorEmphasis`
 
 `@civicnest/design-tokens` exported `colorAccent` (`"#39765c"`) used ambiguously

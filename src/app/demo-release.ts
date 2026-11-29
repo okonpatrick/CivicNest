@@ -1,0 +1,11 @@
+export const demoReleaseInformation = {
+  sharedTokenPackage: {
+    name: "@civicnest/design-tokens",
+    version: "Unversioned workspace source",
+  },
+  serviceModules: [
+    { name: "Resident Support", version: "Unversioned workspace source" },
+    { name: "Permits", version: "Unversioned workspace source" },
+    { name: "Community Services", version: "Unversioned workspace source" },
+  ],
+} as const;

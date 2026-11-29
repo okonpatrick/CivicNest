@@ -60,9 +60,11 @@ supported consumer import paths.
 | `@civicnest/design-tokens` | `CivicNestSemanticTokenName`          | Use as a TypeScript type for a property name from `civicNestSemanticTokens`.                                                                                                                                       | Union of the five semantic token names (`colorEmphasis`, `colorSurface`, `colorText`, `radiusCard`, `spaceCard`).                                                                                                         | A separate union from `CivicNestTokenName`; expanding it may affect exhaustive consumers and must be checked before merging.                                                                                                                                                                                                                                   |
 | `@civicnest/design-tokens` | `CivicNestSemanticTokenValue`         | Use as a TypeScript type for a value read from `civicNestSemanticTokens`.                                                                                                                                          | Union of the current semantic token string literal values.                                                                                                                                                                | The type follows the current values; consumers should not encode literal values in place of token roles.                                                                                                                                                                                                                                                       |
 | `@civicnest/design-tokens` | `CivicNestSemanticTokens`             | Use as a TypeScript type for the complete `civicNestSemanticTokens` object.                                                                                                                                        | Readonly type inferred from the five semantic token properties.                                                                                                                                                           | The type tracks the semantic token object; changing or removing a property is subject to the same compatibility review as the value export.                                                                                                                                                                                                                    |
-| `@civicnest/design-tokens` | `civicNestSemanticTokenTaxonomy`      | Read nested semantic roles for readable text, surfaces, action/control states, focus, validation, status, and responsive spacing/sizing. Primitive palette, scale, and breakpoint values originate in the package. | Readonly typed object. Includes distinct normal, hover, active, disabled, focus-visible, success, warning, error, and responsive layout tokens.                                                                           | Family and leaf names are public contract. Additions are additive; renaming/removing a supported path is breaking. New or changed color values require documented WCAG 2.2 AA contrast review; responsive values require review across the documented viewport ranges without consumer breakpoint copies.                                                      |
+| `@civicnest/design-tokens` | `civicNestSemanticTokenTaxonomy`      | Read nested semantic roles for readable text, surfaces, action/control states, focus, validation, status, and responsive spacing/sizing. Primitive palette, scale, and breakpoint values originate in the package. | Readonly typed object with the original taxonomy shape and focus roles `focus.ring.color` (deprecated), `focus.ring.width`, and `focus.ring.offset`.                                                                      | The nested shape and `CivicNestSemanticTokenPath` remain exactly as before this migration. The old focus color retains its original value during the deprecation window; use the separate `civicNestFocusRingTokens` export to opt in. New or changed color values require documented WCAG 2.2 AA contrast review.                                             |
+| `@civicnest/design-tokens` | `civicNestFocusRingTokens`            | Opt into surface-specific focus indicator colors without changing the existing semantic taxonomy.                                                                                                                  | Readonly object with `colorOnLightSurface` (`#005fcc`) and `colorOnDarkSurface` (`#ffffff`).                                                                                                                              | Additive package-root export; existing taxonomy consumers do not need to adopt it. The focus-ring migration record documents contrast intent and staged service migration.                                                                                                                                                                                     |
+| `@civicnest/design-tokens` | `CivicNestFocusRingTokens`            | TypeScript shape of `civicNestFocusRingTokens`.                                                                                                                                                                    | Readonly interface with the two surface-specific focus color properties.                                                                                                                                                  | Additive type; separate from `CivicNestSemanticTokenTaxonomy` and its closed path union.                                                                                                                                                                                                                                                                       |
 | `@civicnest/design-tokens` | `CivicNestSemanticTokenTaxonomy`      | TypeScript shape of the hierarchical semantic token object.                                                                                                                                                        | Readonly nested interface describing all supported semantic families and leaves.                                                                                                                                          | Consumers can use this type for package-root token contracts; primitive scale types are not exported.                                                                                                                                                                                                                                                          |
-| `@civicnest/design-tokens` | `CivicNestSemanticTokenPath`          | Union of supported dotted semantic token paths such as `color.text.primary`, `spacing.inset.card`, and `focus.ring.color`.                                                                                         | Compile-time path names for semantic leaves.                                                                                                                                                                              | Adding paths is additive; removing or renaming an existing path is breaking.                                                                                                                                                                                                                                                                                   |
+| `@civicnest/design-tokens` | `CivicNestSemanticTokenPath`          | Union of the supported dotted paths in `civicNestSemanticTokenTaxonomy`.                                                                                                                                           | Compile-time path names for semantic leaves; remains the original closed union (including `focus.ring.color`, width, and offset).                                                                                         | This migration does not add replacement names to this closed union. Additions/removals/renames require a compatibility review and representative exhaustive-consumer checks.                                                                                                                                                                                   |
 | `@civicnest/design-tokens` | `CivicNestSemanticTokenTaxonomyValue` | Union of leaf value types in the semantic taxonomy.                                                                                                                                                                | Compile-time value type for semantic token leaf values.                                                                                                                                                                   | Values are token values, not arbitrary CSS values or a general validation type.                                                                                                                                                                                                                                                                                |
 | `@civicnest/ui`            | `ServiceCard`                         | Render a non-interactive service-content container. Requires string `title` and `description`; optionally accepts React `children`.                                                                                | A styled semantic `<article>` with an `<h2>` title and paragraph description. Its accessible name comes from the title, and its accessible description comes from the description. Children render after the description. | These props, semantic elements, accessible name/description, and visual token roles are stable. The component does not provide service navigation, data, loading states, or an interactive control.                                                                                                                                                            |
 | `@civicnest/ui`            | `ServiceCardProps`                    | Type a consumer's `ServiceCard` props: required `title: string`, required `description: string`, and optional `children?: ReactNode`.                                                                              | Describes the component's supported inputs; it intentionally does not expose internal styling or arbitrary article attributes.                                                                                            | Additive optional props may be compatible; changing required props or their meaning is breaking. It relies on React's public `ReactNode` type.                                                                                                                                                                                                                 |
@@ -125,6 +127,70 @@ behavior, is major. A bug fix that restores the published contract is patch;
 an intentional change to that contract is classified by its compatibility
 impact, even if described as a fix.
 
+#### Public design-token evolution
+
+For `@civicnest/design-tokens`, each public semantic path and its documented
+meaning are contracts for independently released service teams. The contract
+includes the role, supported value format, contrast intent, supported
+responsive behavior, and documented focus and interaction guarantees. It is
+not limited to the exported TypeScript shape: a change can be breaking even
+when every consumer still compiles if it changes contrast, layout, interaction
+visibility, or resident-facing meaning in a way consumers reasonably rely on.
+Classify the highest impact in a release; do not call a change compatible
+solely because type checks pass.
+
+| Token change                               | Patch                                                                                                                                                                                                                       | Minor                                                                                                                                                                                                                              | Major                                                                                                                                                                                                                                                                                                               | Simple check                                                                                                                             |
+| ------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| Add a semantic token                       | Not normally a patch.                                                                                                                                                                                                       | Add a new optional path, such as a genuinely shared `color.state.info` role, without changing existing defaults or breaking consumers that inspect or exhaustively handle the public shape.                                        | If adding it breaks a valid consumer, such as by widening a closed union used in exhaustive handling, redesign the addition or classify the incompatible change as major.                                                                                                                                           | Run `pnpm contracts`; add a representative consumer and ensure existing consumer fixtures still type-check.                              |
+| Correct an unintended value                | Correct a demonstrated defect against the existing documented contract (for example, restore the documented `focus.ring.width` or `color.validation.error` treatment) without breaking a consumer or changing the contract. | If the correction is a compatible design update rather than restoration of a published guarantee, use minor.                                                                                                                       | If the correction changes a behavior or guarantee existing consumers reasonably rely on, use major despite calling it a fix; document the migration and impact.                                                                                                                                                     | Compare the current value and its role with the written contract; run `pnpm check` and the relevant contrast test.                       |
+| Change an existing token's value           | Only when the value is wrong relative to an explicit published requirement and the correction restores that requirement without consumer breakage.                                                                          | Tune a value while preserving its semantic role, format, contrast intent, supported surfaces, and existing consumer behavior. For example, adjust `interaction.hover.surface` while retaining a distinct, perceivable hover state. | Change the value in a way that violates documented contrast or format, changes a relied-on visual outcome, hides an interaction state, or requires consumers to change assumptions or implementation.                                                                                                               | Run relevant contrast checks and compare affected states in a browser; record the visual reviewer and consumer impact.                   |
+| Change semantic meaning                    | A wording correction that clarifies the same meaning and has no behavior impact.                                                                                                                                            | Add a separate token for a new role; do not repurpose the existing path.                                                                                                                                                           | Repurpose an existing name or materially change its documented meaning, such as turning `color.state.error` into a neutral color or changing `responsive.breakpoint.wide` to mean a different layout mode, even if its type and value format are unchanged.                                                         | Search all consumer uses and have the package owner and affected service owners approve the unchanged or changed meaning.                |
+| Rename or remove a token                   | No: the public name remains part of the contract.                                                                                                                                                                           | Introduce a replacement as an additive path, retaining the old path as a deprecated alias with the same meaning and behavior.                                                                                                      | Remove or rename the old path only under the deprecation and migration policy; a rename without a working compatibility alias is major.                                                                                                                                                                             | Run `pnpm contracts` against the alias/replacement and confirm the migration guide and deprecation period.                               |
+| Change responsive behavior                 | Correct a defect that violates the documented viewport or reflow contract without breaking existing layouts.                                                                                                                | Make a compatible refinement that preserves supported viewport ranges and consumer behavior, or add an opt-in responsive capability.                                                                                               | Change documented breakpoints, sizing, reflow, or defaults such that supported layouts or consumer assumptions must change.                                                                                                                                                                                         | Run `pnpm check` and inspect the affected consumers at documented narrow, intermediate, and wide widths.                                 |
+| Change focus or interaction-state behavior | Fix a defect by restoring a documented guarantee, such as visible keyboard focus or distinct active/disabled treatment, without removing another guarantee.                                                                 | Add a compatible improvement or optional state while preserving keyboard operation, focus visibility, contrast intent, and existing state distinctions.                                                                            | Weaken or remove a documented focus, keyboard, contrast, or state-visibility guarantee, or change behavior consumers rely on. Accessibility regressions are not an acceptable release outcome; a required breaking improvement needs a major-version migration plan and must still meet accessibility requirements. | Run relevant `pnpm test` checks, then manually inspect keyboard focus and affected states; include accessibility review when applicable. |
+
+#### Token release checklist and evidence limits
+
+Complete this checklist for every proposed public token change in the shared
+package release record:
+
+- [ ] **Affected consumers:** list each public path changed and search/document
+      every consuming service and shared UI use; identify affected defaults,
+      surfaces, states, and migration needs.
+- [ ] **Automated verification:** run `pnpm contracts` and `pnpm check`;
+      record exact results and revision. Add or update tests for documented
+      contrast thresholds, responsive contracts, and interaction guarantees when
+      affected.
+- [ ] **Accessibility review:** where color, sizing, responsive behavior,
+      focus, or interaction changes, review applicable WCAG contrast and reflow
+      expectations, keyboard visibility/operation, forced-colors behavior, and
+      relevant status semantics. Record why a review is not applicable when none
+      of these are affected.
+- [ ] **Visual-risk assessment:** identify affected components, viewports,
+      surfaces, and states; inspect visual diffs or browser renderings and record
+      the reviewer and any accepted risk.
+- [ ] **Version classification:** apply the table above and the package
+      Semantic Versioning rules; record the highest impact and human reviewer.
+- [ ] **Release notes:** state token paths, old and new values where relevant,
+      documented meanings, visible/accessibility effects, compatibility decision,
+      and consumer migration or deprecation steps.
+- [ ] **Rollback decision:** record go/no-go, the rollback target or forward-fix
+      plan, observable rollback triggers, responsible owner, and how consumers
+      already migrated will remain compatible.
+
+Automated checks can establish documented exports, type compatibility for
+covered consumers, lint/build/test results, and numeric assertions for the
+specific contrast combinations or responsive thresholds they exercise. They
+cannot determine whether a token's semantic meaning remains appropriate,
+whether an untested visual change harms a consumer's interface, whether
+assistive technology communicates the changed state adequately, or which
+version impact is justified. Those decisions require human review: the package
+owner and affected service owners review semantic meaning and consumer impact;
+design and accessibility reviewers assess visual and accessibility risk; and
+the release owner records and approves the version classification. A passing
+automated check is evidence for its stated scope, not approval of those
+judgments.
+
 Services record a compatible dependency range for every shared package they
 consume in the service package manifest or, until such manifests exist, in
 the release record. For example, `@civicnest/design-tokens: ^1.3.0` declares
@@ -166,7 +232,10 @@ owners and include a migration issue or checklist. Remove it only in a major
 version after the deprecation period and consumer review. See the full
 [deprecation and migration policy](./deprecation-and-migration.md) for ownership,
 emergency exception criteria, pre-removal evidence requirements, and the live
-`colorAccent` to `colorEmphasis` migration plan.
+`colorAccent` to `colorEmphasis` migration plan. The
+[focus-ring token migration record](./focus-ring-token-migration.md) documents
+the replacement-first release, deprecation, and independently staged service
+migration for the legacy focus color.
 
 A major change is justified only when the old contract cannot reasonably be
 maintained or safely extended, such as correcting a materially misleading
@@ -199,13 +268,20 @@ release after the deprecation period and consumer review.
 
 ### Compatibility verification
 
-`pnpm contracts` runs `scripts/check-public-contracts.cjs` and type-checks
-`consumer-fixtures/` with `tsconfig.consumers.json`. The export check reads the
-documented package/export pairs in the table above and compares them with the
-actual TypeScript exports from each package root. It also checks that consumer
+`pnpm contracts` runs `scripts/check-public-contracts.cjs`, type-checks
+`consumer-fixtures/` with `tsconfig.consumers.json`, and runs
+`src/design-token-contract.test.tsx`. The export check reads the documented
+package/export pairs in the table above and compares them with the actual
+TypeScript exports from each package root. It also checks that consumer
 fixtures use only the approved shared-package entry points and that every
-documented shared package is exercised. TypeScript then checks those fixtures
-with the workspace's strict compiler settings.
+documented shared package is exercised. The design-token consumer fixture
+imports the public taxonomy from `@civicnest/design-tokens` only; its exhaustive
+path map ties every `CivicNestSemanticTokenPath` to a structural category
+(hex color, CSS dimension, font family, numeric weight/line-height, or opacity).
+This makes removed paths, unlisted additions, and wrong category types fail
+the strict consumer type check. The focused runtime test validates actual token
+values against those categories and exercises token-backed accessible focus
+and error behavior. No fixture imports `packages/` implementation paths.
 
 The fixtures are small downstream-style modules for Resident Support, Permits,
 and Community Services. Each imports tokens, `ServiceCard`, and
@@ -216,22 +292,58 @@ dependency versions pinned by the workspace lockfile. Shared packages are not
 independently published yet, so there is no separate package-version range to
 resolve.
 
-The contract tests in `src/workspace.test.tsx` and the shared component test
-exercise package-root imports through Testing Library. They check a card's
-accessible article role, name and description, plus an action that reveals a
-status message. The tests assert user-observable contract behavior rather than
-private component structure.
+The checked-in consumer examples make that boundary concrete:
+[Resident Support](../consumer-fixtures/resident-support/index.tsx) and
+[Community Services](../consumer-fixtures/community-services/index.tsx) import
+`civicNestSemanticTokenTaxonomy` and
+`CivicNestSemanticTokenTaxonomyValue` from the approved
+`@civicnest/design-tokens` root and use the public
+`color.emphasis.primary` role. [Permits](../consumer-fixtures/permits/index.tsx)
+imports `ServiceCard` and `normalizeDisplayText` from their approved roots and
+renders its synthetic status through the shared card's token-backed styles;
+its adjacent [`demo-fixtures.ts`](../consumer-fixtures/permits/demo-fixtures.ts)
+contains only fictional appointment-window examples. The dedicated
+[token-contract consumer](../consumer-fixtures/design-tokens/index.ts) imports
+the public taxonomy root and type-checks every documented semantic leaf path
+against its structural value category. `pnpm contracts` enforces approved
+imports and strict type-checking across all these fixtures.
 
-To prove the guard catches a breaking change before release:
+The contract tests in `src/workspace.test.tsx`,
+`src/design-token-contract.test.tsx`, and the shared component tests exercise
+package-root imports through Testing Library. They check user-observable
+accessible roles, names, descriptions, keyboard focus, error announcement,
+and state changes rather than relying solely on private implementation
+structure.
 
-1. Temporarily remove or rename an export listed in the table, for example
-   `ServiceCard` in `packages/ui/index.tsx`.
-2. Run `pnpm contracts`. The export check must fail with
-   `@civicnest/ui is missing documented export "ServiceCard"`; if only its
-   props or type contract is broken, TypeScript must report the affected
-   consumer fixture and incompatible type.
-3. Restore the API or update the public contract and migration/versioning plan
-   intentionally. Re-run `pnpm contracts` and `pnpm check` before proceeding.
+#### Negative token-contract check
+
+To prove the guard catches a token category break before release:
+
+1. Temporarily change the declared type for `color.text.primary` in
+   `CivicNestSemanticTokenTaxonomy` (`packages/design-tokens/index.ts`) from
+   its color type to `"3px"`.
+2. Run `pnpm contracts`. It must fail TypeScript validation because the
+   implementation's color value and the public consumer fixture's expected
+   hex-color category no longer match the declared contract.
+3. Restore the declaration immediately, then run `pnpm contracts` and
+   `pnpm check` again. Do not commit the intentional break.
+
+This token negative check was exercised on 2026-11-28: changing the declared
+`color.text.primary` type to `"3px"` made `pnpm contracts` fail with
+TS2322 in `consumer-fixtures/design-tokens/index.ts`: the value did not satisfy
+its hex-color category. It also reported the matching implementation/type
+mismatch in `packages/design-tokens/index.ts`. The declaration was restored
+immediately; the rerun passed all three focused token-contract tests and the
+consumer type-check. The restored declaration was verified unchanged at
+commit `206b165d5d449f73e6223302269246cf17939cda`; on that restored revision,
+`pnpm check` passed dependency boundaries (25 source files), public contracts,
+all 24 tests in 9 files, formatting, strict TypeScript, and the 39-module
+production build.
+
+The export guard also has a negative check: temporarily rename `ServiceCard`
+in `packages/ui/index.tsx`; `pnpm contracts` must report
+`@civicnest/ui is missing documented export "ServiceCard"`. Restore it
+immediately and verify the normal command passes.
 
 This negative check was exercised on 2026-11-26 by temporarily renaming
 `ServiceCard` in `packages/ui/index.tsx`. `pnpm contracts` failed before
@@ -257,10 +369,38 @@ the complete release gate, including Testing Library behavior, boundaries,
 formatting, and production build. No deep-import paths or wildcard exports are
 configured for shared packages.
 
+#### Manual visual and accessibility review
+
+Automation verifies structural categories, documented exports, type
+compatibility for covered consumers, selected numeric contrast thresholds,
+stylesheet token wiring, and user-observable states in the test environment.
+It cannot establish subjective visual quality, detect every cross-service
+regression, or prove assistive-technology behavior. For every token change
+affecting rendering, reviewers must manually:
+
+1. Identify each affected consumer and state from the token path, then run the
+   app with synthetic data.
+2. Compare before/after screenshots or browser inspection at the documented
+   narrow (320px), intermediate (768px), and wide (1280px) viewports; inspect
+   wrapping, clipping, reflow, affected surfaces, and state distinction.
+3. Use the keyboard to reach every affected action and verify the focus
+   indicator remains visible and distinguishable in normal, hover, active,
+   disabled, and forced-colors modes where applicable.
+4. Review relevant text and non-text contrast against the token taxonomy's
+   documented thresholds; have accessibility review assess changed semantics,
+   focus, reflow, and announcements with the supported assistive-technology
+   matrix where applicable.
+5. Record the source revision, consumers, viewports/states inspected,
+   accessibility and visual reviewers, findings, and disposition in the
+   release record. Human reviewers—not unit tests—approve semantic meaning,
+   visual-regression risk, accessibility impact, and release classification.
+
 ### Verification
 
 - Check that each export in the initial export table is present only at its
   documented package root and that no internal path is supported.
+- Run `pnpm contracts` to verify the complete curated token path/category
+  contract, public package exports, and downstream fixture type checks.
 - For a proposed release, check the version decision against the highest
   applicable change class, and record each affected service's compatible
   dependency range and tested resolved version.
