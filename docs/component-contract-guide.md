@@ -80,15 +80,17 @@ following; use “not applicable” with a reason rather than omitting a heading
 - **Purpose and ownership:** A non-interactive service-content article. It does
   not own service data, routes, forms, loading, status, or validation.
 - **Public API:** `ServiceCardProps` has required `title: string` and
-  `description: string`, plus optional `children?: ReactNode`. It does not
-  forward arbitrary article attributes or expose styling props.
-- **Semantic HTML:** Renders an `<article>` containing an `<h2>`, a paragraph,
-  and then the supplied children. Generated IDs associate the article with
-  its heading and description.
+  `description: string`, optional `children?: ReactNode`, and optional
+  `headingLevel?: HeadingLevel` (defaults to `2`). It does not forward
+  arbitrary article attributes or expose styling props.
+- **Semantic HTML:** Renders an `<article>` containing the native heading
+  selected by `headingLevel`, a paragraph, and then the supplied children.
+  Generated IDs associate the article with its heading and description.
 - **Accessible name and description:** The title supplies the article's
   accessible name through `aria-labelledby`; the description supplies its
   accessible description through `aria-describedby`. Consumers provide
-  concise, meaningful text and preserve a logical page heading hierarchy.
+  concise, meaningful text, choose a heading level subordinate to the
+  containing section, and ensure child headings descend from the card heading.
 - **Keyboard behavior:** The article is not itself focusable and handles no
   keys. Child controls retain their native keyboard behavior; consumers must
   provide operable controls with appropriate names and semantics.
@@ -102,9 +104,10 @@ following; use “not applicable” with a reason rather than omitting a heading
 - **Error and status handling:** The card does not announce or interpret
   errors, validation, loading, or success. Consumers render those states with
   suitable text and semantics such as `role="alert"` or `role="status"`.
-- **Known limitations:** It is a fixed article structure with an `<h2>`; it is
-  not a navigation item, interactive control, configurable heading-level
-  primitive, or complete service page.
+- **Known limitations:** It is not a navigation item, interactive control, or
+  complete service page. The consumer must select a heading level that fits
+  the surrounding page hierarchy; the component cannot infer its parent
+  section.
 - **Verification:** `pnpm contracts` checks the documented export and
   compiles representative consumers; `pnpm test` covers rendered semantics
   and focus behavior.
@@ -140,6 +143,12 @@ matching and location changes belong to the service/router; the boolean
 must preserve document reading order and not skip heading levels (for example,
 an `h2` directly to an `h4`). The shared component cannot infer these facts
 from arbitrary composition.
+
+`ServiceCard` defaults its title to level 2 for compatibility. Consumers
+nested beneath a level-2 section can set `headingLevel={3}`; headings in the
+card's children should start at level 4, with any further nested headings
+following the document order. The service examples accept level 2 or 3 for
+their card title and keep their internal section heading one level below it.
 
 Page gutters and navigation links reflow through 40rem: navigation lists use
 flex wrapping, and long labels can break at any character rather than widen

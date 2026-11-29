@@ -6,6 +6,22 @@ describe("App", () => {
   it("introduces the CivicNest community platform", () => {
     render(<App appName="CivicNest Test Demo" />);
 
+    expect(
+      screen
+        .getAllByRole("heading")
+        .map((heading) => [heading.tagName, heading.textContent]),
+    ).toEqual([
+      ["H1", "Welcome to CivicNest Test Demo"],
+      ["H2", "Shared token and release reference"],
+      ["H2", "Available services"],
+      ["H3", "Resident support"],
+      ["H4", "Support topics"],
+      ["H3", "Permits"],
+      ["H4", "Appointment options"],
+      ["H3", "Community services"],
+      ["H4", "Community resources"],
+    ]);
+
     expect(screen.getByRole("main")).toBeInTheDocument();
     expect(
       screen.getByText("A stronger community starts here"),

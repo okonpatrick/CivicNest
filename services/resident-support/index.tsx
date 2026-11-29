@@ -1,9 +1,15 @@
 import { useId, useState } from "react";
-import { ServiceCard } from "@civicnest/ui";
+import { Heading, ServiceCard } from "@civicnest/ui";
 import { normalizeDisplayText } from "@civicnest/utils";
 import { residentSupportDemoFixture } from "./demo-fixtures";
 
-export function ResidentSupportModule() {
+interface ResidentSupportModuleProps {
+  headingLevel?: 2 | 3;
+}
+
+export function ResidentSupportModule({
+  headingLevel = 2,
+}: ResidentSupportModuleProps) {
   const fieldId = useId();
   const errorId = useId();
   const [topic, setTopic] = useState("");
@@ -15,9 +21,15 @@ export function ResidentSupportModule() {
     <ServiceCard
       title="Resident support"
       description={normalizeDisplayText("Find general example guidance.")}
+      headingLevel={headingLevel}
     >
       <section aria-labelledby="resident-support-topics">
-        <h3 id="resident-support-topics">Support topics</h3>
+        <Heading
+          id="resident-support-topics"
+          level={headingLevel === 2 ? 3 : 4}
+        >
+          Support topics
+        </Heading>
         <p
           className="service-demo__status service-demo__status--success"
           role="status"

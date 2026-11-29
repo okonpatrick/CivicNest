@@ -1,6 +1,6 @@
 import { useState, type CSSProperties } from "react";
 import { civicNestFocusRingTokens } from "@civicnest/design-tokens";
-import { ServiceCard } from "@civicnest/ui";
+import { Heading, ServiceCard } from "@civicnest/ui";
 import { normalizeDisplayText } from "@civicnest/utils";
 import {
   permitsLoadingDemoFixture,
@@ -16,7 +16,11 @@ const focusRingStyle: ServiceFocusStyle = {
   "--cn-focus-ring-color": civicNestFocusRingTokens.colorOnLightSurface,
 };
 
-export function PermitsModule() {
+interface PermitsModuleProps {
+  headingLevel?: 2 | 3;
+}
+
+export function PermitsModule({ headingLevel = 2 }: PermitsModuleProps) {
   const [fixture, setFixture] = useState<PermitsDemoFixture>(
     permitsLoadingDemoFixture,
   );
@@ -25,9 +29,15 @@ export function PermitsModule() {
     <ServiceCard
       title="Permits"
       description={normalizeDisplayText("Example permit appointment options.")}
+      headingLevel={headingLevel}
     >
       <section aria-labelledby="permits-options-heading" style={focusRingStyle}>
-        <h3 id="permits-options-heading">Appointment options</h3>
+        <Heading
+          id="permits-options-heading"
+          level={headingLevel === 2 ? 3 : 4}
+        >
+          Appointment options
+        </Heading>
         <p
           className="service-demo__status service-demo__status--warning"
           role="note"

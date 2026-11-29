@@ -150,9 +150,9 @@ export default function App({ appName }: AppProps) {
               Available services
             </Heading>
             <div className="service-list">
-              <ResidentSupportModule />
-              <PermitsModule />
-              <CommunityServicesModule />
+              <ResidentSupportModule headingLevel={3} />
+              <PermitsModule headingLevel={3} />
+              <CommunityServicesModule headingLevel={3} />
             </div>
           </ContentRegion>
         </div>

@@ -1,6 +1,6 @@
 import { useState, type CSSProperties } from "react";
 import { civicNestFocusRingTokens } from "@civicnest/design-tokens";
-import { ServiceCard } from "@civicnest/ui";
+import { Heading, ServiceCard } from "@civicnest/ui";
 import { normalizeDisplayText } from "@civicnest/utils";
 import {
   communityServicesErrorDemoFixture,
@@ -16,7 +16,13 @@ const focusRingStyle: ServiceFocusStyle = {
   "--cn-focus-ring-color": civicNestFocusRingTokens.colorOnLightSurface,
 };
 
-export function CommunityServicesModule() {
+interface CommunityServicesModuleProps {
+  headingLevel?: 2 | 3;
+}
+
+export function CommunityServicesModule({
+  headingLevel = 2,
+}: CommunityServicesModuleProps) {
   const [fixture, setFixture] = useState<CommunityServicesDemoFixture>(
     communityServicesErrorDemoFixture,
   );
@@ -25,12 +31,18 @@ export function CommunityServicesModule() {
     <ServiceCard
       title="Community services"
       description={normalizeDisplayText("Example community resources.")}
+      headingLevel={headingLevel}
     >
       <section
         aria-labelledby="community-services-heading"
         style={focusRingStyle}
       >
-        <h3 id="community-services-heading">Community resources</h3>
+        <Heading
+          id="community-services-heading"
+          level={headingLevel === 2 ? 3 : 4}
+        >
+          Community resources
+        </Heading>
         {fixture.status === "error" ? (
           <p className="service-demo__error" role="alert">
             {fixture.message}

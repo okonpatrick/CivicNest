@@ -1,5 +1,6 @@
 import { useId, type CSSProperties, type ReactNode } from "react";
 import { civicNestSemanticTokenTaxonomy } from "@civicnest/design-tokens";
+import { Heading, type HeadingLevel } from "./structural";
 export {
   ContentRegion,
   Heading,
@@ -26,12 +27,14 @@ type ServiceCardStyle = CSSProperties & {
 export interface ServiceCardProps {
   title: string;
   description: string;
+  headingLevel?: HeadingLevel;
   children?: ReactNode;
 }
 
 export function ServiceCard({
   title,
   description,
+  headingLevel = 2,
   children,
 }: ServiceCardProps) {
   const headingId = useId();
@@ -97,7 +100,9 @@ export function ServiceCard({
       aria-labelledby={headingId}
       style={cardStyle}
     >
-      <h2 id={headingId}>{title}</h2>
+      <Heading id={headingId} level={headingLevel}>
+        {title}
+      </Heading>
       <p id={descriptionId}>{description}</p>
       {children}
     </article>
