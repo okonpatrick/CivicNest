@@ -1,6 +1,6 @@
 import { ServiceCard } from "@civicnest/ui";
+import { permitsSuccessDemoFixture } from "@civicnest/permits";
 import { normalizeDisplayText } from "@civicnest/utils";
-import { permitsSuccessDemoFixture } from "./demo-fixtures";
 
 export function PermitsSummary() {
   const message = normalizeDisplayText(

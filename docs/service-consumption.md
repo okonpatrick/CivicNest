@@ -37,16 +37,17 @@ direction and repository layout.
 
 ## Worked example: permit appointment status
 
-The following service-owned component uses a semantic token, shared accessible
-card, and shared text utility. The heading and message are owned by Permits;
-its demo fixture remains in `services/permits/demo-fixtures.ts`. A host may
-choose a route for `PermitsModule`, but the route and any request model remain
-the service/host's responsibility rather than becoming part of `ServiceCard`.
+The following downstream consumer uses a service-owned synthetic fixture, a
+shared accessible card, and a shared text utility. The heading, message, and
+fixture are owned by Permits; the fixture is deliberately available through
+the `@civicnest/permits` root. A host may choose a route for `PermitsModule`,
+but the route and any request model remain the service/host's responsibility
+rather than becoming part of `ServiceCard`.
 
 ```tsx
 import { ServiceCard } from "@civicnest/ui";
+import { permitsSuccessDemoFixture } from "@civicnest/permits";
 import { normalizeDisplayText } from "@civicnest/utils";
-import { permitsSuccessDemoFixture } from "./demo-fixtures";
 
 export function PermitsSummary() {
   const message = normalizeDisplayText(
@@ -107,13 +108,13 @@ Keep these fixtures synthetic and do not replace them with copied service data.
 | `services/resident-support/demo-fixtures.ts`   | `services/resident-support/index.tsx` renders `summary`, `category`, and each `topics` item.                           | Long synthetic guidance explains that it wraps without hiding controls; topics include a fictional service request using general example information.               |
 | `services/permits/demo-fixtures.ts`            | `services/permits/index.tsx` renders the loading `message`, then each success option's `label` and `detail`.           | Generic loading text; long fictional weekday appointment labels and sample descriptions explicitly say no appointment is reserved or request sent.                  |
 | `services/community-services/demo-fixtures.ts` | `services/community-services/index.tsx` renders the error `message`, then each success service's `name` and `summary`. | Synthetic request failure message; long fictional learning and shared-space labels and summaries describe wrapping without claiming real listings or resident data. |
-| `consumer-fixtures/permits/demo-fixtures.ts`   | `consumer-fixtures/permits/index.tsx` renders each option's `label` and `detail` in the `PermitsSummary` status.       | Separate consumer-owned synthetic weekday example options and sample time-window details.                                                                           |
 
-These are separate service-owned fixtures, including the consumer fixture; the
-overlapping Permits examples are not sourced from a live service or shared
-request model. The checked-in declarations are explicitly marked
-synthetic-only. Tests exercise representative rendered text and accessible
-states; use `pnpm test` to verify those outcomes.
+The Permits consumer fixture imports the same service-owned synthetic success
+fixture through `@civicnest/permits`; it does not duplicate that example under
+`consumer-fixtures/`. The service fixture definitions are explicitly marked
+synthetic-only and are not sourced from a live service or request model. Tests
+exercise representative rendered text and accessible states; use `pnpm test`
+to verify those outcomes.
 
 ## Responsive layout contract
 

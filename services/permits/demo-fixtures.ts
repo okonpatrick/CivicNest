@@ -13,7 +13,10 @@ export const permitsLoadingDemoFixture: PermitsDemoFixture = {
   message: "Loading sample appointment options.",
 };
 
-export const permitsSuccessDemoFixture: PermitsDemoFixture = {
+export const permitsSuccessDemoFixture: Extract<
+  PermitsDemoFixture,
+  { status: "success" }
+> = {
   status: "success",
   options: [
     {

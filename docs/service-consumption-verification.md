@@ -14,11 +14,12 @@ data were used.
 | `pnpm check`                     | Passed | Lint, boundaries (21 source files), contracts, all 13 tests in 5 files, formatting, strict TypeScript, and the 39-module Vite production build passed. |
 | `git status --short`             | Clean  | No files were modified by installation or verification.                                                                                                |
 
-The Permits worked example and its local synthetic fixture are the checked
-consumer files `consumer-fixtures/permits/index.tsx` and
-`consumer-fixtures/permits/demo-fixtures.ts`. `pnpm contracts` compiles this
-example as part of the clean-checkout walkthrough documented in
-[service-consumption.md](./service-consumption.md).
+At this historical verification revision, the Permits worked example and its
+local synthetic fixture were `consumer-fixtures/permits/index.tsx` and
+`consumer-fixtures/permits/demo-fixtures.ts`. The current example imports the
+canonical synthetic fixture from the documented `@civicnest/permits` service
+entry point; `pnpm contracts` type-checks that export alongside the UI import.
+See the updated [service-consumption guide](./service-consumption.md).
 
 The full gate does not need `.env.local`; tests and the consumer example use
 synthetic, checked-in values. A local application launch, if desired, uses only

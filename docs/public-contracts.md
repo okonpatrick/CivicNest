@@ -44,11 +44,12 @@ remain independent of service modules.
 The [semantic token taxonomy](./design-token-taxonomy.md) documents the token
 families, primitive/semantic separation, ownership, and supported consumer scope.
 
-### Initial export contracts
+### Initial supported entry-point exports
 
-The following are the complete initial shared exports. The supported import
-paths are the package roots shown below; files under `packages/` are not
-supported consumer import paths.
+The following are the complete documented shared-package and service-module
+exports. Supported imports use the public roots shown below; implementation
+files and deep paths under `packages/` or `services/` are not supported
+consumer import paths.
 
 | Supported import           | Export                                | Intended use and input                                                                                                                                                                                             | Output or rendered behavior                                                                                                                                                                                               | Compatibility commitment and limitations                                                                                                                                                                                                                                                                                                                       |
 | -------------------------- | ------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -69,6 +70,8 @@ supported consumer import paths.
 | `@civicnest/ui`            | `ServiceCard`                         | Render a non-interactive service-content container. Requires string `title` and `description`; optionally accepts React `children`.                                                                                | A styled semantic `<article>` with an `<h2>` title and paragraph description. Its accessible name comes from the title, and its accessible description comes from the description. Children render after the description. | These props, semantic elements, accessible name/description, and visual token roles are stable. The component does not provide service navigation, data, loading states, or an interactive control.                                                                                                                                                            |
 | `@civicnest/ui`            | `ServiceCardProps`                    | Type a consumer's `ServiceCard` props: required `title: string`, required `description: string`, and optional `children?: ReactNode`.                                                                              | Describes the component's supported inputs; it intentionally does not expose internal styling or arbitrary article attributes.                                                                                            | Additive optional props may be compatible; changing required props or their meaning is breaking. It relies on React's public `ReactNode` type.                                                                                                                                                                                                                 |
 | `@civicnest/utils`         | `normalizeDisplayText`                | Accept a string of display text.                                                                                                                                                                                   | Returns the text with leading/trailing JavaScript whitespace removed and each internal run of JavaScript whitespace replaced with one ASCII space. Whitespace-only input returns an empty string.                         | The input and output remain strings and this normalization behavior is stable. It does not localize, alter punctuation, normalize Unicode composition, or enforce non-empty text; callers retain responsibility for validation and context-appropriate rendering.                                                                                              |
+| `@civicnest/permits`       | `PermitsModule`                       | Render the Permits service module.                                                                                                                                                                                 | A service-owned React module using the shared UI and token public APIs.                                                                                                                                                   | Service-owned entry point; service behavior and content remain owned by Permits.                                                                                                                                                                                                                                                                               |
+| `@civicnest/permits`       | `permitsSuccessDemoFixture`           | Import the repeatable synthetic success example for downstream consumer and contract verification.                                                                                                                 | A success-state object with fictional appointment-window labels and details, explicitly stating that no appointment is reserved or request sent.                                                                          | This is a service-owned example, not production data or a request model. Keep it synthetic; breaking shape changes require review of consumers importing it from the `@civicnest/permits` root.                                                                                                                                                                |
 
 #### Accessibility responsibilities
 
@@ -281,8 +284,8 @@ release after the deprecation period and consumer review.
 `src/design-token-contract.test.tsx`. The export check reads the documented
 package/export pairs in the table above and compares them with the actual
 TypeScript exports from each package root. It also checks that consumer
-fixtures use only the approved shared-package entry points and that every
-documented shared package is exercised. The design-token consumer fixture
+fixtures use only approved package/service entry points and that every
+documented entry point is exercised. The design-token consumer fixture
 imports the public taxonomy from `@civicnest/design-tokens` only; its exhaustive
 path map ties every `CivicNestSemanticTokenPath` to a structural category
 (hex color, CSS dimension, font family, numeric weight/line-height, or opacity).
@@ -292,13 +295,13 @@ values against those categories and exercises token-backed accessible focus
 and error behavior. No fixture imports `packages/` implementation paths.
 
 The fixtures are small downstream-style modules for Resident Support, Permits,
-and Community Services. Each imports tokens, `ServiceCard`, and
-`normalizeDisplayText` from `@civicnest/design-tokens`, `@civicnest/ui`, and
-`@civicnest/utils`; none imports a `packages/` implementation path. The
-fixtures compile against the currently checked-in package contracts and the
-dependency versions pinned by the workspace lockfile. Shared packages are not
-independently published yet, so there is no separate package-version range to
-resolve.
+and Community Services. They use the public token, component, and utility
+roots as needed; the Permits example also imports its service-owned synthetic
+fixture from `@civicnest/permits`. None imports a `packages/` or `services/`
+implementation path. The fixtures compile against the currently checked-in
+contracts and dependency versions pinned by the workspace lockfile. Shared
+packages and services are not independently published yet, so there is no
+separate package-version range to resolve.
 
 The checked-in consumer examples make that boundary concrete:
 [Resident Support](../consumer-fixtures/resident-support/index.tsx) and
@@ -307,10 +310,11 @@ The checked-in consumer examples make that boundary concrete:
 `CivicNestSemanticTokenTaxonomyValue` from the approved
 `@civicnest/design-tokens` root and use the public
 `color.emphasis.primary` role. [Permits](../consumer-fixtures/permits/index.tsx)
-imports `ServiceCard` and `normalizeDisplayText` from their approved roots and
-renders its synthetic status through the shared card's token-backed styles;
-its adjacent [`demo-fixtures.ts`](../consumer-fixtures/permits/demo-fixtures.ts)
-contains only fictional appointment-window examples. The dedicated
+imports `ServiceCard` from `@civicnest/ui`, `normalizeDisplayText` from
+`@civicnest/utils`, and the service-owned `permitsSuccessDemoFixture` from the
+`@civicnest/permits` public root. That fixture is defined in
+[`services/permits/demo-fixtures.ts`](../services/permits/demo-fixtures.ts);
+the `@civicnest/permits` entry point re-exports it deliberately. The dedicated
 [token-contract consumer](../consumer-fixtures/design-tokens/index.ts) imports
 the public taxonomy root and type-checks every documented semantic leaf path
 against its structural value category. `pnpm contracts` enforces approved

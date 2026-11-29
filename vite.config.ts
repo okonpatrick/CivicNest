@@ -33,7 +33,7 @@ export default defineConfig({
       {
         find: /^@civicnest\/permits$/,
         replacement: fileURLToPath(
-          new URL("./services/permits/index.tsx", import.meta.url),
+          new URL("./services/permits/index.ts", import.meta.url),
         ),
       },
       {

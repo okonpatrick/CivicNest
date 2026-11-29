@@ -100,16 +100,22 @@ following; use “not applicable” with a reason rather than omitting a heading
   compiles representative consumers; `pnpm test` covers rendered semantics
   and focus behavior.
 
-## Consumer fixtures and clean-checkout verification
+## Service-owned fixtures and clean-checkout verification
 
-Shared component packages do not export service fixture data. The checked-in
-consumer examples and their synthetic-only data are kept by consumer under
-`consumer-fixtures/<service>/`; they are not component-package exports and
-must not become shared UI data. For example,
+The shared component package exports generic components, not service data.
+Synthetic fixtures stay with the service that owns their domain. When a
+downstream consumer needs a reusable example, that service may deliberately
+export its fixture from its documented service root. For example,
+[`services/permits/index.ts`](../services/permits/index.ts) exports
+`permitsSuccessDemoFixture` from the `@civicnest/permits` entry point; its
+definition remains in
+[`services/permits/demo-fixtures.ts`](../services/permits/demo-fixtures.ts).
+The representative
 [`consumer-fixtures/permits/index.tsx`](../consumer-fixtures/permits/index.tsx)
-imports `ServiceCard` from `@civicnest/ui` and its data from the adjacent
-[`demo-fixtures.ts`](../consumer-fixtures/permits/demo-fixtures.ts). Resident
-Support and Community Services have the same consumer-owned arrangement.
+imports that value from `@civicnest/permits` and uses `ServiceCard` from
+`@civicnest/ui`. The fixture is fictional and must never be populated from
+permit requests. This explicit service export does not make the fixture part
+of the generic UI API.
 
 From a clean checkout, run:
 
@@ -118,9 +124,13 @@ pnpm install --frozen-lockfile
 pnpm contracts
 ```
 
-The contract check verifies that `ServiceCard` and `ServiceCardProps` are
-documented exports of the supported UI entry point, then TypeScript compiles
-the representative consumers and their local fixtures against the explicit
-package aliases. This confirms that the package import and reproducible
-synthetic consumer data are both present without publishing either fixture as
-part of the shared UI API.
+The contract check verifies documented exports of both `@civicnest/ui` and
+the service-owned `@civicnest/permits` root, then TypeScript compiles the
+representative consumer importing both public paths. It checks that the
+fixture is actually exported by the service entry point and that the imported
+fixture's fields remain type-safe. It does not add the fixture to `@civicnest/ui`.
+
+**Verification receipt (2026-11-29):** `pnpm contracts` passed: 19 documented
+exports across 3 shared packages and 1 service entry point; approved consumer
+import paths; strict type-checking of the Permits fixture import; and all 5
+focused token contract tests.

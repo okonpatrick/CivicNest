@@ -39,9 +39,11 @@ service modules -> @civicnest/utils
 
 The host may compose service modules and consume shared package roots. The
 reverse dependency from a shared package into a service is prohibited.
-Consumer-owned examples under `consumer-fixtures/<service>/` keep their
-synthetic data beside their consumer; they are compile-time verification
-fixtures, not exports from `@civicnest/ui`.
+Canonical synthetic data stays in its owning service. A service may deliberately
+export a verification example from its own public root, as Permits does for
+`permitsSuccessDemoFixture`; the UI package never owns or exports that data.
+Consumer examples under `consumer-fixtures/<service>/` compile against those
+documented public imports.
 
 ### Public contract and CSS delivery
 
