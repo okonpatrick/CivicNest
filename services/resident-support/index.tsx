@@ -1,5 +1,11 @@
 import { useId, useState } from "react";
-import { Heading, ServiceCard } from "@civicnest/ui";
+import {
+  ActionButton,
+  AlertMessage,
+  Heading,
+  ServiceCard,
+  StatusMessage,
+} from "@civicnest/ui";
 import { normalizeDisplayText } from "@civicnest/utils";
 import { residentSupportDemoFixture } from "./demo-fixtures";
 
@@ -30,12 +36,7 @@ export function ResidentSupportModule({
         >
           Support topics
         </Heading>
-        <p
-          className="service-demo__status service-demo__status--success"
-          role="status"
-        >
-          {normalizeDisplayText(residentSupportDemoFixture.summary)}
-        </p>
+        <p>{normalizeDisplayText(residentSupportDemoFixture.summary)}</p>
         <p>{residentSupportDemoFixture.category}</p>
         <ul>
           {residentSupportDemoFixture.topics.map((topic) => (
@@ -62,21 +63,16 @@ export function ResidentSupportModule({
           value={topic}
         />
         {requestState === "invalid" ? (
-          <p className="service-demo__field-error" id={errorId} role="alert">
+          <AlertMessage id={errorId}>
             Enter a fictional example topic to continue.
-          </p>
+          </AlertMessage>
         ) : null}
         {requestState === "success" ? (
-          <p
-            className="service-demo__status service-demo__status--success"
-            role="status"
-          >
+          <StatusMessage tone="success">
             A synthetic topic match is ready to explore.
-          </p>
+          </StatusMessage>
         ) : null}
-        <button className="service-demo__action" type="submit">
-          Check example topic
-        </button>
+        <ActionButton type="submit">Check example topic</ActionButton>
       </form>
     </ServiceCard>
   );

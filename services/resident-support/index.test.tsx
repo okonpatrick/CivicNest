@@ -14,9 +14,7 @@ describe("ResidentSupportModule", () => {
     expect(
       screen.getByRole("heading", { name: "Support topics" }),
     ).toBeInTheDocument();
-    expect(screen.getByRole("status", { name: "" })).toHaveTextContent(
-      /Example guidance is ready/,
-    );
+    expect(screen.getByText(/Example guidance is ready/)).toBeInTheDocument();
 
     const form = screen.getByRole("form", { name: "Example topic search" });
     const topic = within(form).getByRole("textbox", { name: "Example topic" });

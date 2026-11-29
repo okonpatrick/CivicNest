@@ -30,6 +30,9 @@ describe("App", () => {
       screen.getByRole("heading", { name: "Welcome to CivicNest Test Demo" }),
     ).toBeInTheDocument();
     expect(
+      screen.getByRole("link", { name: "Browse available services" }),
+    ).toHaveAttribute("href", "#available-services");
+    expect(
       screen.getByText(/discovering and connecting with local services/i),
     ).toBeInTheDocument();
     expect(

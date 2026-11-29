@@ -1,8 +1,16 @@
-import { useState, type CSSProperties } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { civicNestFocusRingTokens } from "@civicnest/design-tokens";
-import { Heading, ServiceCard } from "@civicnest/ui";
+import {
+  ActionButton,
+  EmptyState,
+  FailureFeedback,
+  Heading,
+  ServiceCard,
+  StatusMessage,
+} from "@civicnest/ui";
 import { normalizeDisplayText } from "@civicnest/utils";
 import {
+  communityServicesEmptyDemoFixture,
   communityServicesErrorDemoFixture,
   communityServicesSuccessDemoFixture,
   type CommunityServicesDemoFixture,
@@ -26,6 +34,20 @@ export function CommunityServicesModule({
   const [fixture, setFixture] = useState<CommunityServicesDemoFixture>(
     communityServicesErrorDemoFixture,
   );
+  const regionRef = useRef<HTMLElement>(null);
+  const focusRegionAfterUpdate = useRef(false);
+
+  useEffect(() => {
+    if (focusRegionAfterUpdate.current) {
+      regionRef.current?.focus();
+      focusRegionAfterUpdate.current = false;
+    }
+  }, [fixture]);
+
+  const updateFixture = (nextFixture: CommunityServicesDemoFixture) => {
+    focusRegionAfterUpdate.current = true;
+    setFixture(nextFixture);
+  };
 
   return (
     <ServiceCard
@@ -35,7 +57,9 @@ export function CommunityServicesModule({
     >
       <section
         aria-labelledby="community-services-heading"
+        ref={regionRef}
         style={focusRingStyle}
+        tabIndex={-1}
       >
         <Heading
           id="community-services-heading"
@@ -44,33 +68,41 @@ export function CommunityServicesModule({
           Community resources
         </Heading>
         {fixture.status === "error" ? (
-          <p className="service-demo__error" role="alert">
-            {fixture.message}
-          </p>
-        ) : (
-          <div
-            className="service-demo__status service-demo__status--success"
-            role="status"
-            aria-live="polite"
+          <FailureFeedback
+            message={fixture.message}
+            onRecover={() => updateFixture(communityServicesSuccessDemoFixture)}
+            recoveryLabel="Retry sample request"
+          />
+        ) : fixture.status === "empty" ? (
+          <EmptyState
+            description={fixture.message}
+            headingLevel={headingLevel === 2 ? 4 : 5}
+            title="No example services found"
           >
-            <ul>
-              {fixture.services.map((service) => (
-                <li key={service.name}>
-                  <strong>{service.name}</strong>: {service.summary}
-                </li>
-              ))}
-            </ul>
-          </div>
+            <ActionButton
+              onClick={() => updateFixture(communityServicesSuccessDemoFixture)}
+            >
+              Show sample services
+            </ActionButton>
+          </EmptyState>
+        ) : (
+          <>
+            <StatusMessage tone="success">
+              <ul>
+                {fixture.services.map((service) => (
+                  <li key={service.name}>
+                    <strong>{service.name}</strong>: {service.summary}
+                  </li>
+                ))}
+              </ul>
+            </StatusMessage>
+            <ActionButton
+              onClick={() => updateFixture(communityServicesEmptyDemoFixture)}
+            >
+              Show no sample results
+            </ActionButton>
+          </>
         )}
-        <button
-          className="service-demo__action"
-          onClick={() => setFixture(communityServicesSuccessDemoFixture)}
-          type="button"
-        >
-          {fixture.status === "error"
-            ? "Retry sample request"
-            : "Refresh community services"}
-        </button>
       </section>
     </ServiceCard>
   );

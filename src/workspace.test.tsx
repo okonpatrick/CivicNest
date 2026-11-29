@@ -14,7 +14,11 @@ import {
   type CivicNestTokens,
   type CivicNestTokenValue,
 } from "@civicnest/design-tokens";
-import { ServiceCard, type ServiceCardProps } from "@civicnest/ui";
+import {
+  ActionButton,
+  ServiceCard,
+  type ServiceCardProps,
+} from "@civicnest/ui";
 import { normalizeDisplayText } from "@civicnest/utils";
 import { CommunityServicesModule } from "@civicnest/community-services";
 import { PermitsModule } from "@civicnest/permits";
@@ -252,9 +256,7 @@ describe("governed workspace public APIs", () => {
         title="Example action"
         description="Synthetic disabled state"
       >
-        <button className="service-demo__action" disabled type="button">
-          Temporarily unavailable
-        </button>
+        <ActionButton disabled>Temporarily unavailable</ActionButton>
       </ServiceCard>,
     );
 
@@ -262,23 +264,24 @@ describe("governed workspace public APIs", () => {
     expect(
       within(card).getByRole("button", { name: "Temporarily unavailable" }),
     ).toBeDisabled();
-    expect(card).toHaveStyle({
-      "--cn-color-disabled-text":
-        civicNestSemanticTokenTaxonomy.color.disabled.text,
-      "--cn-color-disabled-surface":
+    expect(
+      within(card).getByRole("button", { name: "Temporarily unavailable" }),
+    ).toHaveStyle({
+      "--cn-disabled-text": civicNestSemanticTokenTaxonomy.color.disabled.text,
+      "--cn-disabled-surface":
         civicNestSemanticTokenTaxonomy.color.disabled.surface,
-      "--cn-color-disabled-border":
+      "--cn-disabled-border":
         civicNestSemanticTokenTaxonomy.color.disabled.border,
     });
-    expect(getStylesheetRule(".service-demo__action:disabled")).toContain(
-      "var(--cn-color-disabled-surface)",
+    expect(getStylesheetRule(".cn-action-button:disabled")).toContain(
+      "var(--cn-disabled-surface)",
     );
     expect(
-      getStylesheetRule(".service-demo__action:not(:disabled):hover"),
-    ).toContain("var(--cn-color-action-hover-surface)");
+      getStylesheetRule(".cn-action-button:not(:disabled):hover"),
+    ).toContain("var(--cn-action-hover-surface)");
     expect(
-      getStylesheetRule(".service-demo__action:not(:disabled):active"),
-    ).toContain("var(--cn-color-action-active-surface)");
+      getStylesheetRule(".cn-action-button:not(:disabled):active"),
+    ).toContain("var(--cn-action-active-surface)");
   });
 
   it("associates readable validation feedback with its field", () => {
@@ -447,8 +450,9 @@ describe("governed workspace public APIs", () => {
     const residentSupport = screen.getByRole("article", {
       name: "Resident support",
     });
-    const migratedStatus = within(residentSupport).getByRole("status");
-    expect(migratedStatus).toHaveTextContent(/Example guidance is ready/);
+    expect(
+      within(residentSupport).getByText(/Example guidance is ready/),
+    ).toBeInTheDocument();
 
     await user.click(
       screen.getByRole("button", {
@@ -458,7 +462,10 @@ describe("governed workspace public APIs", () => {
 
     const permits = screen.getByRole("article", { name: "Permits" });
     const unmigratedStatus = within(permits).getByRole("status");
-    expect(unmigratedStatus).toHaveClass("service-demo__status--success");
+    expect(unmigratedStatus).toHaveStyle({
+      "--cn-feedback-success-text":
+        civicNestSemanticTokenTaxonomy.color.state.success,
+    });
     expect(permits).toHaveStyle({
       "--cn-color-success-text":
         civicNestSemanticTokenTaxonomy.color.state.success,
@@ -495,9 +502,9 @@ describe("governed workspace public APIs", () => {
       name: "Community services",
     });
     expect(within(residentSupport).getByRole("list").children).toHaveLength(3);
-    expect(within(residentSupport).getByRole("status")).toHaveTextContent(
-      "Example guidance is ready to explore.",
-    );
+    expect(
+      within(residentSupport).getByText(/Example guidance is ready to explore/),
+    ).toBeInTheDocument();
     expect(within(permits).getByRole("status")).toHaveTextContent(
       "Loading sample appointment options.",
     );
@@ -535,7 +542,6 @@ describe("governed workspace public APIs", () => {
     expect(note).toHaveTextContent(
       "Sample options only; no appointment is reserved.",
     );
-    expect(note).toHaveClass("service-demo__status--warning");
     expect(permits).toHaveStyle({
       "--cn-color-warning-text":
         civicNestSemanticTokenTaxonomy.color.state.warning,

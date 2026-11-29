@@ -48,20 +48,20 @@ documented public imports.
 ### Public contract and CSS delivery
 
 `@civicnest/ui` is the only supported component import path. Its current
-`packages/ui/index.tsx` root deliberately exports `ServiceCard` and
-`ServiceCardProps`; implementation files, selectors, and style paths are
-private. Every public component must follow the required documentation format
+`packages/ui/index.tsx` root deliberately exports documented structural,
+action, feedback, and service-content components with their prop types;
+implementation files, selectors, and style paths are private. Every public component must follow the required documentation format
 in the [component contract guide](./component-contract-guide.md), and every
 export must be listed in [public contracts](./public-contracts.md).
 
 The current host loads `src/styles.css` once in the single Vite application;
-that file currently includes rules for `.service-card`. Those selectors are
-implementation details, not a supported consumer styling API. Shared
-components consume roles from the public `@civicnest/design-tokens` entry
-point. Before independent UI package delivery is considered, its required
-styles must be packaged through the public entry point and verified in a
-consumer build; consumers must never compensate with copied token values or
-deep imports.
+that file currently includes host layout and shared component rules. Those
+selectors are implementation details, not a supported consumer styling API.
+Shared components consume roles from the public `@civicnest/design-tokens`
+entry point. Before independent UI package delivery is considered, its
+required styles must be packaged through the public entry point and verified
+in a consumer build; consumers must never compensate with copied token values
+or deep imports.
 
 ### Navigation state and composition
 
@@ -82,6 +82,32 @@ the requested native level rather than inventing a hierarchy; the composing
 page owner must use one logical `h1` and avoid skipped levels. The
 [component contract guide](./component-contract-guide.md) records these
 responsibilities and the native landmark/ARIA behavior.
+
+### Action, feedback, and workflow ownership
+
+The shared action contract uses native buttons for operations within the
+current document and native anchors for location changes. `ActionButton`
+preserves native keyboard and disabled behavior; its consumer controls the
+`busy` prop for the duration of a service-owned operation, so a busy button
+cannot be activated again. `ActionLink` requires a destination and is not
+presented as a disabled button. Status, loading, alert, empty, and failure
+components render caller-supplied text; failure recovery requires a
+consumer-provided accessible label and callback. No component makes a request,
+stores resident information, decides whether retry is safe, or performs
+business validation. If a service removes a focused recovery action after a
+state change, that service owns moving focus to the relevant result.
+
+Status announcements are polite and reserved for meaningful asynchronous
+outcomes; alerts are assertive for important failures. Visible text remains
+available when announcements are missed, and loading text does not depend on
+spinner animation. Empty states are not live regions by default.
+
+This presentational approach asks service teams to own state transitions and
+recovery copy, but avoids both duplicated low-level accessibility behavior and
+an over-prescriptive workflow component that could encode unsafe retry
+assumptions or an unsupported shared state machine. A broader workflow API
+should be considered only after multiple service modules demonstrate the same
+request lifecycle and recovery needs.
 
 ### Trade-offs and rejected alternatives
 

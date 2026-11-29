@@ -1,6 +1,12 @@
 import { useState, type CSSProperties } from "react";
 import { civicNestFocusRingTokens } from "@civicnest/design-tokens";
-import { Heading, ServiceCard } from "@civicnest/ui";
+import {
+  ActionButton,
+  Heading,
+  LoadingIndicator,
+  ServiceCard,
+  StatusMessage,
+} from "@civicnest/ui";
 import { normalizeDisplayText } from "@civicnest/utils";
 import {
   permitsLoadingDemoFixture,
@@ -38,22 +44,11 @@ export function PermitsModule({ headingLevel = 2 }: PermitsModuleProps) {
         >
           Appointment options
         </Heading>
-        <p
-          className="service-demo__status service-demo__status--warning"
-          role="note"
-        >
-          Sample options only; no appointment is reserved.
-        </p>
+        <p role="note">Sample options only; no appointment is reserved.</p>
         {fixture.status === "loading" ? (
-          <p className="service-demo__status" role="status">
-            {fixture.message}
-          </p>
+          <LoadingIndicator>{fixture.message}</LoadingIndicator>
         ) : (
-          <div
-            className="service-demo__status service-demo__status--success"
-            role="status"
-            aria-live="polite"
-          >
+          <StatusMessage tone="success">
             <ul>
               {fixture.options.map((option) => (
                 <li key={option.label}>
@@ -61,17 +56,13 @@ export function PermitsModule({ headingLevel = 2 }: PermitsModuleProps) {
                 </li>
               ))}
             </ul>
-          </div>
+          </StatusMessage>
         )}
-        <button
-          className="service-demo__action"
-          onClick={() => setFixture(permitsSuccessDemoFixture)}
-          type="button"
-        >
+        <ActionButton onClick={() => setFixture(permitsSuccessDemoFixture)}>
           {fixture.status === "loading"
             ? "Show sample appointment options"
             : "Refresh sample appointment options"}
-        </button>
+        </ActionButton>
       </section>
     </ServiceCard>
   );

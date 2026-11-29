@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 import { CommunityServicesModule } from "./index";
 
 describe("CommunityServicesModule", () => {
-  it("announces request failure and recovers to sample results", async () => {
+  it("announces failure, recovery, and empty example results", async () => {
     const user = userEvent.setup();
     render(<CommunityServicesModule />);
 
@@ -19,13 +19,40 @@ describe("CommunityServicesModule", () => {
     await user.click(
       within(card).getByRole("button", { name: "Retry sample request" }),
     );
+    expect(
+      within(card).getByRole("region", { name: "Community resources" }),
+    ).toHaveFocus();
     const success = within(card).getByRole("status");
     expect(success).toHaveTextContent("Community learning and shared skills");
     expect(success).toHaveTextContent("no real service listing");
     expect(
       within(card).getByRole("button", {
-        name: "Refresh community services",
+        name: "Show no sample results",
       }),
     ).toBeEnabled();
-  });
+
+    await user.click(
+      within(card).getByRole("button", { name: "Show no sample results" }),
+    );
+    expect(
+      within(card).getByRole("region", { name: "Community resources" }),
+    ).toHaveFocus();
+    expect(
+      within(card).getByRole("heading", { name: "No example services found" }),
+    ).toBeInTheDocument();
+    expect(
+      within(card).getByText(
+        "No sample services match this fictional example.",
+      ),
+    ).toBeInTheDocument();
+    await user.click(
+      within(card).getByRole("button", { name: "Show sample services" }),
+    );
+    expect(
+      within(card).getByRole("region", { name: "Community resources" }),
+    ).toHaveFocus();
+    expect(within(card).getByRole("status")).toHaveTextContent(
+      "Community learning and shared skills",
+    );
+  }, 10000);
 });

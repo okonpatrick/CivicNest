@@ -4,6 +4,7 @@ import {
   civicNestSemanticTokenTaxonomy,
 } from "@civicnest/design-tokens";
 import {
+  ActionLink,
   ContentRegion,
   Heading,
   MainContent,
@@ -89,6 +90,9 @@ export default function App({ appName }: AppProps) {
             Synthetic demonstration only. Actions update local sample states; no
             service requests are sent.
           </p>
+          <ActionLink href="#available-services">
+            Browse available services
+          </ActionLink>
           <ContentRegion id="token-reference" labelledBy="token-demo-heading">
             <div className="token-demo" style={tokenDemoStyle}>
               <Heading id="token-demo-heading" level={2}>

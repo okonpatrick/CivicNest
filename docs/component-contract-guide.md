@@ -9,13 +9,20 @@ Consumers import named values and types from the package root only:
 
 ```tsx
 import {
+  ActionButton,
+  ActionLink,
+  AlertMessage,
   ContentRegion,
+  EmptyState,
+  FailureFeedback,
   Heading,
+  LoadingIndicator,
   MainContent,
   PageLayout,
   ServiceCard,
   SiteNavigation,
   SkipNavigation,
+  StatusMessage,
   type ServiceCardProps,
 } from "@civicnest/ui";
 ```
@@ -43,9 +50,9 @@ token internals. Component implementation class names and token custom
 properties are private unless explicitly documented as public.
 
 The current application is one Vite build. `src/styles.css` is loaded by the
-host and currently contains both host layout rules and the `.service-card`
-rules used by `ServiceCard`. The host loads this stylesheet once; consumers
-must not import it or rely on its private selectors. If the component package
+host and currently contains host layout rules plus the shared component
+styles. The host loads this stylesheet once; consumers must not import it or
+rely on its private selectors. If the component package
 is split into a separately shipped artifact, move its required CSS behind the
 documented package-root import and verify that the application includes it
 once before claiming independent package delivery.
@@ -111,6 +118,60 @@ following; use “not applicable” with a reason rather than omitting a heading
 - **Verification:** `pnpm contracts` checks the documented export and
   compiles representative consumers; `pnpm test` covers rendered semantics
   and focus behavior.
+
+### Action and feedback components
+
+The shared root exports these generic components and their prop types from
+`@civicnest/ui`. Use an `ActionButton` for an operation in the current page
+(submit, retry, reveal, or update local state). Use an `ActionLink` when
+activation navigates to another location; it renders a native anchor and
+requires an `href`. Do not simulate links with buttons or buttons with
+clickable generic elements. Neither component invents service wording,
+routes, requests, validation, or recovery policy.
+
+| Component          | Contract                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `ActionButton`     | Native `<button>`; `type` defaults to `"button"` to avoid accidental form submission. It accepts native button props, visible `children`, and optional `busy`. `busy` sets `aria-busy` and native `disabled`, preventing repeat keyboard/pointer activation while the consumer-owned operation is pending. `disabled` also disables the control. Keep its accessible name meaningful and stable while busy; icon-only content requires a consumer-supplied accessible name such as `aria-label`. |
+| `ActionLink`       | Native `<a href>` for navigation. Visible children provide its accessible name; icon-only content requires `aria-label`. It has native Enter activation and cannot be disabled like a button; do not use `aria-disabled` as a substitute for deciding whether a destination should exist.                                                                                                                                                                                                        |
+| `StatusMessage`    | `role="status"` with atomic, polite announcement for meaningful success or progress outcomes. `tone` optionally selects neutral/success styling; color never replaces the message text. Do not mount it for every visual change or static explanatory copy.                                                                                                                                                                                                                                      |
+| `AlertMessage`     | Atomic `role="alert"` for important errors that need prompt announcement. It is not a live log; reserve it for a meaningful failure. Optional `id` can associate a form field's `aria-describedby` with the visible error.                                                                                                                                                                                                                                                                       |
+| `LoadingIndicator` | Atomic polite status with `aria-busy="true"`, a decorative spinner, and required visible text. The text communicates loading even when animation is disabled or not perceived.                                                                                                                                                                                                                                                                                                                   |
+| `EmptyState`       | A named native `<section>` with a consumer-owned heading, description, optional `headingLevel` (default 3), and optional children. It does not create a live region; use a status only when an empty result arrives as a meaningful asynchronous outcome.                                                                                                                                                                                                                                        |
+| `FailureFeedback`  | Renders an `AlertMessage` followed by a separately focusable `ActionButton`. `message`, `recoveryLabel`, and `onRecover` are required; optional `recoveryBusy`/`recoveryDisabled` map to native button behavior. Recovery logic and whether retry is safe remain with the consumer.                                                                                                                                                                                                              |
+
+Buttons, links, and recovery controls retain a token-based `:focus-visible`
+outline, support native keyboard activation (Enter/Space for buttons, Enter
+for links), and wrap long labels. A busy button retains its accessible name
+while disabled. The owner sets `busy` for the duration of its operation and
+owns completion, failure, and recovery state; the shared component does not
+perform requests or store user data.
+
+`role="status"` communicates polite outcomes, while `role="alert"` announces
+urgent errors assertively. Assistive-technology timing varies, so keep the
+meaningful message visible and do not rely on an announcement as the only
+feedback. Loading text remains present regardless of motion preferences; the
+spinner is decorative and its animation stops for reduced-motion preferences.
+The empty-state component is deliberately not live by default to avoid
+announcing static content or every render.
+
+The shared components do not move focus when their content is replaced. If a
+service removes a focused recovery action after an outcome, it must move focus
+to a stable, meaningful result container or control; Community Services
+returns focus to its named results region after each sample-state transition.
+
+The service examples use fictional data only: Permits shows loading then
+success; Community Services demonstrates failure/recovery, successful results,
+and an empty result with a path back to sample content. Services own these
+fixtures and state transitions; shared components only present the supplied
+state and invoke callbacks.
+
+The API is intentionally presentational. This requires each service to choose
+its own wording, request lifecycle, and recovery action, but it avoids a
+workflow component that would embed municipal assumptions, request behavior,
+or an over-general state machine before multiple consumers demonstrate that
+need. Run `pnpm test` to verify the keyboard controls, disabled/busy behavior,
+feedback roles, and recovery action; run `pnpm contracts` to check the public
+exports and representative consumers.
 
 ### Structural and navigation components
 

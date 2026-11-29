@@ -184,13 +184,13 @@ describe("public design-token contracts", () => {
     const card = screen.getByRole("article", { name: "Community services" });
     const alert = within(card).getByRole("alert");
     expect(alert).toHaveTextContent("The synthetic sample request failed.");
-    expect(card).toHaveStyle({
-      "--cn-color-error-text": tokens.color.state.error,
-      "--cn-color-error-surface": tokens.color.state.errorSurface,
-      "--cn-color-error-border": tokens.color.state.errorBorder,
+    expect(alert).toHaveStyle({
+      "--cn-feedback-error-text": tokens.color.state.error,
+      "--cn-feedback-error-surface": tokens.color.state.errorSurface,
+      "--cn-feedback-error-border": tokens.color.state.errorBorder,
     });
-    expect(getStylesheetRule(".service-demo__error")).toContain(
-      "var(--cn-color-error-text)",
+    expect(getStylesheetRule(".cn-alert-message {")).toContain(
+      "var(--cn-feedback-error-text)",
     );
   });
 });
