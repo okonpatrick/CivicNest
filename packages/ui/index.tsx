@@ -1,5 +1,23 @@
 import { useId, type CSSProperties, type ReactNode } from "react";
 import { civicNestSemanticTokenTaxonomy } from "@civicnest/design-tokens";
+export {
+  ContentRegion,
+  Heading,
+  MainContent,
+  PageLayout,
+  SiteNavigation,
+  SkipNavigation,
+} from "./structural";
+export type {
+  ContentRegionProps,
+  HeadingLevel,
+  HeadingProps,
+  MainContentProps,
+  PageLayoutProps,
+  SiteNavigationItem,
+  SiteNavigationProps,
+  SkipNavigationProps,
+} from "./structural";
 
 type ServiceCardStyle = CSSProperties & {
   [key: `--cn-${string}`]: string;

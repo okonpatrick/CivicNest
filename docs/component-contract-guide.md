@@ -8,7 +8,16 @@ service-facing React components in `packages/ui/`.
 Consumers import named values and types from the package root only:
 
 ```tsx
-import { ServiceCard, type ServiceCardProps } from "@civicnest/ui";
+import {
+  ContentRegion,
+  Heading,
+  MainContent,
+  PageLayout,
+  ServiceCard,
+  SiteNavigation,
+  SkipNavigation,
+  type ServiceCardProps,
+} from "@civicnest/ui";
 ```
 
 `packages/ui/index.tsx` is the current source entry point. TypeScript and Vite
@@ -99,6 +108,53 @@ following; use “not applicable” with a reason rather than omitting a heading
 - **Verification:** `pnpm contracts` checks the documented export and
   compiles representative consumers; `pnpm test` covers rendered semantics
   and focus behavior.
+
+### Structural and navigation components
+
+These composable primitives share no service routes, team names, wording, or
+request data. They are named exports from `@civicnest/ui`; their types are
+exported from the same root.
+
+| Component        | Contract                                                                                                                                                                                                                                                                                                                                             |
+| ---------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `PageLayout`     | A non-landmark `<div>` that owns the shared content width, page gutters, and focus-token CSS properties. It does not impose a page grid or render headings/navigation.                                                                                                                                                                               |
+| `MainContent`    | A native `<main id={id} tabIndex={-1}>`. `id` is required and must match the consumer's `SkipNavigation.targetId`; `tabIndex=-1` makes the target programmatically focusable without adding it to normal sequential Tab order. Use one main landmark per document.                                                                                   |
+| `SkipNavigation` | A native anchor whose `href` targets `#targetId`; it receives focus first and is visually revealed on `:focus-visible`. Its required children provide its accessible link name. Clicking focuses the matching main target; native same-document link navigation is retained. The consumer must render the matching `MainContent`.                    |
+| `SiteNavigation` | A native `<nav aria-label={label}>` containing a list of native links. `label` is required to name this navigation landmark. Each item requires a consumer-owned `href` and human-readable `label`; `current?: boolean` marks the active page with `aria-current="page"` and otherwise omits that ARIA state. The component does not resolve routes. |
+| `Heading`        | Renders exactly the requested native `h1`–`h6` from `level`; required children are the visible heading text/content. Optional `id` supports a consumer's `aria-labelledby` association. It does not choose hierarchy or create service wording.                                                                                                      |
+| `ContentRegion`  | A native `<section>` with optional `id` and `labelledBy`. When `labelledBy` references an existing visible heading ID, the named section is exposed as a region landmark; without it, the section is not given an artificial landmark name.                                                                                                          |
+
+Use native elements for their semantics. `aria-label` is used on navigation
+because it names the native `nav` landmark and distinguishes separate
+navigation sets; `aria-current="page"` communicates caller-supplied route
+state on a link; `aria-labelledby` names a content section from its visible
+heading. Main content needs no added ARIA role because `<main>` already
+provides its landmark. The skip link uses native anchor navigation rather
+than a custom key handler.
+
+The host must ensure IDs are unique, `labelledBy` points to a rendered
+heading, and multiple navigation landmarks have distinct, meaningful labels.
+Only one current page item should be supplied per navigation set. Route
+matching and location changes belong to the service/router; the boolean
+`current` prop avoids coupling this package to any routing library. A service
+must preserve document reading order and not skip heading levels (for example,
+an `h2` directly to an `h4`). The shared component cannot infer these facts
+from arbitrary composition.
+
+Page gutters and navigation links reflow through 40rem: navigation lists use
+flex wrapping, and long labels can break at any character rather than widen
+the viewport. The wide content width is token-constrained. Navigation and
+skip links retain a visible token-based `:focus-visible` outline; the main
+target keeps a visible outline after skip-link activation. These primitives
+do not provide collapsible menus, responsive breakpoints controlled by
+services, route transitions, or a full page shell. Verify narrow layouts with
+a 320px viewport, long synthetic navigation labels, and keyboard focus.
+
+The app's `src/styles.css` owns the current structural component CSS in this
+single Vite workspace. It styles the public structural classes, but those
+class names remain implementation details; consumer modules use the component
+props rather than depending on selectors. Navigation links use the shared
+focus tokens inherited from `PageLayout`; no local token values are copied.
 
 ## Service-owned fixtures and clean-checkout verification
 

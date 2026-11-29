@@ -354,12 +354,16 @@ describe("governed workspace public APIs", () => {
     const communityServices = screen.getByRole("article", {
       name: "Community services",
     });
-    const serviceList = screen.getByRole("region", {
+    const serviceRegion = screen.getByRole("region", {
       name: "Available services",
     });
-    expect(serviceList).toHaveClass("service-list");
-    expect(screen.getByRole("main")).toHaveStyle({
+    expect(serviceRegion).toContainElement(
+      document.querySelector(".service-list"),
+    );
+    expect(document.querySelector(".page-layout")).toHaveStyle({
       "--cn-responsive-content-max": responsive.sizing.contentMaxWidth,
+    });
+    expect(document.querySelector(".welcome")).toHaveStyle({
       "--cn-responsive-card-minimum": responsive.sizing.cardMinimum,
     });
     expect(residentSupport).toHaveStyle({

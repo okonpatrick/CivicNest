@@ -63,6 +63,26 @@ styles must be packaged through the public entry point and verified in a
 consumer build; consumers must never compensate with copied token values or
 deep imports.
 
+### Navigation state and composition
+
+The shared `SiteNavigation` accepts consumer-owned `{ href, label, current? }`
+items and a required landmark `label`. A service or host resolves its own
+route and passes `current: true` for the one current page; the component
+reflects that state using `aria-current="page"` on the native anchor. It does
+not import or call a routing library, infer the current route from global
+location, or embed service paths. This narrow prop keeps routing replaceable
+and lets modules test navigation with plain links. Consumers remain responsible
+for matching route state, providing meaningful link text, and supplying valid
+destinations. Duplicate destinations do not collide in component list keys.
+
+The component's required navigation label distinguishes the native `nav`
+landmark from other navigation sets. Consumers must avoid duplicate landmark
+labels when a page has multiple navigation regions. Likewise, `Heading` emits
+the requested native level rather than inventing a hierarchy; the composing
+page owner must use one logical `h1` and avoid skipped levels. The
+[component contract guide](./component-contract-guide.md) records these
+responsibilities and the native landmark/ARIA behavior.
+
 ### Trade-offs and rejected alternatives
 
 | Option                                                 | Reuse                                                                                             | Release independence                                                                                                            | Change risk                                                                                                                                                                                    |

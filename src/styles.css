@@ -25,6 +25,81 @@ body {
   margin: 0;
 }
 
+.page-layout {
+  width: 100%;
+  min-width: 0;
+  max-width: var(--cn-responsive-content-max);
+  margin-inline: auto;
+  padding-inline: var(--cn-responsive-page-gutter-compact);
+}
+
+.skip-navigation {
+  position: absolute;
+  z-index: 1;
+  top: 0.5rem;
+  left: 0.5rem;
+  max-width: calc(100% - 1rem);
+  padding: 0.65rem 0.9rem;
+  transform: translateY(calc(-100% - 1rem));
+  border: 1px solid var(--cn-focus-ring-color);
+  border-radius: 0.25rem;
+  background: #ffffff;
+  color: #183229;
+  overflow-wrap: anywhere;
+}
+
+.skip-navigation:focus-visible {
+  transform: translateY(0);
+  outline: var(--cn-focus-ring-width) solid var(--cn-focus-ring-color);
+  outline-offset: var(--cn-focus-ring-offset);
+}
+
+.site-navigation {
+  min-width: 0;
+}
+
+.site-navigation ul {
+  display: flex;
+  min-width: 0;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 1rem 0;
+  padding: 0;
+  list-style: none;
+}
+
+.site-navigation li {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.site-navigation a {
+  display: inline-block;
+  max-width: 100%;
+  padding: 0.55rem 0.7rem;
+  border-radius: 0.25rem;
+  overflow-wrap: anywhere;
+}
+
+.site-navigation a:focus-visible {
+  outline: var(--cn-focus-ring-width) solid var(--cn-focus-ring-color);
+  outline-offset: var(--cn-focus-ring-offset);
+}
+
+.main-content {
+  min-width: 0;
+}
+
+.main-content:focus {
+  outline: var(--cn-focus-ring-width) solid var(--cn-focus-ring-color);
+  outline-offset: var(--cn-focus-ring-offset);
+}
+
+.content-region {
+  min-width: 0;
+  scroll-margin-block: 1rem;
+}
+
 .welcome {
   display: grid;
   width: 100%;
@@ -32,7 +107,7 @@ body {
   min-height: 100vh;
   align-content: center;
   justify-items: center;
-  padding: 2rem var(--cn-responsive-page-gutter-compact);
+  padding-block: 2rem;
   text-align: center;
 }
 
@@ -283,8 +358,12 @@ body {
 }
 
 @media (min-width: 40rem) {
-  .welcome {
+  .page-layout {
     padding-inline: var(--cn-responsive-page-gutter-wide);
+  }
+
+  .welcome {
+    padding-inline: 0;
   }
 
   .service-card {
