@@ -116,19 +116,40 @@ All fixture content is synthetic. The demo has no production endpoint,
 deployment, telemetry, independent module selection, or live package-version
 resolution.
 
+### Fixture evidence
+
+The following are the exact fixtures rendered by the three service modules;
+the links expose their full checked-in contents. Each fixture is authored
+example text, not a copied service record:
+
+| Service            | Fixture and rendered examples                                                                                                                                                                                       |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Resident Support   | [`demo-fixtures.ts`](../services/resident-support/demo-fixtures.ts): “General guidance,” sample guidance text, and generic topics including a fictional service request.                                            |
+| Permits            | [`demo-fixtures.ts`](../services/permits/demo-fixtures.ts): “Loading sample appointment options,” fictional weekday appointment-window labels, and details stating that no appointment is reserved or request sent. |
+| Community Services | [`demo-fixtures.ts`](../services/community-services/demo-fixtures.ts): a synthetic sample-failure message, then fictional learning and shared-space examples explicitly described as non-real listings.             |
+
+The modules import and render these fixtures directly:
+[Resident Support](../services/resident-support/index.tsx),
+[Permits](../services/permits/index.tsx), and
+[Community Services](../services/community-services/index.tsx). Their actual
+initial and success states were inspected in the local walkthrough below.
+
 ### Observed local walkthrough
 
 On 2026-11-29, Chromium showed all three service cards and the expected
-unversioned package/module labels. At CSS viewport widths 320, 640, 1024, and
-1280px, the service grid displayed 1, 2, 3, and 3 columns respectively, with
-no horizontal overflow at those widths. Tab reached all controls with
-`:focus-visible`; Permits and Community Services rendered `#005fcc solid 3px`,
-while Resident Support rendered the legacy `#183229 solid 3px`. Enter changed
-the Permit sample to its success status and Community Services from error to
-success status. Submitting Resident Support empty displayed its associated
-validation alert and `aria-invalid=true`. These are local browser observations,
-not screenshots, visual-regression automation, production evidence, or
-OS-level accessibility certification.
+unversioned package/module labels at source revision
+`21b8f0c494b1eac42e256c3cbc9832995c0bd53d`. At CSS viewport widths 320, 640,
+1024, and 1280px, the service grid displayed 1, 2, 3, and 3 columns
+respectively, with no horizontal overflow. Tab reached the Resident Support
+input, Resident Support action, Permits action, and Community Services action
+with `:focus-visible`; the legacy controls rendered `rgb(24, 50, 41) solid 3px`
+(`#183229`), and migrated controls rendered `rgb(0, 95, 204) solid 3px`
+(`#005fcc`). Enter changed Permits from loading to its two fictional options
+and Community Services from error to its two fictional services. Enter on the
+empty Resident Support input displayed its associated validation alert and
+`aria-invalid=true`. These are local browser observations, not screenshots,
+visual-regression automation, production evidence, or OS-level accessibility
+certification.
 
 ## Verification commands
 

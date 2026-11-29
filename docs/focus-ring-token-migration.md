@@ -81,6 +81,25 @@ continue to consume the old focus color. None of the migrations changes
 markup, accessible names, button behavior, status/error semantics, or synthetic
 fixtures.
 
+### Concrete consumer change
+
+The Permits and Community Services migration changes only the token import and
+the value assigned to the existing focus custom property:
+
+```diff
+- import { civicNestSemanticTokenTaxonomy } from "@civicnest/design-tokens";
++ import { civicNestFocusRingTokens } from "@civicnest/design-tokens";
+  const focusRingStyle = {
+-   "--cn-focus-ring-color": civicNestSemanticTokenTaxonomy.focus.ring.color,
++   "--cn-focus-ring-color": civicNestFocusRingTokens.colorOnLightSurface,
+  };
+```
+
+The migrated value is `#005fcc`; the old taxonomy path remains available as
+`#183229` for unmigrated consumers during the deprecation window. The checked-in
+implementations are [Permits](../services/permits/index.tsx) and
+[Community Services](../services/community-services/index.tsx).
+
 ## Backward-compatible type verification
 
 The consumer fixture preserves a snapshot of the previous
