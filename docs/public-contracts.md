@@ -79,6 +79,14 @@ providing meaningful, non-empty title and description text, placing the
 are independently keyboard-operable, named, and correctly focused. The card
 does not make child controls accessible automatically.
 
+The [component contract guide](./component-contract-guide.md) defines the
+required documentation format for every public component and records the
+complete `ServiceCard` contract, including TypeScript conventions, CSS
+ownership, responsive behavior, focus, errors, and limitations. The
+[shared component architecture decision](./shared-component-architecture.md)
+records component/service responsibilities, dependency direction, and the
+trade-offs of source-level reuse without independent package releases.
+
 ### Cross-package demonstration decision
 
 The service demonstration consumes the existing public `ServiceCard`, token,

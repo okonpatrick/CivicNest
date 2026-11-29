@@ -69,6 +69,9 @@ respect the line endings of both LF and CRLF checkouts.
 
   For service-team onboarding, use the [service-consumption guide](./service-consumption.md)
   for approved imports, worked examples, upgrades, rollback, and verification.
+  New or changed shared React components must follow the
+  [component contract guide](./component-contract-guide.md) and
+  [shared component architecture decision](./shared-component-architecture.md).
 
 ## Style the UI without leaking app styles
 
