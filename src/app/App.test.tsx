@@ -23,6 +23,18 @@ describe("App", () => {
     ]);
 
     expect(screen.getByRole("main")).toBeInTheDocument();
+    expect(screen.getAllByRole("main")).toHaveLength(1);
+    expect(screen.getAllByRole("navigation")).toHaveLength(4);
+    for (const navigationName of [
+      "Page sections",
+      "Resident support sections",
+      "Permits sections",
+      "Community services sections",
+    ]) {
+      expect(
+        screen.getByRole("navigation", { name: navigationName }),
+      ).toBeInTheDocument();
+    }
     expect(
       screen.getByText("A stronger community starts here"),
     ).toBeInTheDocument();

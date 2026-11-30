@@ -102,9 +102,10 @@ following; use “not applicable” with a reason rather than omitting a heading
   keys. Child controls retain their native keyboard behavior; consumers must
   provide operable controls with appropriate names and semantics.
 - **Focus behavior:** Focusable descendants receive the shared
-  `:focus-visible` outline. The existing card rules use the shared focus
-  token contract, including the forced-colors `CanvasText` outline. Consumers
-  must not suppress or clip that indicator.
+  `:focus-visible` outline using
+  `civicNestFocusRingTokens.colorOnLightSurface`, including the forced-colors
+  `CanvasText` outline. Service consumers inherit this shared value and must
+  not override, suppress, or clip the indicator.
 - **Responsive behavior:** The card permits long text to wrap and uses the
   compact inset below 40rem and the wide inset at or above 40rem. The host
   owns page grid columns and outer layout.
@@ -247,7 +248,9 @@ The app's `src/styles.css` owns the current structural component CSS in this
 single Vite workspace. It styles the public structural classes, but those
 class names remain implementation details; consumer modules use the component
 props rather than depending on selectors. Navigation links use the shared
-focus tokens inherited from `PageLayout`; no local token values are copied.
+focus tokens inherited from their containing shared component; no local token
+values are copied. The current cross-service integration evidence is recorded
+in [core component contract validation](./core-component-contract-validation.md).
 
 ## Service-owned fixtures and clean-checkout verification
 

@@ -85,6 +85,7 @@ describe("public design-token contracts", () => {
     render(<PermitsModule />);
 
     await user.tab();
+    await user.tab();
     const action = screen.getByRole("button", {
       name: "Show sample appointment options",
     });
@@ -93,15 +94,13 @@ describe("public design-token contracts", () => {
 
     const permits = screen.getByRole("article", { name: "Permits" });
     expect(permits).toHaveStyle({
-      "--cn-focus-ring-color": tokens.focus.ring.color,
+      "--cn-focus-ring-color": civicNestFocusRingTokens.colorOnLightSurface,
       "--cn-focus-ring-width": tokens.focus.ring.width,
       "--cn-focus-ring-offset": tokens.focus.ring.offset,
     });
     expect(
       within(permits).getByRole("region", { name: "Appointment options" }),
-    ).toHaveStyle({
-      "--cn-focus-ring-color": civicNestFocusRingTokens.colorOnLightSurface,
-    });
+    ).not.toHaveAttribute("style");
     expect(getStylesheetRule(".service-card :focus-visible")).toContain(
       "outline: var(--cn-focus-ring-width) solid var(--cn-focus-ring-color)",
     );
@@ -117,6 +116,7 @@ describe("public design-token contracts", () => {
     );
 
     await user.tab();
+    await user.tab();
     const permits = screen.getByRole("article", { name: "Permits" });
     const permitsAction = within(permits).getByRole("button", {
       name: "Show sample appointment options",
@@ -124,13 +124,12 @@ describe("public design-token contracts", () => {
     expect(permitsAction).toHaveFocus();
     expect(
       within(permits).getByRole("region", { name: "Appointment options" }),
-    ).toHaveStyle({
-      "--cn-focus-ring-color": civicNestFocusRingTokens.colorOnLightSurface,
-    });
+    ).not.toHaveAttribute("style");
     expect(within(permits).getByRole("status")).toHaveTextContent(
       "Loading sample appointment options.",
     );
 
+    await user.tab();
     await user.tab();
     const community = screen.getByRole("article", {
       name: "Community services",
@@ -142,9 +141,7 @@ describe("public design-token contracts", () => {
     expect(community).toHaveAccessibleName("Community services");
     expect(
       within(community).getByRole("region", { name: "Community resources" }),
-    ).toHaveStyle({
-      "--cn-focus-ring-color": civicNestFocusRingTokens.colorOnLightSurface,
-    });
+    ).not.toHaveAttribute("style");
     expect(within(community).getByRole("alert")).toHaveTextContent(
       "The synthetic sample request failed.",
     );
@@ -155,16 +152,18 @@ describe("public design-token contracts", () => {
     );
   });
 
-  it("preserves the legacy focus alias and accessible keyboard error path", async () => {
+  it("inherits the shared focus token and exposes a keyboard error path", async () => {
     const user = userEvent.setup();
     render(<ResidentSupportModule />);
 
     const card = screen.getByRole("article", { name: "Resident support" });
     const input = within(card).getByRole("textbox", { name: "Example topic" });
     expect(card).toHaveStyle({
-      "--cn-focus-ring-color": tokens.focus.ring.color,
+      "--cn-focus-ring-color": civicNestFocusRingTokens.colorOnLightSurface,
     });
 
+    await user.tab();
+    await user.tab();
     await user.tab();
     expect(input).toHaveFocus();
     await user.tab();

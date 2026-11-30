@@ -512,7 +512,10 @@ describe("governed workspace public APIs", () => {
     const communityServices = screen.getByRole("article", {
       name: "Community services",
     });
-    expect(within(residentSupport).getByRole("list").children).toHaveLength(3);
+    const supportTopics = within(residentSupport).getByRole("region", {
+      name: "Support topics",
+    });
+    expect(within(supportTopics).getByRole("list").children).toHaveLength(3);
     expect(
       within(residentSupport).getByText(/Example guidance is ready to explore/),
     ).toBeInTheDocument();
@@ -534,6 +537,7 @@ describe("governed workspace public APIs", () => {
     render(<PermitsModule />);
 
     await user.tab();
+    await user.tab();
     const action = screen.getByRole("button", {
       name: "Show sample appointment options",
     });
@@ -544,7 +548,7 @@ describe("governed workspace public APIs", () => {
     expect(focusRule).toContain("var(--cn-focus-ring-color)");
     const permits = screen.getByRole("article", { name: "Permits" });
     expect(permits).toHaveStyle({
-      "--cn-focus-ring-color": civicNestSemanticTokenTaxonomy.focus.ring.color,
+      "--cn-focus-ring-color": civicNestFocusRingTokens.colorOnLightSurface,
       "--cn-focus-ring-width": civicNestSemanticTokenTaxonomy.focus.ring.width,
       "--cn-focus-ring-offset":
         civicNestSemanticTokenTaxonomy.focus.ring.offset,

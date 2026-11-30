@@ -9,6 +9,15 @@ describe("CommunityServicesModule", () => {
     render(<CommunityServicesModule />);
 
     const card = screen.getByRole("article", { name: "Community services" });
+    const navigation = within(card).getByRole("navigation", {
+      name: "Community services sections",
+    });
+    const resourcesLink = within(navigation).getByRole("link", {
+      name: "Community resources",
+    });
+    expect(
+      document.getElementById(resourcesLink.getAttribute("href")!.slice(1)),
+    ).toBe(within(card).getByRole("region", { name: "Community resources" }));
     expect(
       within(card).getByRole("heading", { name: "Community resources" }),
     ).toBeInTheDocument();
@@ -16,9 +25,14 @@ describe("CommunityServicesModule", () => {
       "The synthetic sample request failed. Example services could not be loaded.",
     );
 
-    await user.click(
-      within(card).getByRole("button", { name: "Retry sample request" }),
-    );
+    const retry = within(card).getByRole("button", {
+      name: "Retry sample request",
+    });
+    await user.tab();
+    expect(resourcesLink).toHaveFocus();
+    await user.tab();
+    expect(retry).toHaveFocus();
+    await user.keyboard("{Enter}");
     expect(
       within(card).getByRole("region", { name: "Community resources" }),
     ).toHaveFocus();

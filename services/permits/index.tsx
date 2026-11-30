@@ -1,10 +1,11 @@
-import { useState, type CSSProperties } from "react";
-import { civicNestFocusRingTokens } from "@civicnest/design-tokens";
+import { useId, useState } from "react";
 import {
   ActionButton,
+  ContentRegion,
   Heading,
   LoadingIndicator,
   ServiceCard,
+  SiteNavigation,
   StatusMessage,
 } from "@civicnest/ui";
 import { normalizeDisplayText } from "@civicnest/utils";
@@ -14,19 +15,13 @@ import {
   type PermitsDemoFixture,
 } from "./demo-fixtures";
 
-type ServiceFocusStyle = CSSProperties & {
-  [key: `--cn-${string}`]: string;
-};
-
-const focusRingStyle: ServiceFocusStyle = {
-  "--cn-focus-ring-color": civicNestFocusRingTokens.colorOnLightSurface,
-};
-
 interface PermitsModuleProps {
   headingLevel?: 2 | 3;
 }
 
 export function PermitsModule({ headingLevel = 2 }: PermitsModuleProps) {
+  const optionsRegionId = useId();
+  const optionsHeadingId = useId();
   const [fixture, setFixture] = useState<PermitsDemoFixture>(
     permitsLoadingDemoFixture,
   );
@@ -37,11 +32,12 @@ export function PermitsModule({ headingLevel = 2 }: PermitsModuleProps) {
       description={normalizeDisplayText("Example permit appointment options.")}
       headingLevel={headingLevel}
     >
-      <section aria-labelledby="permits-options-heading" style={focusRingStyle}>
-        <Heading
-          id="permits-options-heading"
-          level={headingLevel === 2 ? 3 : 4}
-        >
+      <SiteNavigation
+        label="Permits sections"
+        items={[{ href: `#${optionsRegionId}`, label: "Appointment options" }]}
+      />
+      <ContentRegion id={optionsRegionId} labelledBy={optionsHeadingId}>
+        <Heading id={optionsHeadingId} level={headingLevel === 2 ? 3 : 4}>
           Appointment options
         </Heading>
         <p role="note">Sample options only; no appointment is reserved.</p>
@@ -63,7 +59,7 @@ export function PermitsModule({ headingLevel = 2 }: PermitsModuleProps) {
             ? "Show sample appointment options"
             : "Refresh sample appointment options"}
         </ActionButton>
-      </section>
+      </ContentRegion>
     </ServiceCard>
   );
 }

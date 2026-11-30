@@ -1,11 +1,11 @@
-import { useEffect, useRef, useState, type CSSProperties } from "react";
-import { civicNestFocusRingTokens } from "@civicnest/design-tokens";
+import { useEffect, useId, useRef, useState } from "react";
 import {
   ActionButton,
   EmptyState,
   FailureFeedback,
   Heading,
   ServiceCard,
+  SiteNavigation,
   StatusMessage,
 } from "@civicnest/ui";
 import { normalizeDisplayText } from "@civicnest/utils";
@@ -16,14 +16,6 @@ import {
   type CommunityServicesDemoFixture,
 } from "./demo-fixtures";
 
-type ServiceFocusStyle = CSSProperties & {
-  [key: `--cn-${string}`]: string;
-};
-
-const focusRingStyle: ServiceFocusStyle = {
-  "--cn-focus-ring-color": civicNestFocusRingTokens.colorOnLightSurface,
-};
-
 interface CommunityServicesModuleProps {
   headingLevel?: 2 | 3;
 }
@@ -31,6 +23,8 @@ interface CommunityServicesModuleProps {
 export function CommunityServicesModule({
   headingLevel = 2,
 }: CommunityServicesModuleProps) {
+  const resourcesRegionId = useId();
+  const resourcesHeadingId = useId();
   const [fixture, setFixture] = useState<CommunityServicesDemoFixture>(
     communityServicesErrorDemoFixture,
   );
@@ -55,16 +49,19 @@ export function CommunityServicesModule({
       description={normalizeDisplayText("Example community resources.")}
       headingLevel={headingLevel}
     >
+      <SiteNavigation
+        label="Community services sections"
+        items={[
+          { href: `#${resourcesRegionId}`, label: "Community resources" },
+        ]}
+      />
       <section
-        aria-labelledby="community-services-heading"
+        aria-labelledby={resourcesHeadingId}
+        id={resourcesRegionId}
         ref={regionRef}
-        style={focusRingStyle}
         tabIndex={-1}
       >
-        <Heading
-          id="community-services-heading"
-          level={headingLevel === 2 ? 3 : 4}
-        >
+        <Heading id={resourcesHeadingId} level={headingLevel === 2 ? 3 : 4}>
           Community resources
         </Heading>
         {fixture.status === "error" ? (

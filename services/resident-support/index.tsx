@@ -2,8 +2,10 @@ import { useId, useState } from "react";
 import {
   ActionButton,
   AlertMessage,
+  ContentRegion,
   Heading,
   ServiceCard,
+  SiteNavigation,
   StatusMessage,
 } from "@civicnest/ui";
 import { normalizeDisplayText } from "@civicnest/utils";
@@ -18,6 +20,9 @@ export function ResidentSupportModule({
 }: ResidentSupportModuleProps) {
   const fieldId = useId();
   const errorId = useId();
+  const topicsRegionId = useId();
+  const topicsHeadingId = useId();
+  const topicSearchId = useId();
   const [topic, setTopic] = useState("");
   const [requestState, setRequestState] = useState<
     "idle" | "invalid" | "success"
@@ -29,11 +34,15 @@ export function ResidentSupportModule({
       description={normalizeDisplayText("Find general example guidance.")}
       headingLevel={headingLevel}
     >
-      <section aria-labelledby="resident-support-topics">
-        <Heading
-          id="resident-support-topics"
-          level={headingLevel === 2 ? 3 : 4}
-        >
+      <SiteNavigation
+        label="Resident support sections"
+        items={[
+          { href: `#${topicsRegionId}`, label: "Support topics" },
+          { href: `#${topicSearchId}`, label: "Example topic search" },
+        ]}
+      />
+      <ContentRegion id={topicsRegionId} labelledBy={topicsHeadingId}>
+        <Heading id={topicsHeadingId} level={headingLevel === 2 ? 3 : 4}>
           Support topics
         </Heading>
         <p>{normalizeDisplayText(residentSupportDemoFixture.summary)}</p>
@@ -43,9 +52,10 @@ export function ResidentSupportModule({
             <li key={topic}>{topic}</li>
           ))}
         </ul>
-      </section>
+      </ContentRegion>
       <form
         aria-label="Example topic search"
+        id={topicSearchId}
         onSubmit={(event) => {
           event.preventDefault();
           setRequestState(topic.trim() ? "success" : "invalid");

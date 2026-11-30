@@ -1,5 +1,8 @@
 import { useId, type CSSProperties, type ReactNode } from "react";
-import { civicNestSemanticTokenTaxonomy } from "@civicnest/design-tokens";
+import {
+  civicNestFocusRingTokens,
+  civicNestSemanticTokenTaxonomy,
+} from "@civicnest/design-tokens";
 export {
   ActionButton,
   ActionLink,
@@ -106,7 +109,7 @@ export function ServiceCard({
       civicNestSemanticTokenTaxonomy.color.validation.errorSurface,
     "--cn-color-validation-error-border":
       civicNestSemanticTokenTaxonomy.color.validation.errorBorder,
-    "--cn-focus-ring-color": civicNestSemanticTokenTaxonomy.focus.ring.color,
+    "--cn-focus-ring-color": civicNestFocusRingTokens.colorOnLightSurface,
     "--cn-focus-ring-width": civicNestSemanticTokenTaxonomy.focus.ring.width,
     "--cn-focus-ring-offset": civicNestSemanticTokenTaxonomy.focus.ring.offset,
   };

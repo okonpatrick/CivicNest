@@ -8,6 +8,19 @@ describe("ResidentSupportModule", () => {
     const user = userEvent.setup();
     render(<ResidentSupportModule />);
 
+    const navigation = screen.getByRole("navigation", {
+      name: "Resident support sections",
+    });
+    const navigationLinks = within(navigation).getAllByRole("link");
+    expect(navigationLinks).toHaveLength(2);
+    for (const link of navigationLinks) {
+      expect(document.getElementById(link.getAttribute("href")!.slice(1))).toBe(
+        link.textContent === "Support topics"
+          ? screen.getByRole("region", { name: "Support topics" })
+          : screen.getByRole("form", { name: "Example topic search" }),
+      );
+    }
+
     expect(
       screen.getByRole("heading", { name: "Resident support" }),
     ).toBeInTheDocument();
@@ -22,7 +35,15 @@ describe("ResidentSupportModule", () => {
       name: "Check example topic",
     });
 
-    await user.click(submit);
+    await user.tab();
+    expect(navigationLinks[0]).toHaveFocus();
+    await user.tab();
+    expect(navigationLinks[1]).toHaveFocus();
+    await user.tab();
+    expect(topic).toHaveFocus();
+    await user.tab();
+    expect(submit).toHaveFocus();
+    await user.keyboard("{Enter}");
     const validation = within(form).getByRole("alert");
     expect(validation).toHaveTextContent(
       "Enter a fictional example topic to continue.",

@@ -364,6 +364,19 @@ accessible roles, names, descriptions, keyboard focus, error announcement,
 and state changes rather than relying solely on private implementation
 structure.
 
+The focused [component compatibility consumer](../consumer-fixtures/component-compatibility/index.tsx)
+imports structural, navigation, action, and status components only from
+`@civicnest/ui`. `pnpm contracts` strictly compiles it, while
+`src/component-compatibility.test.tsx` renders it and exercises keyboard
+activation. This verifies current workspace package-root compatibility; the
+shared package is not independently published or versioned, so it does not
+claim compatibility with a separately installed release. The service-level
+integration and the explicit focus-token contract decision are recorded in
+[core component contract validation](./core-component-contract-validation.md).
+The integration also standardizes the `ServiceCard` focus indicator on
+`civicNestFocusRingTokens.colorOnLightSurface`; service modules inherit this
+shared value rather than setting local CSS-variable overrides.
+
 #### Negative token-contract check
 
 To prove the guard catches a token category break before release:

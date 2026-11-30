@@ -9,6 +9,15 @@ describe("PermitsModule", () => {
     render(<PermitsModule />);
 
     const card = screen.getByRole("article", { name: "Permits" });
+    const navigation = within(card).getByRole("navigation", {
+      name: "Permits sections",
+    });
+    const optionsLink = within(navigation).getByRole("link", {
+      name: "Appointment options",
+    });
+    expect(
+      document.getElementById(optionsLink.getAttribute("href")!.slice(1)),
+    ).toBe(within(card).getByRole("region", { name: "Appointment options" }));
     expect(
       within(card).getByRole("heading", { name: "Appointment options" }),
     ).toBeInTheDocument();
@@ -19,11 +28,14 @@ describe("PermitsModule", () => {
       "Loading sample appointment options.",
     );
 
-    await user.click(
-      within(card).getByRole("button", {
-        name: "Show sample appointment options",
-      }),
-    );
+    const showOptions = within(card).getByRole("button", {
+      name: "Show sample appointment options",
+    });
+    await user.tab();
+    expect(optionsLink).toHaveFocus();
+    await user.tab();
+    expect(showOptions).toHaveFocus();
+    await user.keyboard("{Enter}");
     const success = within(card).getByRole("status");
     expect(success).toHaveTextContent("Example option A");
     expect(success).toHaveTextContent("does not reserve an appointment");
