@@ -370,3 +370,21 @@ and visible focus styling. `pnpm contracts` confirms that implemented field
 exports are listed in the supported-export table and consumer fixtures import
 only approved package roots. The summary remains absent from that table until
 its implementation gate passes.
+
+### Browser verification record
+
+Reviewed the synthetic field harness in the integrated Chromium browser on
+2026-11-30 at 320×900 and 1280×900 CSS pixels. The temporary harness imported
+only `@civicnest/ui` components and consumer-owned synthetic labels/options;
+it was removed after inspection.
+
+| Viewport | Layout and readability                                                                                                                                                                                                                                                                                                                     | Keyboard and interaction                                                                                                                                                                                                                                                                                                     |
+| -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 320×900  | Document width matched the 305px layout viewport (the 15px difference from the 320px browser viewport was the vertical scrollbar); no horizontal overflow. Text controls were 247px wide and checkbox/radio controls 20px wide. Long labels wrapped; descriptions and validation messages stayed within their containers without clipping. | Tab reached text input, text area, select, individual checkbox, both checkbox-group choices, and the radio group. Each focused control had a visible 3px solid `#005fcc` outline in the viewport. Typing, select arrow navigation, Space checkbox activation, and radio arrow navigation changed the expected values/states. |
+| 1280×900 | Document width matched the 1265px layout viewport; no horizontal overflow or clipped field content. The card and all messages fit the wide layout; choice controls remained compact at 20px. Long labels remained readable.                                                                                                                | The same Tab sequence and keyboard operations succeeded. Every focused field displayed the 3px solid `#005fcc` outline; focus remained visible on the selected radio.                                                                                                                                                        |
+
+Automated verification on the same change: `pnpm check` passed lint,
+dependency-boundary checks, public-contract and consumer type checks, all 38
+tests, formatting, TypeScript build checks, and the production Vite build.
+The focused command `pnpm exec vitest run packages/ui/forms.test.tsx` passed
+all five tests, including choice sizing at 320px and 1280px.
