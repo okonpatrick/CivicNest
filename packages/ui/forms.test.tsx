@@ -7,6 +7,7 @@ import {
   FormField,
   RadioGroup,
   Select,
+  ServiceCard,
   TextArea,
   TextInput,
 } from "./index";
@@ -66,6 +67,11 @@ describe("shared form field components", () => {
     expect(
       screen.getByRole("combobox", { name: "Request category" }),
     ).toBeRequired();
+    expect(
+      screen.getAllByText("(Required)", {
+        selector: ".cn-form-field__required",
+      }),
+    ).toHaveLength(3);
   });
 
   it("renders native checkbox and radio groups with an accessible legend", async () => {
@@ -85,6 +91,7 @@ describe("shared form field components", () => {
           description="Select any choices that apply."
           error="Choose at least one option."
           label="Example checkbox choices"
+          minimumSelectionText="Required selection: choose at least one option."
           name="access-options"
           onChange={onCategoryChange}
           options={[
@@ -92,6 +99,7 @@ describe("shared form field components", () => {
             { value: "option-b", label: "Option B" },
           ]}
           required
+          requiredText="Mandatory"
         />
         <RadioGroup
           defaultValue="choice-a"
@@ -117,10 +125,20 @@ describe("shared form field components", () => {
     const accessGroup = screen.getByRole("group", {
       name: "Example checkbox choices",
     });
-    expect(accessGroup).toHaveAttribute("aria-required", "true");
+    expect(accessGroup).not.toHaveAttribute("aria-required");
     expect(accessGroup).toHaveAccessibleDescription(
-      "Select any choices that apply. Choose at least one option.",
+      "Select any choices that apply. Required selection: choose at least one option. Choose at least one option.",
     );
+    expect(
+      within(accessGroup).getByText("(Mandatory)", {
+        selector: ".cn-form-field__required",
+      }),
+    ).toBeInTheDocument();
+    expect(
+      within(accessGroup).getByText(
+        /Required selection: choose at least one option/,
+      ),
+    ).toBeInTheDocument();
     const optionA = within(accessGroup).getByRole("checkbox", {
       name: "Option A",
     });
@@ -169,4 +187,57 @@ describe("shared form field components", () => {
       "max-width: 100%",
     );
   });
+
+  it.each([320, 1280])(
+    "keeps choice controls compact inside service cards at %ipx",
+    async (viewportWidth) => {
+      Object.defineProperty(window, "innerWidth", {
+        configurable: true,
+        value: viewportWidth,
+      });
+
+      render(
+        <ServiceCard title="Example service" description="Synthetic example.">
+          <CheckboxGroup
+            label="Example choices"
+            name="example-checkboxes"
+            options={[
+              { value: "one", label: "A long but readable checkbox label" },
+            ]}
+          />
+          <RadioGroup
+            label="Example options"
+            name="example-radios"
+            options={[
+              { value: "one", label: "A long but readable radio label" },
+            ]}
+          />
+        </ServiceCard>,
+      );
+
+      const checkbox = screen.getByRole("checkbox", {
+        name: "A long but readable checkbox label",
+      });
+      const radio = screen.getByRole("radio", {
+        name: "A long but readable radio label",
+      });
+      expect(getComputedStyle(checkbox).width).toBe("1.25rem");
+      expect(getComputedStyle(radio).width).toBe("1.25rem");
+      expect(
+        getStylesheetRule(".service-card input:not(.cn-form-choice__input)"),
+      ).toContain("width: 100%");
+      expect(getStylesheetRule(".cn-form-choice__label")).toContain(
+        "overflow-wrap: anywhere",
+      );
+
+      const user = userEvent.setup();
+      await user.tab();
+      expect(checkbox).toHaveFocus();
+      expect(getStylesheetRule(".cn-form-group :focus-visible")).toContain(
+        "outline: var(--cn-focus-ring-width) solid var(--cn-focus-ring-color)",
+      );
+      await user.tab();
+      expect(radio).toHaveFocus();
+    },
+  );
 });

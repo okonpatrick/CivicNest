@@ -73,6 +73,14 @@ function joinClassNames(...classNames: Array<string | undefined>): string {
   return classNames.filter(Boolean).join(" ");
 }
 
+function RequiredIndicator({ children }: { children: ReactNode }) {
+  return (
+    <span aria-hidden="true" className="cn-form-field__required">
+      ({children})
+    </span>
+  );
+}
+
 export type TextInputType =
   "text" | "email" | "tel" | "url" | "search" | "password";
 
@@ -84,6 +92,7 @@ export interface TextInputProps extends Omit<
   type?: TextInputType;
   description?: ReactNode;
   error?: ReactNode;
+  requiredText?: ReactNode;
 }
 
 export function TextInput({
@@ -91,6 +100,8 @@ export function TextInput({
   type = "text",
   description,
   error,
+  requiredText = "Required",
+  required,
   id,
   className,
   "aria-describedby": describedBy,
@@ -104,6 +115,9 @@ export function TextInput({
     <div className="cn-form-field" style={getFormStyle()}>
       <label className="cn-form-field__label" htmlFor={controlId}>
         {label}
+        {required ? (
+          <RequiredIndicator>{requiredText}</RequiredIndicator>
+        ) : null}
       </label>
       {isPresent(description) ? (
         <p className="cn-form-field__description" id={ids.descriptionId}>
@@ -116,6 +130,7 @@ export function TextInput({
         aria-invalid={ids.invalid || undefined}
         className={joinClassNames("cn-form-field__input", className)}
         id={controlId}
+        required={required}
         type={type}
       />
       {isPresent(error) ? (
@@ -134,12 +149,15 @@ export interface TextAreaProps extends Omit<
   label: ReactNode;
   description?: ReactNode;
   error?: ReactNode;
+  requiredText?: ReactNode;
 }
 
 export function TextArea({
   label,
   description,
   error,
+  requiredText = "Required",
+  required,
   id,
   className,
   "aria-describedby": describedBy,
@@ -153,6 +171,9 @@ export function TextArea({
     <div className="cn-form-field" style={getFormStyle()}>
       <label className="cn-form-field__label" htmlFor={controlId}>
         {label}
+        {required ? (
+          <RequiredIndicator>{requiredText}</RequiredIndicator>
+        ) : null}
       </label>
       {isPresent(description) ? (
         <p className="cn-form-field__description" id={ids.descriptionId}>
@@ -165,6 +186,7 @@ export function TextArea({
         aria-invalid={ids.invalid || undefined}
         className={joinClassNames("cn-form-field__input", className)}
         id={controlId}
+        required={required}
       />
       {isPresent(error) ? (
         <p className="cn-form-field__error" id={ids.errorId}>
@@ -183,6 +205,7 @@ export interface SelectProps extends Omit<
   children: ReactNode;
   description?: ReactNode;
   error?: ReactNode;
+  requiredText?: ReactNode;
 }
 
 export function Select({
@@ -190,6 +213,8 @@ export function Select({
   children,
   description,
   error,
+  requiredText = "Required",
+  required,
   id,
   className,
   "aria-describedby": describedBy,
@@ -203,6 +228,9 @@ export function Select({
     <div className="cn-form-field" style={getFormStyle()}>
       <label className="cn-form-field__label" htmlFor={controlId}>
         {label}
+        {required ? (
+          <RequiredIndicator>{requiredText}</RequiredIndicator>
+        ) : null}
       </label>
       {isPresent(description) ? (
         <p className="cn-form-field__description" id={ids.descriptionId}>
@@ -215,6 +243,7 @@ export function Select({
         aria-invalid={ids.invalid || undefined}
         className={joinClassNames("cn-form-field__input", className)}
         id={controlId}
+        required={required}
       >
         {children}
       </select>
@@ -234,12 +263,15 @@ export interface CheckboxProps extends Omit<
   label: ReactNode;
   description?: ReactNode;
   error?: ReactNode;
+  requiredText?: ReactNode;
 }
 
 export function Checkbox({
   label,
   description,
   error,
+  requiredText = "Required",
+  required,
   id,
   className,
   "aria-describedby": describedBy,
@@ -258,10 +290,14 @@ export function Checkbox({
           aria-invalid={ids.invalid || undefined}
           className={joinClassNames("cn-form-choice__input", className)}
           id={controlId}
+          required={required}
           type="checkbox"
         />
         <label className="cn-form-choice__label" htmlFor={controlId}>
           {label}
+          {required ? (
+            <RequiredIndicator>{requiredText}</RequiredIndicator>
+          ) : null}
         </label>
       </div>
       {isPresent(description) ? (
@@ -296,6 +332,8 @@ export interface CheckboxGroupProps {
   disabled?: boolean;
   description?: ReactNode;
   error?: ReactNode;
+  requiredText?: ReactNode;
+  minimumSelectionText?: ReactNode;
 }
 
 export function CheckboxGroup({
@@ -310,10 +348,21 @@ export function CheckboxGroup({
   disabled,
   description,
   error,
+  requiredText = "Required",
+  minimumSelectionText = "Required. Select at least one option.",
 }: CheckboxGroupProps) {
   const generatedId = useId();
   const groupId = id ?? generatedId;
-  const ids = getFieldIds(generatedId, description, error);
+  const groupDescription =
+    required && minimumSelectionText ? (
+      <>
+        {isPresent(description) ? <>{description} </> : null}
+        {minimumSelectionText}
+      </>
+    ) : (
+      description
+    );
+  const ids = getFieldIds(generatedId, groupDescription, error);
 
   function handleChange(event: ChangeEvent<HTMLInputElement>) {
     const fieldset = event.currentTarget.closest("fieldset");
@@ -330,15 +379,19 @@ export function CheckboxGroup({
     <fieldset
       aria-describedby={ids.describedBy}
       aria-invalid={ids.invalid || undefined}
-      aria-required={required || undefined}
       className="cn-form-group"
       id={groupId}
       style={getFormStyle()}
     >
-      <legend className="cn-form-field__label">{label}</legend>
-      {isPresent(description) ? (
+      <legend className="cn-form-field__label">
+        {label}
+        {required ? (
+          <RequiredIndicator>{requiredText}</RequiredIndicator>
+        ) : null}
+      </legend>
+      {isPresent(groupDescription) ? (
         <p className="cn-form-field__description" id={ids.descriptionId}>
-          {description}
+          {groupDescription}
         </p>
       ) : null}
       <div className="cn-form-group__options">
@@ -389,6 +442,7 @@ export interface RadioGroupProps {
   disabled?: boolean;
   description?: ReactNode;
   error?: ReactNode;
+  requiredText?: ReactNode;
 }
 
 export function RadioGroup({
@@ -403,6 +457,7 @@ export function RadioGroup({
   disabled,
   description,
   error,
+  requiredText = "Required",
 }: RadioGroupProps) {
   const generatedId = useId();
   const groupId = id ?? generatedId;
@@ -416,7 +471,12 @@ export function RadioGroup({
       id={groupId}
       style={getFormStyle()}
     >
-      <legend className="cn-form-field__label">{label}</legend>
+      <legend className="cn-form-field__label">
+        {label}
+        {required ? (
+          <RequiredIndicator>{requiredText}</RequiredIndicator>
+        ) : null}
+      </legend>
       {isPresent(description) ? (
         <p className="cn-form-field__description" id={ids.descriptionId}>
           {description}

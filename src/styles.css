@@ -328,7 +328,7 @@ body {
   border-color: var(--cn-color-validation-error-border);
 }
 
-.service-card input {
+.service-card input:not(.cn-form-choice__input) {
   display: block;
   width: 100%;
   max-width: 32rem;
@@ -372,6 +372,13 @@ body {
   font-weight: 600;
   line-height: 1.4;
   overflow-wrap: anywhere;
+}
+
+.cn-form-field__required {
+  display: inline;
+  margin-inline-start: 0.35em;
+  font-size: 0.9em;
+  font-weight: 400;
 }
 
 .cn-form-field__description {
