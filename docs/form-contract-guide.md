@@ -1,0 +1,345 @@
+# Shared form and validation contract
+
+## Status and scope
+
+This is the proposed public contract for future shared form primitives. It
+does not add components to `@civicnest/ui`, declare names in the supported
+export table, or change existing service behavior. No form component API is
+public until its implementation, package-root export, consumer compatibility
+test, and public-contract entry are reviewed together.
+
+The shared UI package will provide accessible, predictable rendering.
+Resident Support or another owning service remains responsible for field
+values, business rules, validation timing, submission, request state, and
+whether/how recovery is safe. Components must not submit data or infer service
+policy.
+
+## Design decision: composable primitives, not a form controller
+
+Choose low-level form and field primitives. Do not introduce a high-level
+`Form`/`FormProvider` that owns field registration, values, validation,
+submission, focus sequencing, or request state.
+
+- **Consistency:** Shared controls establish native element choices,
+  accessible label/description/error relationships, required and invalid
+  semantics, and common focus behavior. A reusable summary defines the
+  structure and navigation pattern.
+- **Flexibility:** Services can use controlled or uncontrolled native fields,
+  choose their own value model and validation timing, and compose only the
+  controls their workflow needs. No generic abstraction assumes a municipal
+  request model or a particular validation library.
+- **Release independence:** A small presentational API has fewer dependencies
+  on service workflows and can be versioned independently more safely than a
+  form state machine. Services do not depend on a shared package to interpret
+  their domain rules.
+- **Compatibility risk:** Every named component and prop becomes a public
+  contract once exported. The proposed names and props below are a design
+  target, not a promise of implementation compatibility. Before release, test
+  a representative consumer through `@civicnest/ui`; changing native element
+  semantics, prop meaning, relationships, or focus behavior later requires
+  compatibility review.
+
+Avoid forwarding arbitrary props or allowing children to replace required
+semantics. Add a prop only when it represents a stable, generic HTML/accessibility
+need. Keep CSS classes, generated ID formats, token custom properties,
+selectors, and DOM nesting beyond the documented elements private.
+
+## Proposed component contracts
+
+The following signatures are illustrative proposed shapes for package design;
+they are not currently exported TypeScript types. `ReactNode` in a label,
+instruction, or message must contain meaningful visible text. Do not use
+placeholder text as a label.
+
+The shared prop shapes are based on native React element props so common HTML
+attributes remain available without inventing parallel aliases:
+
+```tsx
+import type {
+  InputHTMLAttributes,
+  ReactNode,
+  Ref,
+  SelectHTMLAttributes,
+  TextareaHTMLAttributes,
+} from "react";
+
+type TextInputType = "text" | "email" | "tel" | "url" | "search" | "password";
+
+interface TextInputProps extends Omit<
+  InputHTMLAttributes<HTMLInputElement>,
+  "children" | "type" | "style" | "aria-invalid"
+> {
+  label: ReactNode;
+  type?: TextInputType;
+  description?: ReactNode;
+  error?: ReactNode;
+}
+
+interface TextAreaProps extends Omit<
+  TextareaHTMLAttributes<HTMLTextAreaElement>,
+  "children" | "style" | "aria-invalid"
+> {
+  label: ReactNode;
+  description?: ReactNode;
+  error?: ReactNode;
+}
+
+interface SelectProps extends Omit<
+  SelectHTMLAttributes<HTMLSelectElement>,
+  "style" | "aria-invalid"
+> {
+  label: ReactNode;
+  children: ReactNode;
+  description?: ReactNode;
+  error?: ReactNode;
+}
+
+interface CheckboxProps extends Omit<
+  InputHTMLAttributes<HTMLInputElement>,
+  "children" | "type" | "style" | "aria-invalid"
+> {
+  label: ReactNode;
+  description?: ReactNode;
+  error?: ReactNode;
+}
+
+interface FormOption {
+  value: string;
+  label: ReactNode;
+  disabled?: boolean;
+}
+
+interface CheckboxGroupProps {
+  id?: string;
+  name?: string;
+  label: ReactNode;
+  options: readonly FormOption[];
+  value?: readonly string[];
+  defaultValue?: readonly string[];
+  onChange?: (value: readonly string[]) => void;
+  required?: boolean;
+  disabled?: boolean;
+  description?: ReactNode;
+  error?: ReactNode;
+}
+
+interface RadioGroupProps {
+  id?: string;
+  name: string;
+  label: ReactNode;
+  options: readonly FormOption[];
+  value?: string;
+  defaultValue?: string;
+  onChange?: (value: string) => void;
+  required?: boolean;
+  disabled?: boolean;
+  description?: ReactNode;
+  error?: ReactNode;
+}
+
+interface FormFieldProps {
+  children: ReactNode;
+}
+
+interface FormErrorSummaryItem {
+  fieldId: string;
+  label: string;
+  message: string;
+}
+
+interface FormErrorSummaryProps {
+  heading: ReactNode;
+  errors: readonly FormErrorSummaryItem[];
+  id?: string;
+  ref?: Ref<HTMLElement>;
+}
+```
+
+In this proposed API, `TextInput`, `TextArea`, `Select`, and `Checkbox`
+otherwise preserve their corresponding native attributes, including
+`name`, `required`, `disabled`, `readOnly` where native, and controlled or
+uncontrolled value props. `aria-describedby` is accepted and merged with
+generated description/error IDs; `aria-invalid` is derived from the supplied
+`error` and is not caller-overridden. `FormOption.disabled` disables only the
+corresponding choice. `required` on a radio group maps to native required
+semantics for its radio options. A checkbox group has no native “at least one
+checked” constraint; its `required` prop is only a visible indication and the
+owning service performs that validation. Group `description`/`error` IDs are
+associated with each choice input. When a checkbox/radio group appears in an
+error summary, the consumer supplies its `id` and uses that ID as the summary
+item's `fieldId`; activating the summary link focuses the first enabled
+option. The `FormErrorSummary` ref is the normal React ref contract for
+focusing the section after it renders.
+
+| Primitive          | Native element(s)                                                                                    | Proposed public inputs and accessible contract                                                                                                                                                                                                                                                                                                                                                                                                                         |
+| ------------------ | ---------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `TextInput`        | `<input>` with a supported text-like `type` (`text`, `email`, `tel`, `url`, `search`, or `password`) | Native input props except `children`, `style`, and `aria-invalid`, plus required visible `label`; optional `id`, `description`, and `error`. Render a `<label htmlFor>` association. Do not silently add a placeholder or infer input purpose.                                                                                                                                                                                                                         |
+| `TextArea`         | `<textarea>`                                                                                         | Native textarea props except `children`, `style`, and `aria-invalid`, plus required visible `label`; optional `id`, `description`, and `error`. Use a visible label and preserve native multiline editing and keyboard behavior.                                                                                                                                                                                                                                       |
+| `Select`           | `<select>` and native `<option>` children                                                            | Native select props except `style` and `aria-invalid`, plus required visible `label` and consumer-supplied `<option>` children; optional `id`, `description`, and `error`. The consumer owns option values, text, and any empty prompt option.                                                                                                                                                                                                                         |
+| `Checkbox`         | `<input type="checkbox">` associated with a `<label>`                                                | Native input props except `type`, `children`, `style`, and `aria-invalid`, plus required visible `label`; optional `id`, `description`, and `error`. Its accessible name is the label. Use native checked state and activation; required means this checkbox must be checked, not merely that the control must be visited.                                                                                                                                             |
+| `CheckboxGroup`    | `<fieldset>`, `<legend>`, labelled checkbox inputs                                                   | Required visible group `label`/legend and a non-empty readonly option list (`value`, visible `label`); optional `id`, `name`, selected `value`s, `onChange`, `required`, `disabled`, `description`, and `error`. Each input gets a distinct generated ID; the group is named by its legend. Group `required` is visible guidance only; the service validates the minimum selection because native `required` on every checkbox would incorrectly require every option. |
+| `RadioGroup`       | `<fieldset>`, `<legend>`, labelled `<input type="radio">` controls                                   | Required visible group `label`/legend, `name`, and non-empty readonly options (`value`, visible `label`); optional `id`, selected `value`, `onChange`, `required`, `disabled`, `description`, and `error`. All radios share the required native `name`; each has a distinct generated ID and label. Group required maps to native radio required semantics. Native arrow-key behavior is retained.                                                                     |
+| `FormField`        | Non-interactive `<div>` wrapper                                                                      | Required `children`. Provides grouping/layout only and does not invent a label or ARIA role. It must not be used to replace a control's label association or a radio/checkbox group's `<fieldset>/<legend>`.                                                                                                                                                                                                                                                           |
+| `FormErrorSummary` | Named `<section>` with heading, list, and native anchors                                             | Required visible heading and non-empty readonly `errors` (`fieldId`, `label`, `message`). Each item links to the consumer-supplied control ID. Optional `id` and forwarded `ref`; the section is programmatically focusable with `tabIndex="-1"` for invalid-submit focus. It does not derive errors or validate fields.                                                                                                                                               |
+
+`FieldInstructions` and `FieldError` are internal render primitives, not
+separate package exports. Controls expose one consistent `description` and
+`error` input each; the control generates IDs for its visible instruction and
+error text and includes those IDs in its own `aria-describedby`. Do not add a
+second public pathway that could produce mismatched relationships. The
+standalone `FormField` is only a visual/grouping wrapper and does not own
+control naming or description relationships.
+
+### Common field contract
+
+For controls that accept field-level `description` and `error`:
+
+- `label` is required and visible. A `label` may be a string or `ReactNode`,
+  but must provide a concise name. Placeholder content never substitutes for
+  it.
+- `id` is optional for ordinary use. When absent, the component generates a
+  unique, stable-for-that-mounted-instance ID with React's `useId`. The
+  generated string format is private and is not guaranteed stable across
+  remounts, renders, or releases.
+- Consumers must supply an explicit ID generated by their own `useId()` when
+  another component must reference a control, particularly for an error
+  summary item. Never hard-code duplicate IDs or depend on the format of a
+  generated ID.
+- The label is associated with a single input/select/textarea by `htmlFor`
+  and matching `id`. A radio or checkbox group uses a native `<fieldset>` and
+  `<legend>`; each choice has its own `<label>`.
+- A supplied description and field error are rendered visibly. Their internal
+  IDs are appended to `aria-describedby` in that order. Preserve existing
+  `aria-describedby` values supplied by the consumer rather than replacing
+  them. Omit the attribute when no descriptions/errors exist. Their generated
+  IDs remain implementation details.
+- `required` maps to the native `required` property for individual required
+  controls and radio groups. Checkbox groups cannot express “one or more”
+  using native `required` without changing the meaning; their required state
+  is visible guidance and the service validates it. Required state is
+  conveyed by native semantics where available and a visible required
+  indication/copy; do not rely on color or an unexplained asterisk. The
+  consumer owns localized required wording and business meaning.
+- An error is visible text, sets `aria-invalid="true"` on the affected
+  control(s), and is associated through `aria-describedby`. With no current
+  error, omit `aria-invalid` or set it to `false`; do not pre-mark untouched
+  fields invalid.
+- Shared primitives do not choose when an error appears. The service supplies
+  it after its chosen event (for example submit, blur, or an async response).
+  Field errors are not individually `role="alert"` live regions by default;
+  that avoids repeated assertive announcements as multiple fields update.
+
+Do not expose generated instruction/error IDs as props unless an actual
+cross-component relationship requires consumer control. The `id` on a
+control, and IDs referenced by `FormErrorSummary`, are public only because
+native label and in-page navigation relationships need a stable target.
+
+## Validation and ownership
+
+Client-side validation is immediate guidance: it can catch missing or
+malformed values, explain expected formats, and help a person correct an
+entry before submission. Services choose the rules, timing, localization,
+field state, and whether a validation result is advisory or blocking.
+Components only render the supplied state.
+
+Client-side checks are not a trust or integrity boundary. In a real
+production system, a caller can bypass or alter browser code and requests.
+The authoritative service/server must independently validate, authorize, and
+normalize every submitted value before acting on it. Do not treat
+`required`, `pattern`, disabled controls, hidden fields, TypeScript types, or
+client error state as proof that a request is safe or valid. This workspace's
+synthetic demonstrations send no requests and must not be described as
+server-validated.
+
+| Concern            | Shared component responsibility                                                                 | Service/host responsibility                                                                                                            |
+| ------------------ | ----------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| Values and options | Render native controls and caller-provided labels/options.                                      | Own field values, option data, controlled/uncontrolled choice, and synthetic or production request model.                              |
+| Validation         | Render `required`, `aria-invalid`, descriptions, and supplied error text consistently.          | Define business rules, validation source/timing, localization, cross-field rules, server/service validation, and stale-error clearing. |
+| Submission         | Preserve native `<form>` and button semantics; provide generic busy/status feedback primitives. | Handle submit, prevent duplicate work, serialize/submit values, map authoritative errors to fields, and choose success behavior.       |
+| Recovery           | Render a clearly named recovery control when asked.                                             | Decide whether retry is safe, idempotent, and appropriate; retain or restore values and request state.                                 |
+| Focus              | Provide programmatic focus targets and valid label/description relationships.                   | Decide when to focus the summary, field, or result after a user action; avoid moving focus on initial render.                          |
+
+## Form lifecycle and focus behavior
+
+### Initial render
+
+- Do not automatically focus the first field, form, or error summary on page
+  load or component mount. Preserve the host's document focus order.
+- Render a semantic `<form>` with an accessible purpose where needed; visible
+  labels and fieldsets supply control names. Use native submit buttons and
+  button types deliberately.
+- Keep initial state free of validation errors unless the service is
+  restoring a meaningful prior submission result.
+
+### Invalid submission
+
+- For a custom error summary and consistent invalid-submit behavior, the
+  service may use `<form noValidate>` while still rendering native `required`
+  (and other suitable native constraint) semantics. `noValidate` prevents
+  browser popups from bypassing the service's submit handler; it does not
+  remove the semantic `required` attribute.
+- On submit, the service validates its current values, renders visible
+  `FieldError`s and a `FormErrorSummary`, and sets `aria-invalid` only on
+  currently invalid controls. Keep the entered values.
+- After the summary has rendered, the service moves focus to its
+  programmatically focusable section (via a ref). Do not focus it before
+  content is present. The summary itself is not a live region by default:
+  moving focus to its heading/content provides one coherent announcement and
+  avoids duplicate announcement from both focus and `role="alert"`.
+- Each summary entry links to the affected control's explicit `fieldId`.
+  Activating an entry scrolls to and focuses that field. If the eventual
+  implementation cannot guarantee native fragment focus consistently, the
+  shared summary owns that generic link-activation focus behavior.
+- Field errors remain associated through `aria-describedby`; focusing a
+  field lets assistive technology announce its label, invalid state, and
+  description/error. Do not put an assertive live region on every field error
+  by default.
+- For a single invalid field where no summary is shown, the service may focus
+  that field directly after render. It must preserve the visible error and
+  accessible description.
+
+### Successful or asynchronous submission
+
+- The service controls asynchronous state and preserves the user's entered
+  values unless the workflow explicitly completes or resets.
+- While pending, set `aria-busy="true"` on the form or relevant region, render
+  visible pending text with the shared `LoadingIndicator`/`StatusMessage`,
+  and mark the submit `ActionButton` busy/disabled to prevent duplicate
+  activation. Keep its accessible name stable. Do not make a decorative
+  spinner the only cue.
+- On success, clear stale field errors and render a visible, meaningful
+  `StatusMessage`. Keep focus stable unless the workflow removes the focused
+  control or replaces the form; in that case, move focus to a stable result
+  heading/container after it renders.
+- On service/server validation failure, map authoritative field errors into
+  the field contract and show a useful form-level result when relevant. Treat
+  these errors separately from immediate client-side guidance; never imply
+  that client checks replace authoritative validation.
+- On recoverable transport or service failure, show a visible failure message
+  and a separately operable retry action (for example, `FailureFeedback`).
+  The service owns retry eligibility/idempotency and pending state. Retain
+  entered data where safe, prevent duplicate submissions while retrying, and
+  restore focus to a stable, named result/form region if the retry action is
+  removed. Do not automatically retry a non-idempotent operation.
+
+## Compatibility, verification, and implementation gate
+
+The proposed controls are not current exports. Before any are added:
+
+1. Review exact names, props, native elements, and generated-ID relationship
+   behavior with the platform contract owner and at least one service owner.
+2. Implement and export deliberate named symbols from `@civicnest/ui`; add
+   each symbol and its compatibility commitment to `docs/public-contracts.md`.
+3. Add a consumer fixture importing only the package root and compile it with
+   `pnpm contracts`.
+4. Add focused Testing Library coverage for label/name, required and invalid
+   semantics, descriptions/errors, summary links and focus, keyboard
+   operation, busy submission, and retry behavior.
+5. Run `pnpm contracts`, `pnpm test`, and `pnpm check`; manually verify visible
+   labels/errors, keyboard traversal/focus, and narrow/wide wrapping.
+
+Quick documentation check: confirm this guide remains clearly marked
+**proposed and not currently exported**, and that the form component API is
+not added to the supported-export table until the implementation gate passes.
+Run `pnpm contracts` to confirm the existing documented export set remains
+aligned with actual package-root exports.
