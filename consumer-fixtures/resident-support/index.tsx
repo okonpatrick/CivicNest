@@ -25,14 +25,15 @@ export function ResidentSupportConsumerFixture() {
   const [requested, setRequested] = useState(false);
   const [details, setDetails] = useState("");
   const [invalid, setInvalid] = useState(false);
+  const [summaryFocusRequest, setSummaryFocusRequest] = useState(0);
   const fieldId = useId();
   const summaryRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
-    if (invalid) {
+    if (summaryFocusRequest > 0) {
       summaryRef.current?.focus();
     }
-  }, [invalid]);
+  }, [summaryFocusRequest]);
 
   return (
     <ServiceCard {...cardProps}>
@@ -40,10 +41,15 @@ export function ResidentSupportConsumerFixture() {
         Show support guidance
       </button>
       <form
+        aria-label="Synthetic request details"
         noValidate
         onSubmit={(event) => {
           event.preventDefault();
-          setInvalid(!details.trim());
+          const hasError = !details.trim();
+          setInvalid(hasError);
+          if (hasError) {
+            setSummaryFocusRequest((request) => request + 1);
+          }
         }}
       >
         <TextInput
