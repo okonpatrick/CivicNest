@@ -1,6 +1,6 @@
 import { ServiceCard } from "@civicnest/ui";
+import { permitsSuccessDemoFixture } from "@civicnest/permits";
 import { normalizeDisplayText } from "@civicnest/utils";
-import { permitsSuccessDemoFixture } from "./demo-fixtures";
 
 export function PermitsSummary() {
   const message = normalizeDisplayText(
@@ -14,12 +14,7 @@ export function PermitsSummary() {
       title="Permits"
       description={normalizeDisplayText("Example permit appointment options.")}
     >
-      <p
-        className="service-demo__status service-demo__status--success"
-        role="status"
-      >
-        {message}
-      </p>
+      <p>{message}</p>
     </ServiceCard>
   );
 }

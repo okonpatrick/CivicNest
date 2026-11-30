@@ -297,9 +297,10 @@ focus token values through inherited CSS custom properties:
 }
 ```
 
-Measured properties:
+Current `ServiceCard` properties:
 
-- **Outline color:** `#183229` (`focus.ring.color`)
+- **Outline color:** `#005fcc`
+  (`civicNestFocusRingTokens.colorOnLightSurface`)
 - **Outline style:** `solid`
 - **Outline width/offset:** `3px` / `3px` (`focus.ring.width` /
   `focus.ring.offset`; indicator is not clipped by the card)

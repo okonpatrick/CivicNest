@@ -37,16 +37,17 @@ direction and repository layout.
 
 ## Worked example: permit appointment status
 
-The following service-owned component uses a semantic token, shared accessible
-card, and shared text utility. The heading and message are owned by Permits;
-its demo fixture remains in `services/permits/demo-fixtures.ts`. A host may
-choose a route for `PermitsModule`, but the route and any request model remain
-the service/host's responsibility rather than becoming part of `ServiceCard`.
+The following downstream consumer uses a service-owned synthetic fixture, a
+shared accessible card, and a shared text utility. The heading, message, and
+fixture are owned by Permits; the fixture is deliberately available through
+the `@civicnest/permits` root. A host may choose a route for `PermitsModule`,
+but the route and any request model remain the service/host's responsibility
+rather than becoming part of `ServiceCard`.
 
 ```tsx
 import { ServiceCard } from "@civicnest/ui";
+import { permitsSuccessDemoFixture } from "@civicnest/permits";
 import { normalizeDisplayText } from "@civicnest/utils";
-import { permitsSuccessDemoFixture } from "./demo-fixtures";
 
 export function PermitsSummary() {
   const message = normalizeDisplayText(
@@ -60,25 +61,29 @@ export function PermitsSummary() {
       title="Permits"
       description={normalizeDisplayText("Example permit appointment options.")}
     >
-      <p
-        className="service-demo__status service-demo__status--success"
-        role="status"
-      >
-        {message}
-      </p>
+      <p>{message}</p>
     </ServiceCard>
   );
 }
 ```
 
 `ServiceCard` supplies an article with an accessible name from its title and
-description from its description prop. The `status` role announces the
-service-owned result; the semantic token supplies its visual emphasis without
-hard-coding a color. For interactive loading, retry, or error behavior, keep
-the state machine and copy in the service module, expose native keyboard
-controls and appropriate `status`/`alert` semantics, and verify those states
-through Testing Library. Do not treat styling as a substitute for meaning or
-accessible structure.
+description from its description prop. Static fixture text is ordinary
+content, not a live update. For a meaningful result that arrives
+asynchronously, use `StatusMessage` from `@civicnest/ui`; for example:
+
+```tsx
+import { StatusMessage } from "@civicnest/ui";
+
+export function PermitResult({ message }: { message: string }) {
+  return <StatusMessage tone="success">{message}</StatusMessage>;
+}
+```
+
+For interactive loading, retry, or error behavior, keep the state machine and
+copy in the service module, use the shared action/feedback components, and
+verify those states through Testing Library. Do not treat styling as a
+substitute for meaning or accessible structure.
 
 The Permits module also shows an explicit `role="note"` warning that its
 options are samples and are not reserved. Status, warning, and error treatments
@@ -107,13 +112,13 @@ Keep these fixtures synthetic and do not replace them with copied service data.
 | `services/resident-support/demo-fixtures.ts`   | `services/resident-support/index.tsx` renders `summary`, `category`, and each `topics` item.                           | Long synthetic guidance explains that it wraps without hiding controls; topics include a fictional service request using general example information.               |
 | `services/permits/demo-fixtures.ts`            | `services/permits/index.tsx` renders the loading `message`, then each success option's `label` and `detail`.           | Generic loading text; long fictional weekday appointment labels and sample descriptions explicitly say no appointment is reserved or request sent.                  |
 | `services/community-services/demo-fixtures.ts` | `services/community-services/index.tsx` renders the error `message`, then each success service's `name` and `summary`. | Synthetic request failure message; long fictional learning and shared-space labels and summaries describe wrapping without claiming real listings or resident data. |
-| `consumer-fixtures/permits/demo-fixtures.ts`   | `consumer-fixtures/permits/index.tsx` renders each option's `label` and `detail` in the `PermitsSummary` status.       | Separate consumer-owned synthetic weekday example options and sample time-window details.                                                                           |
 
-These are separate service-owned fixtures, including the consumer fixture; the
-overlapping Permits examples are not sourced from a live service or shared
-request model. The checked-in declarations are explicitly marked
-synthetic-only. Tests exercise representative rendered text and accessible
-states; use `pnpm test` to verify those outcomes.
+The Permits consumer fixture imports the same service-owned synthetic success
+fixture through `@civicnest/permits`; it does not duplicate that example under
+`consumer-fixtures/`. The service fixture definitions are explicitly marked
+synthetic-only and are not sourced from a live service or request model. Tests
+exercise representative rendered text and accessible states; use `pnpm test`
+to verify those outcomes.
 
 ## Responsive layout contract
 
@@ -519,28 +524,27 @@ export const communityServicesSuccessDemoFixture: CommunityServicesDemoFixture =
 
 #### Source-to-rendered-state trace
 
-| Source content                                                | Service rendering                                             | Shared presentation and semantics                                                                                                                                                   |
-| ------------------------------------------------------------- | ------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `permitsLoadingDemoFixture.message`                           | Permits renders the message while `status === "loading"`.     | `.service-demo__status` wraps long text; native text inherits `ServiceCard` primary foreground; `role="status"` announces the loading state.                                        |
-| `permitsSuccessDemoFixture.options[].label/detail`            | Permits renders each label and detail in its success branch.  | `.service-demo__status--success` consumes shared `color.state.success`, `successSurface`, and `successBorder`; `role="status"` and `aria-live="polite"` communicate the result.     |
-| Permits sample-only caution wording                           | Rendered beside loading and success results.                  | `.service-demo__status--warning` consumes shared `color.state.warning`, `warningSurface`, and `warningBorder`; `role="note"` preserves the explicit “not reserved” meaning in text. |
-| `communityServicesErrorDemoFixture.message`                   | Community Services renders the message in its error branch.   | `.service-demo__error` consumes shared `color.state.error`, `errorSurface`, and `errorBorder`; `role="alert"` communicates failure.                                                 |
-| `communityServicesSuccessDemoFixture.services[].name/summary` | Community Services renders each name and summary after retry. | `.service-demo__status--success` consumes shared success properties; `role="status"` and `aria-live="polite"` communicate recovery.                                                 |
+| Source content                                                | Service rendering                                                                          | Shared presentation and semantics                                                                                                  |
+| ------------------------------------------------------------- | ------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------- |
+| `permitsLoadingDemoFixture.message`                           | Permits renders the message while `status === "loading"`.                                  | `LoadingIndicator` provides visible text, `aria-busy`, and a polite status; its spinner is decorative and respects reduced motion. |
+| `permitsSuccessDemoFixture.options[].label/detail`            | Permits renders each label and detail in its success branch.                               | `StatusMessage` communicates a meaningful success update politely; the visible text remains authoritative.                         |
+| Permits sample-only caution wording                           | Rendered beside loading and success results.                                               | A native note preserves the explicit “not reserved” meaning in text; it is not a live region.                                      |
+| `communityServicesErrorDemoFixture.message`                   | Community Services renders the message in its error branch.                                | `FailureFeedback` uses `AlertMessage` and a separately focusable recovery button with service-owned callback.                      |
+| `communityServicesSuccessDemoFixture.services[].name/summary` | Community Services renders each name and summary after retry.                              | `StatusMessage` announces the meaningful recovery outcome politely.                                                                |
+| `communityServicesEmptyDemoFixture.message`                   | Community Services displays a fictional empty result and an action back to sample content. | `EmptyState` renders a heading and description without creating a live region; its child action is a native button.                |
 
-`ServiceCard` provides each stylesheet custom property from the public
-`@civicnest/design-tokens` taxonomy: action text/surface/border use
-`color.action.*`, hover and active use `interaction.hover.surface` and
-`interaction.active.surface`, disabled uses `color.disabled.*`, status uses
-`color.state.*`, field validation uses `color.validation.error*`, and keyboard
-focus uses `focus.ring.*`. These are semantic API values, not module-local
-color literals. Responsive layout properties are sourced from the same
+Action and feedback components source their own token roles from
+`@civicnest/design-tokens`; `ServiceCard` continues to provide its card and
+form custom properties. No service copies token values or depends on private
+component selectors. Responsive layout properties are sourced from the same
 taxonomy in the app and shared card.
 
-Review found no conflicting token usage in these fixture consumers: both
-modules use the same public `ServiceCard` and the semantic class treatments
-above; fixtures contain only authored fictional labels, explanatory text, and
-local success/error states. No service request, resident identifier, address,
-real appointment, live listing, or production response is represented.
+Review found no conflicting token usage in these fixture consumers: modules
+use the public shared components and service-owned state transitions above;
+fixtures contain only authored fictional labels, explanatory text, and local
+loading/success/empty/error states. No service request, resident identifier,
+address, real appointment, live listing, or production response is
+represented.
 
 The sample app represents all four request outcomes across the services:
 

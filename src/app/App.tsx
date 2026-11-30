@@ -3,6 +3,15 @@ import {
   civicNestFocusRingTokens,
   civicNestSemanticTokenTaxonomy,
 } from "@civicnest/design-tokens";
+import {
+  ActionLink,
+  ContentRegion,
+  Heading,
+  MainContent,
+  PageLayout,
+  SiteNavigation,
+  SkipNavigation,
+} from "@civicnest/ui";
 import { CommunityServicesModule } from "@civicnest/community-services";
 import { PermitsModule } from "@civicnest/permits";
 import { ResidentSupportModule } from "@civicnest/resident-support";
@@ -22,14 +31,8 @@ interface AppProps {
 
 export default function App({ appName }: AppProps) {
   const responsiveStyle: ResponsiveLayoutStyle = {
-    "--cn-responsive-page-gutter-compact":
-      civicNestSemanticTokenTaxonomy.responsive.gutter.pageCompact,
-    "--cn-responsive-page-gutter-wide":
-      civicNestSemanticTokenTaxonomy.responsive.gutter.pageWide,
     "--cn-responsive-card-minimum":
       civicNestSemanticTokenTaxonomy.responsive.sizing.cardMinimum,
-    "--cn-responsive-content-max":
-      civicNestSemanticTokenTaxonomy.responsive.sizing.contentMaxWidth,
   };
   const demoTokens = [
     {
@@ -65,70 +68,99 @@ export default function App({ appName }: AppProps) {
   };
 
   return (
-    <main className="welcome" style={responsiveStyle}>
-      <p className="welcome__eyebrow">A stronger community starts here</p>
-      <h1>Welcome to {appName}</h1>
-      <p className="welcome__description">
-        Your home for discovering and connecting with local services.
-      </p>
-      <p className="welcome__note">
-        Synthetic demonstration only. Actions update local sample states; no
-        service requests are sent.
-      </p>
-      <section
-        className="token-demo"
-        aria-labelledby="token-demo-heading"
-        style={tokenDemoStyle}
-      >
-        <h2 id="token-demo-heading">Shared token and release reference</h2>
-        <p>
-          Compare the sample swatches with the service cards below. Use Tab to
-          inspect visible keyboard focus; press Enter to exercise sample
-          loading, retry, and validation states. Resize the viewport to compare
-          the responsive card layout.
-        </p>
-        <ul className="token-demo__swatches" aria-label="Shared token samples">
-          {demoTokens.map(({ label, value }) => (
-            <li className="token-demo__swatch" key={label}>
-              <span
-                className="token-demo__color"
-                aria-hidden="true"
-                style={{ backgroundColor: value }}
-              />
-              <span>
-                <strong>{label}</strong>
-                <code>{value}</code>
-              </span>
-            </li>
-          ))}
-        </ul>
-        <dl className="token-demo__versions">
-          <div>
-            <dt>Shared token package</dt>
-            <dd>
-              {demoReleaseInformation.sharedTokenPackage.name}:{" "}
-              {demoReleaseInformation.sharedTokenPackage.version}
-            </dd>
-          </div>
-          {demoReleaseInformation.serviceModules.map((module) => (
-            <div key={module.name}>
-              <dt>{module.name} module</dt>
-              <dd>{module.version}</dd>
+    <PageLayout>
+      <SkipNavigation targetId="main-content">
+        Skip to main content
+      </SkipNavigation>
+      <SiteNavigation
+        label="Page sections"
+        items={[
+          { href: "#token-reference", label: "Shared token reference" },
+          { href: "#available-services", label: "Available services" },
+        ]}
+      />
+      <MainContent id="main-content">
+        <div className="welcome" style={responsiveStyle}>
+          <p className="welcome__eyebrow">A stronger community starts here</p>
+          <Heading level={1}>Welcome to {appName}</Heading>
+          <p className="welcome__description">
+            Your home for discovering and connecting with local services.
+          </p>
+          <p className="welcome__note">
+            Synthetic demonstration only. Actions update local sample states; no
+            service requests are sent.
+          </p>
+          <ActionLink href="#available-services">
+            Browse available services
+          </ActionLink>
+          <ContentRegion id="token-reference" labelledBy="token-demo-heading">
+            <div className="token-demo" style={tokenDemoStyle}>
+              <Heading id="token-demo-heading" level={2}>
+                Shared token and release reference
+              </Heading>
+              <p>
+                Compare the sample swatches with the service cards below. Use
+                Tab to inspect visible keyboard focus; press Enter to exercise
+                sample loading, retry, and validation states. Resize the
+                viewport to compare the responsive card layout.
+              </p>
+              <ul
+                className="token-demo__swatches"
+                aria-label="Shared token samples"
+              >
+                {demoTokens.map(({ label, value }) => (
+                  <li className="token-demo__swatch" key={label}>
+                    <span
+                      className="token-demo__color"
+                      aria-hidden="true"
+                      style={{ backgroundColor: value }}
+                    />
+                    <span>
+                      <strong>{label}</strong>
+                      <code>{value}</code>
+                    </span>
+                  </li>
+                ))}
+              </ul>
+              <dl className="token-demo__versions">
+                <div>
+                  <dt>Shared token package</dt>
+                  <dd>
+                    {demoReleaseInformation.sharedTokenPackage.name}:{" "}
+                    {demoReleaseInformation.sharedTokenPackage.version}
+                  </dd>
+                </div>
+                {demoReleaseInformation.serviceModules.map((module) => (
+                  <div key={module.name}>
+                    <dt>{module.name} module</dt>
+                    <dd>{module.version}</dd>
+                  </div>
+                ))}
+              </dl>
+              <p className="token-demo__release-note">
+                This is one local Vite workspace build. Shared packages and
+                service modules are not independently published or deployed;
+                these labels explicitly report that no standalone package
+                versions are assigned. All service content and actions use
+                synthetic examples only.
+              </p>
             </div>
-          ))}
-        </dl>
-        <p className="token-demo__release-note">
-          This is one local Vite workspace build. Shared packages and service
-          modules are not independently published or deployed; these labels
-          explicitly report that no standalone package versions are assigned.
-          All service content and actions use synthetic examples only.
-        </p>
-      </section>
-      <section className="service-list" aria-label="Available services">
-        <ResidentSupportModule />
-        <PermitsModule />
-        <CommunityServicesModule />
-      </section>
-    </main>
+          </ContentRegion>
+          <ContentRegion
+            id="available-services"
+            labelledBy="available-services-heading"
+          >
+            <Heading id="available-services-heading" level={2}>
+              Available services
+            </Heading>
+            <div className="service-list">
+              <ResidentSupportModule headingLevel={3} />
+              <PermitsModule headingLevel={3} />
+              <CommunityServicesModule headingLevel={3} />
+            </div>
+          </ContentRegion>
+        </div>
+      </MainContent>
+    </PageLayout>
   );
 }

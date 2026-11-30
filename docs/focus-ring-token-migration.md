@@ -2,10 +2,12 @@
 
 ## Status and release sequence
 
-- **Status:** Replacement-only source revision is available on the task branch;
-  this follow-up source revision deprecates the legacy value and migrates two
-  service consumers. The repository has no package registry or publishing
-  automation, so neither step is represented as an external package release.
+- **Status:** The replacement-only and initial service-migration revisions
+  below are historical source changes. The 2026-11-30 cross-service
+  integration now has `ServiceCard` supply the canonical light-surface token
+  to every service fragment. The repository has no package registry or
+  publishing automation, so these changes are not represented as external
+  package releases.
 - **Package owner:** Frontend Platform / Platform Contract Steward.
 - **Affected contract:** `@civicnest/design-tokens` package-root exports
   `civicNestSemanticTokenTaxonomy.focus.ring.color`,
@@ -67,6 +69,9 @@ property is now marked `@deprecated` and emits a development-only
 once-per-session warning that identifies the replacement tokens; it is not
 redirected to either new value.
 
+The following matrix records the initial service-level migration at
+`caa44ab`; the newer shared-card integration is recorded below.
+
 | Owner                                         | Migration status and verification responsibility                                                                            |
 | --------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
 | Frontend Platform / Platform Contract Steward | Owns the token definitions, unchanged old types/value, contrast review, deprecation window, and major-release removal gate. |
@@ -75,11 +80,10 @@ redirected to either new value.
 | Resident Support owner                        | Remains on the legacy alias during the window; verifies keyboard focus and validation error association.                    |
 | Accessibility reviewer                        | Reviews visual contrast, keyboard behavior, forced-colors rendering, semantic structure, and status/error communication.    |
 
-Permits and Community Services override only the focus custom property on
-their light-surface content sections. Resident Support and shared `ServiceCard`
-continue to consume the old focus color. None of the migrations changes
-markup, accessible names, button behavior, status/error semantics, or synthetic
-fixtures.
+At that historical revision, Permits and Community Services overrode the
+focus custom property on their light-surface content sections, while Resident
+Support and `ServiceCard` consumed the old focus color. The current state is
+described in the cross-service update below.
 
 ### Concrete consumer change
 
@@ -143,15 +147,33 @@ to its visible alert. Test data is synthetic.
 | Chromium 200% zoom and narrow reflow                                                                                      | Pass on 2026-11-28; CSS viewport was 640px with 632px document scroll width (no horizontal overflow). Migrated keyboard focus remained visible.                                                                                                                                                 |
 | Chromium forced-colors emulation                                                                                          | Pass on 2026-11-28; focused migrated action retained `:focus-visible` and a solid 3px system black (`CanvasText`) outline. This is browser emulation, not OS-level assistive-technology certification.                                                                                          |
 
+## Cross-service contract update (2026-11-30)
+
+The Resident Support, Permits, and Community Services fragments now use the
+same shared `ServiceCard` focus behavior. `ServiceCard` supplies
+`civicNestFocusRingTokens.colorOnLightSurface` (`#005fcc`); service modules no
+longer import the focus token or set local focus custom properties. This
+removes the previous per-service override and brings Resident Support onto the
+canonical focus color without changing component props, heading structure,
+status/error semantics, or service-owned synthetic states.
+
+The focused compatibility consumer imports shared components through
+`@civicnest/ui`, and `pnpm contracts` compiles that consumer. `pnpm check`
+passes on this integration state: lint, dependency boundaries, contracts,
+all 33 tests, formatting, TypeScript, and the production build. Chromium
+inspection at 320, 768, and 1280 px confirmed the visible 3 px focus outline,
+keyboard traversal, responsive wrapping, and no horizontal overflow. The full
+cross-service record is in
+[core component contract validation](./core-component-contract-validation.md).
+
 ## Safe rollback
 
-If a migrated service detects a regression, revert only its
-`focusRingStyle` override and `civicNestFocusRingTokens` import, or restore its
-last verified service artifact. The service then inherits the unchanged
-`focus.ring.color` from `ServiceCard`. Keep unrelated markup, keyboard
-handling, roles, error associations, and status copy intact. Run the focused
-service test and `pnpm contracts`, then `pnpm check`; confirm visible focus and
-status/error behavior before retrying. Record the service revision and a
-sanitized failure category. If a package downgrade is required, pin a
-compatible version that still exposes the legacy alias; never rely on an
-implicit shared-package substitution.
+If the shared focus behavior causes a regression, review and revert only the
+`ServiceCard` focus-token change in `packages/ui/index.tsx` with the shared
+package owner. Do not reintroduce per-service focus overrides. Keep unrelated
+markup, keyboard handling, roles, error associations, and status copy intact.
+Run the focused service test and `pnpm contracts`, then `pnpm check`; confirm
+visible focus and status/error behavior before retrying. Record the source
+revision and a sanitized failure category. If a package downgrade is
+required, pin a compatible version that still exposes the legacy alias; never
+rely on an implicit shared-package substitution.

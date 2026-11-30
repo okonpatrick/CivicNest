@@ -5,6 +5,7 @@ export interface CommunityServiceDemoFixture {
 
 export type CommunityServicesDemoFixture =
   | { status: "error"; message: string }
+  | { status: "empty"; message: string }
   | { status: "success"; services: readonly CommunityServiceDemoFixture[] };
 
 // Synthetic-only examples; never populate this fixture from service records.
@@ -12,6 +13,11 @@ export const communityServicesErrorDemoFixture: CommunityServicesDemoFixture = {
   status: "error",
   message:
     "The synthetic sample request failed. Example services could not be loaded.",
+};
+
+export const communityServicesEmptyDemoFixture: CommunityServicesDemoFixture = {
+  status: "empty",
+  message: "No sample services match this fictional example.",
 };
 
 export const communityServicesSuccessDemoFixture: CommunityServicesDemoFixture =

@@ -1,5 +1,45 @@
 import { useId, type CSSProperties, type ReactNode } from "react";
-import { civicNestSemanticTokenTaxonomy } from "@civicnest/design-tokens";
+import {
+  civicNestFocusRingTokens,
+  civicNestSemanticTokenTaxonomy,
+} from "@civicnest/design-tokens";
+export {
+  ActionButton,
+  ActionLink,
+  AlertMessage,
+  EmptyState,
+  FailureFeedback,
+  LoadingIndicator,
+  StatusMessage,
+} from "./actions";
+export type {
+  ActionButtonProps,
+  ActionLinkProps,
+  AlertMessageProps,
+  EmptyStateProps,
+  FailureFeedbackProps,
+  LoadingIndicatorProps,
+  StatusMessageProps,
+} from "./actions";
+import { Heading, type HeadingLevel } from "./structural";
+export {
+  ContentRegion,
+  Heading,
+  MainContent,
+  PageLayout,
+  SiteNavigation,
+  SkipNavigation,
+} from "./structural";
+export type {
+  ContentRegionProps,
+  HeadingLevel,
+  HeadingProps,
+  MainContentProps,
+  PageLayoutProps,
+  SiteNavigationItem,
+  SiteNavigationProps,
+  SkipNavigationProps,
+} from "./structural";
 
 type ServiceCardStyle = CSSProperties & {
   [key: `--cn-${string}`]: string;
@@ -8,12 +48,14 @@ type ServiceCardStyle = CSSProperties & {
 export interface ServiceCardProps {
   title: string;
   description: string;
+  headingLevel?: HeadingLevel;
   children?: ReactNode;
 }
 
 export function ServiceCard({
   title,
   description,
+  headingLevel = 2,
   children,
 }: ServiceCardProps) {
   const headingId = useId();
@@ -67,7 +109,7 @@ export function ServiceCard({
       civicNestSemanticTokenTaxonomy.color.validation.errorSurface,
     "--cn-color-validation-error-border":
       civicNestSemanticTokenTaxonomy.color.validation.errorBorder,
-    "--cn-focus-ring-color": civicNestSemanticTokenTaxonomy.focus.ring.color,
+    "--cn-focus-ring-color": civicNestFocusRingTokens.colorOnLightSurface,
     "--cn-focus-ring-width": civicNestSemanticTokenTaxonomy.focus.ring.width,
     "--cn-focus-ring-offset": civicNestSemanticTokenTaxonomy.focus.ring.offset,
   };
@@ -79,7 +121,9 @@ export function ServiceCard({
       aria-labelledby={headingId}
       style={cardStyle}
     >
-      <h2 id={headingId}>{title}</h2>
+      <Heading id={headingId} level={headingLevel}>
+        {title}
+      </Heading>
       <p id={descriptionId}>{description}</p>
       {children}
     </article>

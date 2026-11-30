@@ -6,13 +6,44 @@ describe("App", () => {
   it("introduces the CivicNest community platform", () => {
     render(<App appName="CivicNest Test Demo" />);
 
+    expect(
+      screen
+        .getAllByRole("heading")
+        .map((heading) => [heading.tagName, heading.textContent]),
+    ).toEqual([
+      ["H1", "Welcome to CivicNest Test Demo"],
+      ["H2", "Shared token and release reference"],
+      ["H2", "Available services"],
+      ["H3", "Resident support"],
+      ["H4", "Support topics"],
+      ["H3", "Permits"],
+      ["H4", "Appointment options"],
+      ["H3", "Community services"],
+      ["H4", "Community resources"],
+    ]);
+
     expect(screen.getByRole("main")).toBeInTheDocument();
+    expect(screen.getAllByRole("main")).toHaveLength(1);
+    expect(screen.getAllByRole("navigation")).toHaveLength(4);
+    for (const navigationName of [
+      "Page sections",
+      "Resident support sections",
+      "Permits sections",
+      "Community services sections",
+    ]) {
+      expect(
+        screen.getByRole("navigation", { name: navigationName }),
+      ).toBeInTheDocument();
+    }
     expect(
       screen.getByText("A stronger community starts here"),
     ).toBeInTheDocument();
     expect(
       screen.getByRole("heading", { name: "Welcome to CivicNest Test Demo" }),
     ).toBeInTheDocument();
+    expect(
+      screen.getByRole("link", { name: "Browse available services" }),
+    ).toHaveAttribute("href", "#available-services");
     expect(
       screen.getByText(/discovering and connecting with local services/i),
     ).toBeInTheDocument();

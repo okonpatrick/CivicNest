@@ -210,10 +210,11 @@ The current application remains a single Vite project. `src/main.tsx` is its
 entry point; the UI shell and tests live in `src/app/`, app-level layout in
 `src/styles.css`, and host-only features can live under `src/features/`. The
 implemented shared package roots are `packages/design-tokens/index.ts`,
-`packages/ui/index.tsx`, and `packages/utils/index.ts`. Each representative
-service has an `index.tsx` public entry point under `services/`; the host
-renders each through its package alias. These are source boundaries in one
-build, not independently deployed artifacts.
+`packages/ui/index.tsx`, and `packages/utils/index.ts`. Each representative service has a public entry point under `services/`; the
+Permits service uses `services/permits/index.ts` to export its component and
+documented synthetic fixture, while the other service roots remain TSX
+components. The host renders each through its package alias. These are source
+boundaries in one build, not independently deployed artifacts.
 
 TypeScript and Vite map the explicit `@civicnest/*` public entry-point aliases
 to these files. Consumers use only those aliases; implementation subpaths are

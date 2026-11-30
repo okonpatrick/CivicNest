@@ -1,6 +1,13 @@
-import { useState, type CSSProperties } from "react";
-import { civicNestFocusRingTokens } from "@civicnest/design-tokens";
-import { ServiceCard } from "@civicnest/ui";
+import { useId, useState } from "react";
+import {
+  ActionButton,
+  ContentRegion,
+  Heading,
+  LoadingIndicator,
+  ServiceCard,
+  SiteNavigation,
+  StatusMessage,
+} from "@civicnest/ui";
 import { normalizeDisplayText } from "@civicnest/utils";
 import {
   permitsLoadingDemoFixture,
@@ -8,15 +15,13 @@ import {
   type PermitsDemoFixture,
 } from "./demo-fixtures";
 
-type ServiceFocusStyle = CSSProperties & {
-  [key: `--cn-${string}`]: string;
-};
+interface PermitsModuleProps {
+  headingLevel?: 2 | 3;
+}
 
-const focusRingStyle: ServiceFocusStyle = {
-  "--cn-focus-ring-color": civicNestFocusRingTokens.colorOnLightSurface,
-};
-
-export function PermitsModule() {
+export function PermitsModule({ headingLevel = 2 }: PermitsModuleProps) {
+  const optionsRegionId = useId();
+  const optionsHeadingId = useId();
   const [fixture, setFixture] = useState<PermitsDemoFixture>(
     permitsLoadingDemoFixture,
   );
@@ -25,25 +30,21 @@ export function PermitsModule() {
     <ServiceCard
       title="Permits"
       description={normalizeDisplayText("Example permit appointment options.")}
+      headingLevel={headingLevel}
     >
-      <section aria-labelledby="permits-options-heading" style={focusRingStyle}>
-        <h3 id="permits-options-heading">Appointment options</h3>
-        <p
-          className="service-demo__status service-demo__status--warning"
-          role="note"
-        >
-          Sample options only; no appointment is reserved.
-        </p>
+      <SiteNavigation
+        label="Permits sections"
+        items={[{ href: `#${optionsRegionId}`, label: "Appointment options" }]}
+      />
+      <ContentRegion id={optionsRegionId} labelledBy={optionsHeadingId}>
+        <Heading id={optionsHeadingId} level={headingLevel === 2 ? 3 : 4}>
+          Appointment options
+        </Heading>
+        <p role="note">Sample options only; no appointment is reserved.</p>
         {fixture.status === "loading" ? (
-          <p className="service-demo__status" role="status">
-            {fixture.message}
-          </p>
+          <LoadingIndicator>{fixture.message}</LoadingIndicator>
         ) : (
-          <div
-            className="service-demo__status service-demo__status--success"
-            role="status"
-            aria-live="polite"
-          >
+          <StatusMessage tone="success">
             <ul>
               {fixture.options.map((option) => (
                 <li key={option.label}>
@@ -51,18 +52,14 @@ export function PermitsModule() {
                 </li>
               ))}
             </ul>
-          </div>
+          </StatusMessage>
         )}
-        <button
-          className="service-demo__action"
-          onClick={() => setFixture(permitsSuccessDemoFixture)}
-          type="button"
-        >
+        <ActionButton onClick={() => setFixture(permitsSuccessDemoFixture)}>
           {fixture.status === "loading"
             ? "Show sample appointment options"
             : "Refresh sample appointment options"}
-        </button>
-      </section>
+        </ActionButton>
+      </ContentRegion>
     </ServiceCard>
   );
 }

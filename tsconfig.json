@@ -25,7 +25,7 @@
       "@civicnest/ui": ["packages/ui/index.tsx"],
       "@civicnest/utils": ["packages/utils/index.ts"],
       "@civicnest/resident-support": ["services/resident-support/index.tsx"],
-      "@civicnest/permits": ["services/permits/index.tsx"],
+      "@civicnest/permits": ["services/permits/index.ts"],
       "@civicnest/community-services": ["services/community-services/index.tsx"]
     }
   },

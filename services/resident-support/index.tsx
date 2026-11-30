@@ -1,11 +1,28 @@
 import { useId, useState } from "react";
-import { ServiceCard } from "@civicnest/ui";
+import {
+  ActionButton,
+  AlertMessage,
+  ContentRegion,
+  Heading,
+  ServiceCard,
+  SiteNavigation,
+  StatusMessage,
+} from "@civicnest/ui";
 import { normalizeDisplayText } from "@civicnest/utils";
 import { residentSupportDemoFixture } from "./demo-fixtures";
 
-export function ResidentSupportModule() {
+interface ResidentSupportModuleProps {
+  headingLevel?: 2 | 3;
+}
+
+export function ResidentSupportModule({
+  headingLevel = 2,
+}: ResidentSupportModuleProps) {
   const fieldId = useId();
   const errorId = useId();
+  const topicsRegionId = useId();
+  const topicsHeadingId = useId();
+  const topicSearchId = useId();
   const [topic, setTopic] = useState("");
   const [requestState, setRequestState] = useState<
     "idle" | "invalid" | "success"
@@ -15,24 +32,30 @@ export function ResidentSupportModule() {
     <ServiceCard
       title="Resident support"
       description={normalizeDisplayText("Find general example guidance.")}
+      headingLevel={headingLevel}
     >
-      <section aria-labelledby="resident-support-topics">
-        <h3 id="resident-support-topics">Support topics</h3>
-        <p
-          className="service-demo__status service-demo__status--success"
-          role="status"
-        >
-          {normalizeDisplayText(residentSupportDemoFixture.summary)}
-        </p>
+      <SiteNavigation
+        label="Resident support sections"
+        items={[
+          { href: `#${topicsRegionId}`, label: "Support topics" },
+          { href: `#${topicSearchId}`, label: "Example topic search" },
+        ]}
+      />
+      <ContentRegion id={topicsRegionId} labelledBy={topicsHeadingId}>
+        <Heading id={topicsHeadingId} level={headingLevel === 2 ? 3 : 4}>
+          Support topics
+        </Heading>
+        <p>{normalizeDisplayText(residentSupportDemoFixture.summary)}</p>
         <p>{residentSupportDemoFixture.category}</p>
         <ul>
           {residentSupportDemoFixture.topics.map((topic) => (
             <li key={topic}>{topic}</li>
           ))}
         </ul>
-      </section>
+      </ContentRegion>
       <form
         aria-label="Example topic search"
+        id={topicSearchId}
         onSubmit={(event) => {
           event.preventDefault();
           setRequestState(topic.trim() ? "success" : "invalid");
@@ -50,21 +73,16 @@ export function ResidentSupportModule() {
           value={topic}
         />
         {requestState === "invalid" ? (
-          <p className="service-demo__field-error" id={errorId} role="alert">
+          <AlertMessage id={errorId}>
             Enter a fictional example topic to continue.
-          </p>
+          </AlertMessage>
         ) : null}
         {requestState === "success" ? (
-          <p
-            className="service-demo__status service-demo__status--success"
-            role="status"
-          >
+          <StatusMessage tone="success">
             A synthetic topic match is ready to explore.
-          </p>
+          </StatusMessage>
         ) : null}
-        <button className="service-demo__action" type="submit">
-          Check example topic
-        </button>
+        <ActionButton type="submit">Check example topic</ActionButton>
       </form>
     </ServiceCard>
   );

@@ -5,13 +5,20 @@ const ts = require("typescript");
 const root = path.resolve(__dirname, "..");
 const contractDocument = path.join(root, "docs", "public-contracts.md");
 const consumerFixtures = path.join(root, "consumer-fixtures");
-const packageEntryPoints = new Map([
+const sharedPackageEntryPoints = new Map([
   [
     "@civicnest/design-tokens",
     path.join(root, "packages", "design-tokens", "index.ts"),
   ],
   ["@civicnest/ui", path.join(root, "packages", "ui", "index.tsx")],
   ["@civicnest/utils", path.join(root, "packages", "utils", "index.ts")],
+]);
+const serviceEntryPoints = new Map([
+  ["@civicnest/permits", path.join(root, "services", "permits", "index.ts")],
+]);
+const packageEntryPoints = new Map([
+  ...sharedPackageEntryPoints,
+  ...serviceEntryPoints,
 ]);
 const errors = [];
 
@@ -45,7 +52,7 @@ function readDocumentedExports() {
     const packageExports = documented.get(packageName);
     if (!packageExports) {
       errors.push(
-        `${contractDocument}:${index + 1}: undocumented shared package ${packageName}`,
+        `${contractDocument}:${index + 1}: unsupported public entry point ${packageName}`,
       );
       continue;
     }
@@ -240,8 +247,12 @@ function main() {
     (total, names) => total + names.size,
     0,
   );
+  const serviceEntryPointLabel =
+    serviceEntryPoints.size === 1
+      ? "service entry point"
+      : "service entry points";
   console.log(
-    `Public contracts passed (${exportCount} documented exports across ${packageEntryPoints.size} shared packages; consumer fixtures use approved entry points).`,
+    `Public contracts passed (${exportCount} documented exports across ${sharedPackageEntryPoints.size} shared packages and ${serviceEntryPoints.size} ${serviceEntryPointLabel}; consumer fixtures use approved entry points).`,
   );
 }
 
