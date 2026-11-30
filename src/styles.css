@@ -20,7 +20,7 @@
 }
 
 body {
-  min-width: 320px;
+  min-width: 0;
   min-height: 100vh;
   margin: 0;
 }
@@ -328,7 +328,7 @@ body {
   border-color: var(--cn-color-validation-error-border);
 }
 
-.service-card input {
+.service-card input:not(.cn-form-choice__input) {
   display: block;
   width: 100%;
   max-width: 32rem;
@@ -340,6 +340,153 @@ body {
   background: var(--cn-color-action-surface);
   color: var(--cn-color-action-text);
   font: inherit;
+}
+
+.cn-form-layout {
+  display: grid;
+  min-width: 0;
+  gap: 1rem;
+  color: var(--cn-field-text);
+}
+
+.cn-form-error-summary {
+  min-width: 0;
+  padding: 0.75rem;
+  border: 1px solid var(--cn-field-error-border);
+  border-left-width: 0.25rem;
+  border-radius: 0.25rem;
+  background: var(--cn-field-error-surface);
+  color: var(--cn-field-error-text);
+  overflow-wrap: anywhere;
+}
+
+.cn-form-error-summary h2 {
+  margin-block: 0 0.5rem;
+  font-size: 1.1rem;
+}
+
+.cn-form-error-summary ul {
+  margin-block: 0;
+}
+
+.cn-form-error-summary a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
+
+.cn-form-error-summary:focus {
+  outline: var(--cn-focus-ring-width) solid var(--cn-focus-ring-color);
+  outline-offset: var(--cn-focus-ring-offset);
+}
+
+.cn-form-field,
+.cn-form-group {
+  display: grid;
+  width: 100%;
+  max-width: 32rem;
+  min-width: 0;
+  gap: 0.5rem;
+  margin: 0;
+  color: var(--cn-field-text);
+  overflow-wrap: anywhere;
+}
+
+.cn-form-group {
+  padding: 0.75rem;
+  border: 1px solid var(--cn-field-border);
+  border-radius: 0.25rem;
+}
+
+.cn-form-field__label {
+  min-width: 0;
+  font-weight: 600;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.cn-form-field__required {
+  display: inline;
+  margin-inline-start: 0.35em;
+  font-size: 0.9em;
+  font-weight: 400;
+}
+
+.cn-form-field__description {
+  min-width: 0;
+  margin: 0;
+  color: var(--cn-field-muted-text);
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.cn-form-field__input {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  min-height: 2.75rem;
+  padding: 0.55rem 0.65rem;
+  border: 1px solid var(--cn-field-border);
+  border-radius: 0.25rem;
+  background: var(--cn-field-surface);
+  color: var(--cn-field-text);
+  font: inherit;
+}
+
+textarea.cn-form-field__input {
+  min-height: 8rem;
+  resize: vertical;
+}
+
+.cn-form-field__input[aria-invalid="true"],
+.cn-form-choice__input[aria-invalid="true"] {
+  border-color: var(--cn-field-error-border);
+}
+
+.cn-form-field__error {
+  min-width: 0;
+  margin: 0;
+  padding: 0.5rem 0.75rem;
+  border-left: 0.25rem solid var(--cn-field-error-border);
+  background: var(--cn-field-error-surface);
+  color: var(--cn-field-error-text);
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.cn-form-group__options {
+  display: grid;
+  min-width: 0;
+  gap: 0.5rem;
+}
+
+.cn-form-choice {
+  display: flex;
+  min-width: 0;
+  align-items: flex-start;
+  gap: 0.65rem;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.cn-form-choice__input {
+  width: 1.25rem;
+  height: 1.25rem;
+  flex: 0 0 auto;
+  margin: 0.15rem 0 0;
+  accent-color: var(--cn-field-text);
+}
+
+.cn-form-choice__label {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.cn-form-field :focus-visible,
+.cn-form-group :focus-visible {
+  outline: var(--cn-focus-ring-width) solid var(--cn-focus-ring-color);
+  outline-offset: var(--cn-focus-ring-offset);
 }
 
 .service-demo__field-error {
@@ -407,6 +554,8 @@ body {
 }
 
 @media (forced-colors: active) {
+  .cn-form-field :focus-visible,
+  .cn-form-group :focus-visible,
   .service-card :focus-visible,
   .cn-action-button:focus-visible,
   .cn-action-link:focus-visible {

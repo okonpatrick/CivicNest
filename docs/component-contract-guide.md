@@ -120,6 +120,13 @@ following; use “not applicable” with a reason rather than omitting a heading
   compiles representative consumers; `pnpm test` covers rendered semantics
   and focus behavior.
 
+### Form and validation primitives
+
+The proposed form-control and validation contract is recorded in the
+[form contract guide](./form-contract-guide.md). It is a design document,
+not an implemented or exported API. Do not import proposed names until their
+package-root exports, compatibility tests, and public-contract entries exist.
+
 ### Action and feedback components
 
 The shared root exports these generic components and their prop types from

@@ -422,6 +422,43 @@ describe("governed workspace public APIs", () => {
     );
   });
 
+  it("refocuses the consumer validation summary on repeated invalid submits", async () => {
+    const user = userEvent.setup();
+    render(<ResidentSupportConsumerFixture />);
+
+    const form = screen.getByRole("form", {
+      name: "Synthetic request details",
+    });
+    const details = within(form).getByRole("textbox", {
+      name: "Request details",
+    });
+    const submit = within(form).getByRole("button", {
+      name: "Validate synthetic request",
+    });
+
+    await user.click(submit);
+    const summary = within(form).getByRole("region", {
+      name: "There is a problem",
+    });
+    expect(summary).toHaveFocus();
+
+    await user.click(submit);
+    expect(summary).toHaveFocus();
+
+    await user.click(
+      within(summary).getByRole("link", {
+        name: "Request details: Enter fictional request details.",
+      }),
+    );
+    expect(details).toHaveFocus();
+
+    await user.type(details, "Fictional details");
+    expect(details).toHaveFocus();
+    expect(
+      within(form).queryByRole("region", { name: "There is a problem" }),
+    ).not.toBeInTheDocument();
+  });
+
   it("warns once in dev when reading deprecated colorAccent and keeps replacement silent", async () => {
     vi.resetModules();
     const warnSpy = vi.spyOn(console, "warn").mockImplementation(() => {});
