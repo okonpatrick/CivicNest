@@ -122,6 +122,44 @@ describe("ResidentSupportModule", () => {
     expect(form).toHaveAttribute("aria-busy", "false");
   });
 
+  it("clears stale failure feedback when corrected and keeps focus stable", async () => {
+    const user = userEvent.setup();
+    const onSubmitExample = vi
+      .fn<(topic: string) => Promise<void>>()
+      .mockRejectedValueOnce(new Error("Synthetic failure"))
+      .mockResolvedValueOnce();
+    render(<ResidentSupportModule onSubmitExample={onSubmitExample} />);
+
+    const form = screen.getByRole("form", { name: "Example topic search" });
+    const topic = within(form).getByRole("textbox", { name: "Example topic" });
+    const submit = within(form).getByRole("button", {
+      name: "Submit example topic",
+    });
+
+    await user.type(topic, "fictional service");
+    await user.click(submit);
+    expect(await within(form).findByRole("alert")).toBeInTheDocument();
+    expect(submit).toHaveFocus();
+
+    await user.clear(topic);
+    expect(topic).toHaveFocus();
+    await user.type(topic, "corrected fictional service");
+    expect(topic).toHaveFocus();
+    expect(within(form).queryByRole("alert")).not.toBeInTheDocument();
+
+    await user.click(submit);
+    expect(onSubmitExample).toHaveBeenNthCalledWith(
+      2,
+      "corrected fictional service",
+    );
+    expect(submit).toHaveFocus();
+    expect(
+      await within(form).findByText(
+        "Your synthetic topic example was submitted successfully.",
+      ),
+    ).toBeInTheDocument();
+  });
+
   it("keeps a consumer-owned retry available after failure and restores focus on retry success", async () => {
     const user = userEvent.setup();
     const retrySubmission = deferred<void>();

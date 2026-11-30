@@ -139,8 +139,9 @@ export function ResidentSupportModule({
           onChange={(event) => {
             setTopic(event.currentTarget.value);
             setFieldError(undefined);
+            setFailureVisible(false);
             setRequestState((current) =>
-              current === "success" ? "idle" : current,
+              current === "success" || current === "failure" ? "idle" : current,
             );
           }}
           required

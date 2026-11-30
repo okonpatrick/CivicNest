@@ -316,6 +316,10 @@ server-validated.
   field lets assistive technology announce its label, invalid state, and
   description/error. Do not put an assertive live region on every field error
   by default.
+- Once validation has focused the summary, ordinary edits may clear stale
+  field errors and the summary, but must leave focus in the control the user
+  is editing. Do not move focus again until a subsequent submit outcome
+  requires it.
 - For a single invalid field where no summary is shown, the service may focus
   that field directly after render. It must preserve the visible error and
   accessible description.
@@ -344,6 +348,13 @@ server-validated.
   restore focus to a stable, named result/form region if the retry action is
   removed. Retrying occurs only after explicit user activation; do not
   automatically retry a non-idempotent operation.
+- If editing the form is also a correction path, clear failure feedback that
+  no longer describes the edited submission. Keep focus in the edited
+  control; the next submit is a new explicit attempt, not an automatic retry.
+- A normal submission failure does not move focus away from the submit control.
+  A normal success keeps focus stable while the submit control remains. If a
+  retry succeeds and its recovery control disappears, the service may move
+  focus to a named result region after it renders.
 
 ## Compatibility, verification, and implementation gate
 
@@ -370,7 +381,9 @@ accessible names/descriptions, native required state, summary links and group
 focus, choice-group operation, and visible focus styling. `pnpm exec vitest run
 services/resident-support/index.test.tsx` exercises invalid focus, pending and
 duplicate-submit behavior, success, failure, and retry with explicitly
-controlled promises rather than timer delays. `pnpm contracts` confirms that
+controlled promises rather than timer delays; it also checks that correction
+and ordinary success retain focus while editing clears stale failure feedback.
+`pnpm contracts` confirms that
 the public exports are documented and consumer fixtures import only approved
 package roots.
 
