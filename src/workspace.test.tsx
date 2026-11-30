@@ -23,6 +23,7 @@ import { normalizeDisplayText } from "@civicnest/utils";
 import { CommunityServicesModule } from "@civicnest/community-services";
 import { PermitsModule } from "@civicnest/permits";
 import { ResidentSupportModule } from "@civicnest/resident-support";
+import { PermitsSummary } from "../consumer-fixtures/permits";
 import { ResidentSupportConsumerFixture } from "../consumer-fixtures/resident-support";
 import App from "./app/App";
 
@@ -86,6 +87,16 @@ function describeLegacyTokenExhaustively(name: CivicNestTokenName): string {
 }
 
 describe("governed workspace public APIs", () => {
+  it("renders the static Permits fixture without a status live region", () => {
+    render(<PermitsSummary />);
+
+    const card = screen.getByRole("article", { name: "Permits" });
+    expect(
+      within(card).getByText(/Example option A: a fictional weekday morning/),
+    ).toBeVisible();
+    expect(within(card).queryByRole("status")).not.toBeInTheDocument();
+  });
+
   it("exports shared tokens, components, and service-neutral utilities", () => {
     const legacyAccentToken: CivicNestTokenName = "colorAccent";
     const legacyAccentValue: CivicNestTokenValue =

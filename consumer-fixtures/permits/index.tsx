@@ -1,4 +1,4 @@
-import { ServiceCard, StatusMessage } from "@civicnest/ui";
+import { ServiceCard } from "@civicnest/ui";
 import { permitsSuccessDemoFixture } from "@civicnest/permits";
 import { normalizeDisplayText } from "@civicnest/utils";
 
@@ -14,7 +14,7 @@ export function PermitsSummary() {
       title="Permits"
       description={normalizeDisplayText("Example permit appointment options.")}
     >
-      <StatusMessage tone="success">{message}</StatusMessage>
+      <p>{message}</p>
     </ServiceCard>
   );
 }
