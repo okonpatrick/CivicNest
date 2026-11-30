@@ -4,6 +4,7 @@ import { describe, expect, it, vi } from "vitest";
 import {
   Checkbox,
   CheckboxGroup,
+  FormErrorSummary,
   FormField,
   RadioGroup,
   Select,
@@ -20,6 +21,53 @@ function getStylesheetRule(selector: string): string | undefined {
 }
 
 describe("shared form field components", () => {
+  it("renders a named error summary and focuses the first enabled control in a group", async () => {
+    const user = userEvent.setup();
+    render(
+      <>
+        <FormErrorSummary
+          errors={[
+            {
+              fieldId: "example-options",
+              label: "Example options",
+              message: "Choose an available option.",
+            },
+          ]}
+          heading="There is a problem"
+        />
+        <fieldset id="example-options">
+          <legend>Example options</legend>
+          <input disabled name="example" type="radio" />
+          <input name="example" type="radio" />
+        </fieldset>
+      </>,
+    );
+
+    const summary = screen.getByRole("region", {
+      name: "There is a problem",
+    });
+    expect(summary).toHaveAttribute("tabindex", "-1");
+    const errorLink = within(summary).getByRole("link", {
+      name: "Example options: Choose an available option.",
+    });
+    expect(errorLink).toHaveAttribute("href", "#example-options");
+
+    await user.click(errorLink);
+    expect(
+      document.querySelectorAll<HTMLInputElement>(
+        '#example-options input[type="radio"]',
+      )[1],
+    ).toHaveFocus();
+  });
+
+  it("does not render a summary when there are no errors", () => {
+    const { container } = render(
+      <FormErrorSummary errors={[]} heading="There is a problem" />,
+    );
+
+    expect(container).toBeEmptyDOMElement();
+  });
+
   it("associates labels, caller descriptions, errors, and native required state", () => {
     render(
       <FormField>

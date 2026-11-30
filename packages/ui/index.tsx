@@ -6,6 +6,7 @@ import {
 export {
   Checkbox,
   CheckboxGroup,
+  FormErrorSummary,
   FormField,
   RadioGroup,
   Select,
@@ -15,6 +16,8 @@ export {
 export type {
   CheckboxGroupProps,
   CheckboxProps,
+  FormErrorSummaryItem,
+  FormErrorSummaryProps,
   FormFieldProps,
   FormOption,
   RadioGroupProps,

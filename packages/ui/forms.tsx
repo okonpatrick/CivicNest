@@ -3,6 +3,8 @@ import {
   type ChangeEvent,
   type CSSProperties,
   type InputHTMLAttributes,
+  type MouseEvent,
+  type Ref,
   type ReactNode,
   type SelectHTMLAttributes,
   type TextareaHTMLAttributes,
@@ -523,6 +525,80 @@ export function RadioGroup({
 
 export interface FormFieldProps {
   children: ReactNode;
+}
+
+export interface FormErrorSummaryItem {
+  fieldId: string;
+  label: string;
+  message: string;
+}
+
+export interface FormErrorSummaryProps {
+  heading: ReactNode;
+  errors: readonly FormErrorSummaryItem[];
+  id?: string;
+  ref?: Ref<HTMLElement>;
+}
+
+export function FormErrorSummary({
+  heading,
+  errors,
+  id,
+  ref,
+}: FormErrorSummaryProps) {
+  const headingId = useId();
+
+  if (errors.length === 0) {
+    return null;
+  }
+
+  function focusErrorTarget(
+    event: MouseEvent<HTMLAnchorElement>,
+    fieldId: string,
+  ) {
+    const target = document.getElementById(fieldId);
+    if (!(target instanceof HTMLElement)) {
+      return;
+    }
+
+    event.preventDefault();
+    const selector =
+      "input:not(:disabled), select:not(:disabled), textarea:not(:disabled), button:not(:disabled)";
+    const focusTarget = target.matches(selector)
+      ? target
+      : (target.querySelector<HTMLElement>(selector) ??
+        (target.hasAttribute("tabindex") ? target : undefined));
+
+    if (focusTarget) {
+      focusTarget.scrollIntoView?.({ block: "center" });
+      focusTarget.focus();
+    }
+  }
+
+  return (
+    <section
+      aria-labelledby={headingId}
+      className="cn-form-error-summary"
+      id={id}
+      ref={ref}
+      style={getFormStyle()}
+      tabIndex={-1}
+    >
+      <h2 id={headingId}>{heading}</h2>
+      <ul>
+        {errors.map(({ fieldId, label, message }) => (
+          <li key={fieldId}>
+            <a
+              href={`#${fieldId}`}
+              onClick={(event) => focusErrorTarget(event, fieldId)}
+            >
+              {label}: {message}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
 }
 
 export function FormField({ children }: FormFieldProps) {

@@ -349,6 +349,37 @@ body {
   color: var(--cn-field-text);
 }
 
+.cn-form-error-summary {
+  min-width: 0;
+  padding: 0.75rem;
+  border: 1px solid var(--cn-field-error-border);
+  border-left-width: 0.25rem;
+  border-radius: 0.25rem;
+  background: var(--cn-field-error-surface);
+  color: var(--cn-field-error-text);
+  overflow-wrap: anywhere;
+}
+
+.cn-form-error-summary h2 {
+  margin-block: 0 0.5rem;
+  font-size: 1.1rem;
+}
+
+.cn-form-error-summary ul {
+  margin-block: 0;
+}
+
+.cn-form-error-summary a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
+
+.cn-form-error-summary:focus {
+  outline: var(--cn-focus-ring-width) solid var(--cn-focus-ring-color);
+  outline-offset: var(--cn-focus-ring-offset);
+}
+
 .cn-form-field,
 .cn-form-group {
   display: grid;

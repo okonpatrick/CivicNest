@@ -1,10 +1,20 @@
 import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { ResidentSupportModule } from "./index";
 
+function deferred<T>() {
+  let resolve!: (value: T | PromiseLike<T>) => void;
+  let reject!: (reason?: unknown) => void;
+  const promise = new Promise<T>((resolvePromise, rejectPromise) => {
+    resolve = resolvePromise;
+    reject = rejectPromise;
+  });
+  return { promise, reject, resolve };
+}
+
 describe("ResidentSupportModule", () => {
-  it("renders guidance and communicates invalid and successful topic states", async () => {
+  it("focuses the validation summary then its field link, without focus jumps while typing", async () => {
     const user = userEvent.setup();
     render(<ResidentSupportModule />);
 
@@ -32,7 +42,7 @@ describe("ResidentSupportModule", () => {
     const form = screen.getByRole("form", { name: "Example topic search" });
     const topic = within(form).getByRole("textbox", { name: "Example topic" });
     const submit = within(form).getByRole("button", {
-      name: "Check example topic",
+      name: "Submit example topic",
     });
 
     await user.tab();
@@ -44,21 +54,115 @@ describe("ResidentSupportModule", () => {
     await user.tab();
     expect(submit).toHaveFocus();
     await user.keyboard("{Enter}");
-    const validation = within(form).getByRole("alert");
-    expect(validation).toHaveTextContent(
-      "Enter a fictional example topic to continue.",
-    );
+    const summary = within(form).getByRole("region", {
+      name: "There is a problem",
+    });
+    expect(summary).toHaveFocus();
+    expect(summary).toHaveTextContent("Example topic");
+    const errorLink = within(summary).getByRole("link", {
+      name: "Example topic: Enter a fictional example topic.",
+    });
+    await user.click(errorLink);
+    expect(topic).toHaveFocus();
     expect(topic).toHaveAttribute("aria-invalid", "true");
     expect(topic).toHaveAccessibleDescription(
-      "Enter a fictional example topic to continue.",
+      "Use a fictional topic only; this demonstration does not send requests. Enter a fictional example topic.",
     );
 
     await user.type(topic, "fictional community topic");
+    expect(topic).toHaveFocus();
+    expect(
+      within(form).queryByRole("region", { name: "There is a problem" }),
+    ).not.toBeInTheDocument();
     await user.click(submit);
-    expect(within(form).queryByRole("alert")).not.toBeInTheDocument();
-    expect(topic).toHaveAttribute("aria-invalid", "false");
+    expect(
+      await within(form).findByText(
+        "Your synthetic topic example was submitted successfully.",
+      ),
+    ).toBeInTheDocument();
+  });
+
+  it("exposes pending state, blocks duplicate submission, then announces success", async () => {
+    const user = userEvent.setup();
+    const submission = deferred<void>();
+    const onSubmitExample = vi.fn<(topic: string) => Promise<void>>(
+      () => submission.promise,
+    );
+    render(<ResidentSupportModule onSubmitExample={onSubmitExample} />);
+
+    const form = screen.getByRole("form", { name: "Example topic search" });
+    const topic = within(form).getByRole("textbox", { name: "Example topic" });
+    await user.type(topic, "fictional service");
+    await user.click(
+      within(form).getByRole("button", { name: "Submit example topic" }),
+    );
+
+    expect(onSubmitExample).toHaveBeenCalledOnce();
+    expect(onSubmitExample).toHaveBeenCalledWith("fictional service");
+    expect(form).toHaveAttribute("aria-busy", "true");
+    expect(topic).toHaveAttribute("readonly");
     expect(within(form).getByRole("status")).toHaveTextContent(
-      "A synthetic topic match is ready to explore.",
+      "Submitting the synthetic example...",
+    );
+    const submit = within(form).getByRole("button", {
+      name: "Submit example topic",
+    });
+    expect(submit).toBeDisabled();
+    expect(submit).toHaveAttribute("aria-busy", "true");
+
+    await user.click(submit);
+    expect(onSubmitExample).toHaveBeenCalledOnce();
+    submission.resolve();
+
+    expect(
+      await within(form).findByText(
+        "Your synthetic topic example was submitted successfully.",
+      ),
+    ).toBeInTheDocument();
+    expect(form).toHaveAttribute("aria-busy", "false");
+  });
+
+  it("keeps a consumer-owned retry available after failure and restores focus on retry success", async () => {
+    const user = userEvent.setup();
+    const retrySubmission = deferred<void>();
+    const onSubmitExample = vi
+      .fn<(topic: string) => Promise<void>>()
+      .mockRejectedValueOnce(new Error("Synthetic failure"))
+      .mockReturnValueOnce(retrySubmission.promise);
+    render(<ResidentSupportModule onSubmitExample={onSubmitExample} />);
+
+    const form = screen.getByRole("form", { name: "Example topic search" });
+    const topic = within(form).getByRole("textbox", { name: "Example topic" });
+    await user.type(topic, "fictional service");
+    await user.click(
+      within(form).getByRole("button", { name: "Submit example topic" }),
+    );
+
+    expect(await within(form).findByRole("alert")).toHaveTextContent(
+      "The synthetic submission failed. You can edit the topic or retry.",
+    );
+    const retry = within(form).getByRole("button", {
+      name: "Retry synthetic submission",
+    });
+    await user.click(retry);
+
+    expect(onSubmitExample).toHaveBeenCalledTimes(2);
+    expect(form).toHaveAttribute("aria-busy", "true");
+    expect(retry).toBeDisabled();
+    expect(within(form).getByRole("status")).toHaveTextContent(
+      "Submitting the synthetic example...",
+    );
+    await user.click(retry);
+    expect(onSubmitExample).toHaveBeenCalledTimes(2);
+
+    retrySubmission.resolve();
+    expect(
+      await within(form).findByRole("region", {
+        name: "Submission result",
+      }),
+    ).toHaveFocus();
+    expect(within(form).getByRole("status")).toHaveTextContent(
+      "Your synthetic topic example was submitted successfully.",
     );
   });
 });

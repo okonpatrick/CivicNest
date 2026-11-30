@@ -2,11 +2,10 @@
 
 ## Status and scope
 
-This guide defines the implemented field controls exported from
-`@civicnest/ui` and the proposed `FormErrorSummary` contract. `TextInput`,
-`TextArea`, `Select`, `Checkbox`, `CheckboxGroup`, `RadioGroup`, `FormField`,
-and their prop types are public package-root exports. The form-level summary
-remains proposed and is not an export.
+This guide defines the implemented field controls and `FormErrorSummary`
+exported from `@civicnest/ui`. `TextInput`, `TextArea`, `Select`, `Checkbox`,
+`CheckboxGroup`, `RadioGroup`, `FormField`, `FormErrorSummary`, and their prop
+types are public package-root exports.
 
 The shared UI package will provide accessible, predictable rendering.
 Resident Support or another owning service remains responsible for field
@@ -23,7 +22,7 @@ submission, focus sequencing, or request state.
 - **Consistency:** Shared controls establish native element choices,
   accessible label/description/error relationships, required and invalid
   semantics, and common focus behavior. A reusable summary defines the
-  structure and navigation pattern.
+  structure and predictable navigation to invalid controls.
 - **Flexibility:** Services can use controlled or uncontrolled native fields,
   choose their own value model and validation timing, and compose only the
   controls their workflow needs. No generic abstraction assumes a municipal
@@ -36,7 +35,7 @@ submission, focus sequencing, or request state.
   contract once exported. The field names and props described below are now
   supported APIs; changing native element semantics, prop meaning,
   relationships, or focus behavior requires compatibility review. The
-  proposed summary shape is not a promise until it passes the same gate.
+  summary's input shape and navigation behavior are compatibility commitments.
 
 Avoid forwarding arbitrary props or allowing children to replace required
 semantics. Add a prop only when it represents a stable, generic HTML/accessibility
@@ -45,8 +44,8 @@ selectors, and DOM nesting beyond the documented elements private.
 
 ## Component contracts and types
 
-The signatures below describe the supported field controls and the proposed
-summary shape. `ReactNode` in a label, instruction, or message must contain
+The signatures below describe the supported field controls and summary.
+`ReactNode` in a label, instruction, or message must contain
 meaningful visible text. Do not use placeholder text as a label.
 
 The shared prop shapes are based on native React element props so common HTML
@@ -160,7 +159,7 @@ interface FormErrorSummaryProps {
 }
 ```
 
-In this proposed API, `TextInput`, `TextArea`, `Select`, and `Checkbox`
+In this supported API, `TextInput`, `TextArea`, `Select`, and `Checkbox`
 otherwise preserve their corresponding native attributes, including
 `name`, `required`, `disabled`, `readOnly` where native, and controlled or
 uncontrolled value props. `aria-describedby` is accepted and merged with
@@ -190,7 +189,7 @@ focusing the section after it renders.
 | `FormField`                        | Non-interactive `<div>` wrapper                                                                      | Required `children`. Provides grouping/layout only and does not invent a label or ARIA role. It must not be used to replace a control's label association or a radio/checkbox group's `<fieldset>/<legend>`.                                                                                                                                                                                                                                                                                                     |
 | Field instructions (`description`) | Visible `<p>` associated with the relevant control                                                   | Public control prop `description?: ReactNode`. Render meaningful visible guidance and include its generated ID in the control's `aria-describedby`. This is not a separately exported component or a caller-managed ID.                                                                                                                                                                                                                                                                                          |
 | Field validation message (`error`) | Visible `<p>` associated with the relevant invalid control                                           | Public control prop `error?: ReactNode`; omit it when there is no current error. Render the message, set `aria-invalid="true"` on affected control(s), and include its generated ID in `aria-describedby`. It is not a separate export or a live region by default.                                                                                                                                                                                                                                              |
-| `FormErrorSummary`                 | Named `<section>` with heading, list, and native anchors                                             | Required visible heading and non-empty readonly `errors` (`fieldId`, `label`, `message`). Each item links to the consumer-supplied control ID. Optional `id` and forwarded `ref`; the section is programmatically focusable with `tabIndex="-1"` for invalid-submit focus. It does not derive errors or validate fields.                                                                                                                                                                                         |
+| `FormErrorSummary`                 | Named `<section>` with heading, list, and native anchors                                             | Required visible heading and readonly `errors` (`fieldId`, `label`, `message`). Each item links to the consumer-supplied control ID. Optional `id` and `ref`; the section is programmatically focusable with `tabIndex="-1"` for invalid-submit focus. Empty errors render no summary. It does not derive errors or validate fields.                                                                                                                                                                             |
 
 `description` and `error` are the public API for field instructions and
 validation messages; `FieldInstructions` and `FieldError` name internal
@@ -348,8 +347,8 @@ server-validated.
 
 ## Compatibility, verification, and implementation gate
 
-The field controls in this guide are implemented and exported. Before adding
-the proposed `FormErrorSummary` or changing the existing field contracts:
+The field controls and `FormErrorSummary` in this guide are implemented and
+exported. Before changing their contracts:
 
 1. Review exact names, props, native elements, and generated-ID relationship
    behavior with the platform contract owner and at least one service owner.
@@ -359,17 +358,34 @@ the proposed `FormErrorSummary` or changing the existing field contracts:
    `pnpm contracts`.
 4. Keep focused Testing Library coverage for field label/name, required and
    invalid semantics, descriptions/errors, keyboard operation, and focus;
-   cover summary links, async pending, and retry behavior when implementing
-   the still-proposed form summary/lifecycle components.
-5. Run `pnpm contracts`, `pnpm test`, and `pnpm check`; manually verify visible
-   labels/errors, keyboard traversal/focus, and narrow/wide wrapping.
+   cover summary navigation, pending state, duplicate prevention, success,
+   failure, and retry.
+5. Run `pnpm contracts`, `pnpm test`, and `pnpm check`. Before release, manually
+   verify visible labels/errors, focus order and recovery, announcements, error
+   summary navigation, and narrow/wide wrapping in supported browsers and
+   assistive technologies.
 
-Quick check: `pnpm exec vitest run packages/ui/forms.test.tsx` verifies
-accessible names/descriptions, native required state, choice-group operation,
-and visible focus styling. `pnpm contracts` confirms that implemented field
-exports are listed in the supported-export table and consumer fixtures import
-only approved package roots. The summary remains absent from that table until
-its implementation gate passes.
+Quick checks: `pnpm exec vitest run packages/ui/forms.test.tsx` verifies
+accessible names/descriptions, native required state, summary links and group
+focus, choice-group operation, and visible focus styling. `pnpm exec vitest run
+services/resident-support/index.test.tsx` exercises invalid focus, pending and
+duplicate-submit behavior, success, failure, and retry with explicitly
+controlled promises rather than timer delays. `pnpm contracts` confirms that
+the public exports are documented and consumer fixtures import only approved
+package roots.
+
+### Browser and assistive-technology release check
+
+Automated DOM tests verify rendered semantics and scripted focus changes, but
+they cannot establish how real browsers scroll focused controls or how a
+specific screen reader/browser combination announces a focused summary, field
+errors, live progress, success, and failure. jsdom does not implement full
+browser focus, scrolling, constraint-validation, or assistive-technology
+behavior. Before release, manually use keyboard-only navigation and the
+supported browser/screen-reader combinations to confirm that invalid submit
+focuses the summary once, each summary link moves to the correct enabled
+control, ordinary typing does not move focus, pending/success/failure are
+announced meaningfully, and retry leaves focus in a predictable place.
 
 ### Browser verification record
 

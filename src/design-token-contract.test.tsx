@@ -169,12 +169,15 @@ describe("public design-token contracts", () => {
     await user.tab();
     await user.keyboard("{Enter}");
 
-    const alert = within(card).getByRole("alert");
-    expect(alert).toHaveTextContent(
-      "Enter a fictional example topic to continue.",
-    );
+    const summary = within(card).getByRole("region", {
+      name: "There is a problem",
+    });
+    expect(summary).toHaveFocus();
+    expect(summary).toHaveTextContent("Enter a fictional example topic.");
     expect(input).toHaveAttribute("aria-invalid", "true");
-    expect(input).toHaveAttribute("aria-describedby", alert.id);
+    expect(input).toHaveAccessibleDescription(
+      "Use a fictional topic only; this demonstration does not send requests. Enter a fictional example topic.",
+    );
   });
 
   it("communicates token-backed request errors through an accessible alert", () => {
