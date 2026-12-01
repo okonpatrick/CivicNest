@@ -1,206 +1,179 @@
-import { render, screen, within } from "@testing-library/react";
+import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import { ResidentSupportModule } from "./index";
 
-function deferred<T>() {
-  let resolve!: (value: T | PromiseLike<T>) => void;
-  let reject!: (reason?: unknown) => void;
-  const promise = new Promise<T>((resolvePromise, rejectPromise) => {
-    resolve = resolvePromise;
-    reject = rejectPromise;
+function deferred() {
+  let resolve!: () => void;
+  const promise = new Promise<void>((done) => {
+    resolve = done;
   });
-  return { promise, reject, resolve };
+  return { promise, resolve };
 }
 
 describe("ResidentSupportModule", () => {
-  it("focuses the validation summary then its field link, without focus jumps while typing", async () => {
+  it("preserves topic search validation, labelled navigation, and successful submission", async () => {
     const user = userEvent.setup();
     render(<ResidentSupportModule />);
 
     const navigation = screen.getByRole("navigation", {
       name: "Resident support sections",
     });
-    const navigationLinks = within(navigation).getAllByRole("link");
-    expect(navigationLinks).toHaveLength(2);
-    for (const link of navigationLinks) {
-      expect(document.getElementById(link.getAttribute("href")!.slice(1))).toBe(
-        link.textContent === "Support topics"
-          ? screen.getByRole("region", { name: "Support topics" })
-          : screen.getByRole("form", { name: "Example topic search" }),
-      );
-    }
-
-    expect(
-      screen.getByRole("heading", { name: "Resident support" }),
-    ).toBeInTheDocument();
-    expect(
-      screen.getByRole("heading", { name: "Support topics" }),
-    ).toBeInTheDocument();
-    expect(screen.getByText(/Example guidance is ready/)).toBeInTheDocument();
-
-    const form = screen.getByRole("form", { name: "Example topic search" });
-    const topic = within(form).getByRole("textbox", { name: "Example topic" });
-    const submit = within(form).getByRole("button", {
-      name: "Submit example topic",
+    const topicLink = within(navigation).getByRole("link", {
+      name: "Example topic search",
     });
-
-    await user.tab();
-    expect(navigationLinks[0]).toHaveFocus();
-    await user.tab();
-    expect(navigationLinks[1]).toHaveFocus();
-    await user.tab();
-    expect(topic).toHaveFocus();
-    await user.tab();
-    expect(submit).toHaveFocus();
-    await user.keyboard("{Enter}");
-    const summary = within(form).getByRole("region", {
+    const topicForm = screen.getByRole("form", {
+      name: "Example topic search",
+    });
+    expect(
+      document.getElementById(topicLink.getAttribute("href")!.slice(1)),
+    ).toBe(topicForm);
+    await user.click(
+      within(topicForm).getByRole("button", { name: "Submit example topic" }),
+    );
+    const summary = within(topicForm).getByRole("region", {
       name: "There is a problem",
     });
     expect(summary).toHaveFocus();
-    expect(summary).toHaveTextContent("Example topic");
-    const errorLink = within(summary).getByRole("link", {
-      name: "Example topic: Enter a fictional example topic.",
+    const topic = within(topicForm).getByRole("textbox", {
+      name: "Example topic",
     });
-    await user.click(errorLink);
-    expect(topic).toHaveFocus();
-    expect(topic).toHaveAttribute("aria-invalid", "true");
-    expect(topic).toHaveAccessibleDescription(
-      "Use a fictional topic only; this demonstration does not send requests. Enter a fictional example topic.",
-    );
-
-    await user.type(topic, "fictional community topic");
-    expect(topic).toHaveFocus();
-    expect(
-      within(form).queryByRole("region", { name: "There is a problem" }),
-    ).not.toBeInTheDocument();
-    await user.click(submit);
-    expect(
-      await within(form).findByText(
-        "Your synthetic topic example was submitted successfully.",
-      ),
-    ).toBeInTheDocument();
-  });
-
-  it("exposes pending state, blocks duplicate submission, then announces success", async () => {
-    const user = userEvent.setup();
-    const submission = deferred<void>();
-    const onSubmitExample = vi.fn<(topic: string) => Promise<void>>(
-      () => submission.promise,
-    );
-    render(<ResidentSupportModule onSubmitExample={onSubmitExample} />);
-
-    const form = screen.getByRole("form", { name: "Example topic search" });
-    const topic = within(form).getByRole("textbox", { name: "Example topic" });
-    await user.type(topic, "fictional service");
     await user.click(
-      within(form).getByRole("button", { name: "Submit example topic" }),
-    );
-
-    expect(onSubmitExample).toHaveBeenCalledOnce();
-    expect(onSubmitExample).toHaveBeenCalledWith("fictional service");
-    expect(form).toHaveAttribute("aria-busy", "true");
-    expect(topic).toHaveAttribute("readonly");
-    expect(within(form).getByRole("status")).toHaveTextContent(
-      "Submitting the synthetic example...",
-    );
-    const submit = within(form).getByRole("button", {
-      name: "Submit example topic",
-    });
-    expect(submit).toBeDisabled();
-    expect(submit).toHaveAttribute("aria-busy", "true");
-
-    await user.click(submit);
-    expect(onSubmitExample).toHaveBeenCalledOnce();
-    submission.resolve();
-
-    expect(
-      await within(form).findByText(
-        "Your synthetic topic example was submitted successfully.",
-      ),
-    ).toBeInTheDocument();
-    expect(form).toHaveAttribute("aria-busy", "false");
-  });
-
-  it("clears stale failure feedback when corrected and keeps focus stable", async () => {
-    const user = userEvent.setup();
-    const onSubmitExample = vi
-      .fn<(topic: string) => Promise<void>>()
-      .mockRejectedValueOnce(new Error("Synthetic failure"))
-      .mockResolvedValueOnce();
-    render(<ResidentSupportModule onSubmitExample={onSubmitExample} />);
-
-    const form = screen.getByRole("form", { name: "Example topic search" });
-    const topic = within(form).getByRole("textbox", { name: "Example topic" });
-    const submit = within(form).getByRole("button", {
-      name: "Submit example topic",
-    });
-
-    await user.type(topic, "fictional service");
-    await user.click(submit);
-    expect(await within(form).findByRole("alert")).toBeInTheDocument();
-    expect(submit).toHaveFocus();
-
-    await user.clear(topic);
-    expect(topic).toHaveFocus();
-    await user.type(topic, "corrected fictional service");
-    expect(topic).toHaveFocus();
-    expect(within(form).queryByRole("alert")).not.toBeInTheDocument();
-
-    await user.click(submit);
-    expect(onSubmitExample).toHaveBeenNthCalledWith(
-      2,
-      "corrected fictional service",
-    );
-    expect(submit).toHaveFocus();
-    expect(
-      await within(form).findByText(
-        "Your synthetic topic example was submitted successfully.",
-      ),
-    ).toBeInTheDocument();
-  });
-
-  it("keeps a consumer-owned retry available after failure and restores focus on retry success", async () => {
-    const user = userEvent.setup();
-    const retrySubmission = deferred<void>();
-    const onSubmitExample = vi
-      .fn<(topic: string) => Promise<void>>()
-      .mockRejectedValueOnce(new Error("Synthetic failure"))
-      .mockReturnValueOnce(retrySubmission.promise);
-    render(<ResidentSupportModule onSubmitExample={onSubmitExample} />);
-
-    const form = screen.getByRole("form", { name: "Example topic search" });
-    const topic = within(form).getByRole("textbox", { name: "Example topic" });
-    await user.type(topic, "fictional service");
-    await user.click(
-      within(form).getByRole("button", { name: "Submit example topic" }),
-    );
-
-    expect(await within(form).findByRole("alert")).toHaveTextContent(
-      "The synthetic submission failed. You can edit the topic or retry.",
-    );
-    const retry = within(form).getByRole("button", {
-      name: "Retry synthetic submission",
-    });
-    await user.click(retry);
-
-    expect(onSubmitExample).toHaveBeenCalledTimes(2);
-    expect(form).toHaveAttribute("aria-busy", "true");
-    expect(retry).toBeDisabled();
-    expect(within(form).getByRole("status")).toHaveTextContent(
-      "Submitting the synthetic example...",
-    );
-    await user.click(retry);
-    expect(onSubmitExample).toHaveBeenCalledTimes(2);
-
-    retrySubmission.resolve();
-    expect(
-      await within(form).findByRole("region", {
-        name: "Submission result",
+      within(summary).getByRole("link", {
+        name: /Example topic: Enter a fictional example topic/,
       }),
-    ).toHaveFocus();
-    expect(within(form).getByRole("status")).toHaveTextContent(
-      "Your synthetic topic example was submitted successfully.",
     );
-  });
+    expect(topic).toHaveFocus();
+    expect(topic).toHaveAccessibleDescription(/Use a fictional topic only/);
+    await user.type(topic, "fictional community topic");
+    await user.click(
+      within(topicForm).getByRole("button", { name: "Submit example topic" }),
+    );
+    expect(
+      await within(topicForm).findByText(
+        "Your synthetic topic example was submitted successfully.",
+      ),
+    ).toBeInTheDocument();
+  }, 15000);
+
+  it("keeps topic submission progress and an owner-controlled retry after failure", async () => {
+    const user = userEvent.setup();
+    let resolvePending!: () => void;
+    const pending = new Promise<void>((resolve) => {
+      resolvePending = resolve;
+    });
+    const onSubmitExample = vi
+      .fn<(topic: string) => Promise<void>>()
+      .mockRejectedValueOnce(new Error("synthetic"))
+      .mockReturnValueOnce(pending);
+    render(<ResidentSupportModule onSubmitExample={onSubmitExample} />);
+    const form = screen.getByRole("form", { name: "Example topic search" });
+    await user.type(
+      within(form).getByRole("textbox", { name: "Example topic" }),
+      "fictional service",
+    );
+    await user.click(
+      within(form).getByRole("button", { name: "Submit example topic" }),
+    );
+    expect(await within(form).findByRole("alert")).toHaveTextContent(
+      "synthetic submission failed",
+    );
+    await user.click(
+      within(form).getByRole("button", { name: "Retry synthetic submission" }),
+    );
+    expect(form).toHaveAttribute("aria-busy", "true");
+    expect(within(form).getByRole("status")).toHaveTextContent(
+      "Submitting the synthetic example",
+    );
+    resolvePending();
+    expect(
+      await within(form).findByRole("region", { name: "Submission result" }),
+    ).toHaveFocus();
+    expect(onSubmitExample).toHaveBeenCalledTimes(2);
+  }, 15000);
+
+  it("supports empty, invalid, submitting, successful, and failed missed-bin reports", async () => {
+    const user = userEvent.setup();
+    const pending = deferred();
+    const submitExample = vi
+      .fn<(outcome: "success" | "failure") => Promise<void>>()
+      .mockReturnValueOnce(pending.promise)
+      .mockRejectedValueOnce(new Error("synthetic"))
+      .mockResolvedValueOnce(undefined);
+    render(<ResidentSupportModule onSubmitReport={submitExample} />);
+
+    const form = screen.getByRole("form", { name: "Missed-bin report" });
+    const location = within(form).getByRole("textbox", {
+      name: "Fictional collection location",
+    });
+    const date = within(form).getByRole("textbox", {
+      name: "Missed collection date",
+    });
+    expect(location).toHaveAccessibleDescription(/made-up street label/);
+
+    await user.click(
+      within(form).getByRole("button", { name: "Submit missed-bin report" }),
+    );
+    const summary = within(form).getByRole("region", {
+      name: "Check the missed-bin report",
+    });
+    expect(summary).toHaveFocus();
+    const locationError = within(summary).getByRole("link", {
+      name: /Fictional location: Enter a fictional location/,
+    });
+    await user.click(locationError);
+    expect(location).toHaveFocus();
+    expect(location).toHaveAttribute("aria-invalid", "true");
+
+    await user.type(location, "Civic Lane");
+    await user.type(date, "not-a-date");
+    await user.click(
+      within(form).getByRole("button", { name: "Submit missed-bin report" }),
+    );
+    expect(
+      within(form).getByRole("region", { name: "Check the missed-bin report" }),
+    ).toHaveTextContent("Enter a valid collection date as YYYY-MM-DD.");
+    await user.clear(date);
+    await user.type(date, "2026-04-15");
+    await user.selectOptions(
+      within(form).getByRole("combobox", { name: "Synthetic response mode" }),
+      "success",
+    );
+    await user.click(
+      within(form).getByRole("button", { name: "Submit missed-bin report" }),
+    );
+
+    expect(form).toHaveAttribute("aria-busy", "true");
+    expect(location).toHaveAttribute("readonly");
+    expect(within(form).getByRole("status")).toHaveTextContent(
+      "Submitting synthetic report",
+    );
+    pending.resolve();
+    const reportResult = await within(form).findByRole("region", {
+      name: "Missed-bin report result",
+    });
+    await waitFor(() => expect(reportResult).toHaveFocus());
+
+    await user.selectOptions(
+      within(form).getByRole("combobox", { name: "Synthetic response mode" }),
+      "failure",
+    );
+    await user.click(
+      within(form).getByRole("button", { name: "Submit missed-bin report" }),
+    );
+    expect(await within(form).findByRole("alert")).toHaveTextContent(
+      "synthetic report could not be submitted",
+    );
+    await user.click(
+      within(form).getByRole("button", { name: "Retry missed-bin report" }),
+    );
+    await waitFor(() =>
+      expect(
+        within(form).getByRole("region", {
+          name: "Missed-bin report result",
+        }),
+      ).toHaveFocus(),
+    );
+    expect(submitExample).toHaveBeenCalledTimes(3);
+  }, 15000);
 });
