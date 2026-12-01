@@ -108,26 +108,53 @@ adapter around them) before claiming it follows the shared lifecycle contract.
 
 ## State and recovery mapping
 
-| Resident Support action / result            | Shared request state                                         | Presentation contract                                                              |
-| ------------------------------------------- | ------------------------------------------------------------ | ---------------------------------------------------------------------------------- |
-| Initial, untouched form                     | `initial`                                                    | Empty form with visible labels and instructions                                    |
-| First edit or continued draft edit          | `draft`                                                      | Preserve the user's current values                                                 |
-| Invalid location/date/details               | `invalid`                                                    | Field-level errors and `FormErrorSummary`; focus the summary on invalid submit     |
-| Valid submit                                | `submitting`                                                 | Set form busy state, prevent duplicate activation, and announce `LoadingIndicator` |
-| First synthetic success                     | `success`                                                    | `StatusMessage` with clearly fictional confirmation reference                      |
-| Retryable synthetic unavailable result      | `failure` with `service-unavailable` and `retry-same-action` | `FailureFeedback` with a retry control and safe resident message                   |
-| Retry of the same submitted values succeeds | `recovered`                                                  | Success status explains recovery and shows the fictional reference                 |
-| Uncertain or non-retryable result           | `failure` with `contact-service`                             | Explain not to resubmit blindly; provide contact guidance, no retry control        |
+| Resident Support action / result            | Shared request state                                         | Presentation contract                                                                                        |
+| ------------------------------------------- | ------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------ |
+| Initial, untouched form                     | `initial`                                                    | Empty form with visible labels and instructions                                                              |
+| First edit or continued draft edit          | `draft`                                                      | Preserve the user's current values                                                                           |
+| Invalid location/date/details               | `invalid`                                                    | Field-level errors and `FormErrorSummary`; focus the summary on invalid submit                               |
+| Valid submit                                | `submitting`                                                 | Set form busy state, prevent duplicate activation, and announce `LoadingIndicator`                           |
+| First synthetic success                     | `success`                                                    | Clear all form values; keep a visible `StatusMessage` with fictional confirmation and a start-another action |
+| Retryable synthetic unavailable result      | `failure` with `service-unavailable` and `retry-same-action` | Retain submitted values; show announced `FailureFeedback` with a retry control and safe resident message     |
+| Retry of the same submitted values succeeds | `recovered`                                                  | Clear all form values; focus and announce success feedback with recovery and fictional reference             |
+| Uncertain or non-retryable result           | `failure` with `contact-service`                             | Retain values; explain not to resubmit blindly and give safe contact guidance without a retry control        |
 
-Keep the entered form values after a validation error, retryable failure, and
-retry attempt. A retry replays the same synthetic action once; it is not a new
-submission and must use the same synthetic identity. Do not silently clear
-the form on request failure. The current shared transition contract does not
-permit editing a failed request or resetting it to `initial`; do not invent
-such a transition in this module. If the implemented journey needs an
-edit-after-failure or start-over action, propose and test a service-neutral
-contract change first. A real outcome-uncertain state must never offer a blind
-retry.
+Retain the complete fictional report after validation errors and request
+failures: location, collection date, report category, collection context, and
+optional details (including its empty value). A retry replays the same
+submitted values once; it is not a new submission and must use the same
+synthetic identity. Do not silently clear or modify the report on failure.
+For an uncertain/non-retryable failure, preserve values for reference but do
+not offer editing or blind resubmission under the current lifecycle contract.
+Any edit-after-failure flow requires a proposed and tested service-neutral
+transition first.
+
+On either success or recovered success, clear every report field, including
+the optional details, after capturing the fictional confirmation reference.
+Keep the confirmation and its reference visible independently of the cleared
+form. Provide an explicit “Start another example report” action; activating it
+uses the contract's `reset` event from `success` or `recovered`, removes the
+old confirmation, and leaves a new blank `initial` form. Never clear the
+confirmation merely because the form was cleared.
+
+Invalid submission focuses the named error summary; its field links move
+focus to the corresponding control. During submission, announce progress and
+prevent duplicate activation. On a normal failure, expose the feedback as an
+alert/live announcement without moving focus away from the submit control;
+keyboard users can proceed to the retry action when one is permitted. The
+failure copy identifies the problem and next step. A retryable failure offers
+one clearly labelled retry of the unchanged values and says that the entered
+example is retained. An uncertain/non-retryable failure says not to submit
+again and offers only safe service-team guidance; do not invent a real phone
+number, address, or contact link.
+
+When retry succeeds, the retry control disappears. Move focus to a named,
+focusable result region containing a success status, the fictional reference,
+and explicit recovery wording so keyboard and screen-reader users receive the
+result. On first-attempt success, likewise focus the named result region after
+the form clears. The status is also exposed through its shared status/live
+region semantics. The start-another action is available after the confirmation
+and follows it in keyboard order.
 
 ## Error containment and failure isolation
 
@@ -192,9 +219,11 @@ Before calling the journey implementation complete:
 2. Test the request mapping through visible roles, labels, validation summary,
    progress, success, failure, and recovery; include a controlled render-error
    case proving that other service modules remain present.
-3. Exercise keyboard navigation, error-summary focus, status announcements,
-   the anchor entry, and the fallback manually in a browser. Test narrow and
-   wide layouts without horizontal overflow.
+3. Exercise keyboard navigation, error-summary focus, focus-stable failure
+   announcements, retry activation, focus to the recovery/success result,
+   value clearing with confirmation retention, the start-another action, the
+   anchor entry, and the fallback manually in a browser. Test narrow and wide
+   layouts without horizontal overflow.
 4. Run `pnpm typecheck`, `pnpm boundaries`, focused Resident Support tests,
    `pnpm service:prepare resident-support`, and `pnpm check`.
 5. Confirm the local release labels remain truthful and that only synthetic
