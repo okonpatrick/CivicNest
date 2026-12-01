@@ -88,6 +88,9 @@ for the required typed runtime setting and secret handling, and the
 [synthetic-data policy](./docs/synthetic-data-policy.md) for fixture ownership,
 review, naming, storage, removal, and clean-checkout reproduction.
 
+For the typed service-neutral request lifecycle, failure classes, and legal
+state transitions, see the [request state contract](./docs/request-state-contract.md).
+
 For the token-system taxonomy, local portfolio walkthrough, release workflow,
 rollback guidance, and readiness review, see the
 [token-system handoff](./docs/token-system-handoff.md).
