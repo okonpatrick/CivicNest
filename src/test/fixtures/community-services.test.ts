@@ -3,6 +3,10 @@ import { communityServiceRequestFixtures } from "./community-services";
 
 describe("community service request fixtures", () => {
   it("provides each interface state for the fictional library request", () => {
+    expect(communityServiceRequestFixtures.loading.request).toEqual({
+      id: "fictional-library-help",
+      query: "help finding public library borrowing support",
+    });
     expect(Object.keys(communityServiceRequestFixtures).sort()).toEqual([
       "empty",
       "invalid-input",
@@ -40,5 +44,11 @@ describe("community service request fixtures", () => {
       status: "request-failure",
       message: "Sample service search is unavailable. Try again.",
     });
+    expect(communityServiceRequestFixtures.success.request).toEqual(
+      communityServiceRequestFixtures.loading.request,
+    );
+    expect(JSON.stringify(communityServiceRequestFixtures)).not.toMatch(
+      /https?:\/\/|@|password|credential|token/i,
+    );
   });
 });

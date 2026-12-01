@@ -1,8 +1,8 @@
 import type { CommunityServiceSummary } from "../../features/services/ServiceCard";
 
 export interface SyntheticServiceRequest {
-  id: string;
-  query: string;
+  readonly id: string;
+  readonly query: string;
 }
 
 export type ServiceRequestStatus =
@@ -11,7 +11,7 @@ export type ServiceRequestStatus =
 export type ServiceRequestOutcome =
   | { status: "loading" }
   | { status: "empty" }
-  | { status: "success"; services: CommunityServiceSummary[] }
+  | { status: "success"; services: readonly CommunityServiceSummary[] }
   | { status: "invalid-input"; message: string }
   | { status: "request-failure"; message: string };
 
@@ -22,12 +22,12 @@ export type CommunityServiceRequestFixtures = {
   };
 };
 
-const publicLibraryRequest: SyntheticServiceRequest = {
+const publicLibraryRequest = {
   id: "fictional-library-help",
   query: "help finding public library borrowing support",
-};
+} as const satisfies SyntheticServiceRequest;
 
-const successfulServices: CommunityServiceSummary[] = [
+const successfulServices = [
   {
     id: "sample-library",
     category: "Public library",
@@ -38,7 +38,7 @@ const successfulServices: CommunityServiceSummary[] = [
     category: "Resident support",
     serviceArea: "North service zone",
   },
-];
+] as const satisfies readonly CommunityServiceSummary[];
 
 export const communityServiceRequestFixtures = {
   loading: {
@@ -70,6 +70,6 @@ export const communityServiceRequestFixtures = {
       message: "Sample service search is unavailable. Try again.",
     },
   },
-} satisfies CommunityServiceRequestFixtures;
+} as const satisfies CommunityServiceRequestFixtures;
 
 export const communityServiceFixtures = successfulServices;

@@ -84,8 +84,9 @@ the recorded test output and live startup/browser checks.
 ## Configuration and synthetic test data
 
 See [the configuration and test-data rules](./docs/configuration-and-test-data.md)
-for the required typed runtime setting, visible failure behavior, secret
-handling, and fictional fixture-data policy.
+for the required typed runtime setting and secret handling, and the
+[synthetic-data policy](./docs/synthetic-data-policy.md) for fixture ownership,
+review, naming, storage, removal, and clean-checkout reproduction.
 
 For the token-system taxonomy, local portfolio walkthrough, release workflow,
 rollback guidance, and readiness review, see the
