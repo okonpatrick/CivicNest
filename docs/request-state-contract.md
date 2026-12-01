@@ -40,6 +40,7 @@ field-specific copy; never pass diagnostic text through the `errors` field.
 | Current state                               | Event               | Next state               | Notes                                                                             |
 | ------------------------------------------- | ------------------- | ------------------------ | --------------------------------------------------------------------------------- |
 | `initial`                                   | `edit`              | `draft`                  | Begins an editable example.                                                       |
+| `draft`                                     | `edit`              | `draft`                  | The resident continues editing; the request remains an editable draft.            |
 | `initial`, `draft`, `invalid`               | `validation-failed` | `invalid`                | Local validation only; carries safe field messages.                               |
 | `invalid`                                   | `edit`              | `draft`                  | Marks correction as the recovery path.                                            |
 | `draft`                                     | `submit`            | `submitting`             | Captures fixed synthetic correlation/idempotency fields.                          |

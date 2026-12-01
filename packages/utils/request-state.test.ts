@@ -18,6 +18,12 @@ function apply(state: RequestState, event: RequestStateEvent): RequestState {
 }
 
 describe("public request state contract", () => {
+  it("accepts editing an existing draft without changing its state", () => {
+    const draft = apply({ status: "initial" }, { type: "edit" });
+    expect(draft).toEqual({ status: "draft" });
+    expect(apply(draft, { type: "edit" })).toEqual(draft);
+  });
+
   it("models draft correction, successful submission, and recovered confirmation", () => {
     const invalid = apply(
       { status: "initial" },
