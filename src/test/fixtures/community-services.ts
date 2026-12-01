@@ -1,8 +1,8 @@
 import type { CommunityServiceSummary } from "../../features/services/ServiceCard";
 
 export interface SyntheticServiceRequest {
-  id: string;
-  query: string;
+  readonly id: string;
+  readonly query: string;
 }
 
 export type ServiceRequestStatus =
@@ -11,7 +11,7 @@ export type ServiceRequestStatus =
 export type ServiceRequestOutcome =
   | { status: "loading" }
   | { status: "empty" }
-  | { status: "success"; services: CommunityServiceSummary[] }
+  | { status: "success"; services: readonly CommunityServiceSummary[] }
   | { status: "invalid-input"; message: string }
   | { status: "request-failure"; message: string };
 
@@ -22,23 +22,23 @@ export type CommunityServiceRequestFixtures = {
   };
 };
 
-const publicLibraryRequest: SyntheticServiceRequest = {
-  id: "fictional-library-help",
+const publicLibraryRequest = {
+  id: "SYNTHETIC-DEMO-REQUEST-0001",
   query: "help finding public library borrowing support",
-};
+} as const satisfies SyntheticServiceRequest;
 
-const successfulServices: CommunityServiceSummary[] = [
+const successfulServices = [
   {
-    id: "sample-library",
+    id: "SYNTHETIC-DEMO-SERVICE-0001",
     category: "Public library",
     serviceArea: "Central service zone",
   },
   {
-    id: "sample-help-desk",
+    id: "SYNTHETIC-DEMO-SERVICE-0002",
     category: "Resident support",
     serviceArea: "North service zone",
   },
-];
+] as const satisfies readonly CommunityServiceSummary[];
 
 export const communityServiceRequestFixtures = {
   loading: {
@@ -55,7 +55,7 @@ export const communityServiceRequestFixtures = {
   },
   "invalid-input": {
     request: {
-      id: "fictional-invalid-query",
+      id: "SYNTHETIC-DEMO-INVALID-REQUEST-0001",
       query: "",
     },
     outcome: {
@@ -70,6 +70,6 @@ export const communityServiceRequestFixtures = {
       message: "Sample service search is unavailable. Try again.",
     },
   },
-} satisfies CommunityServiceRequestFixtures;
+} as const satisfies CommunityServiceRequestFixtures;
 
 export const communityServiceFixtures = successfulServices;

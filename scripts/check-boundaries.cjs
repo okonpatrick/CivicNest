@@ -55,38 +55,50 @@ function getFixedString(node) {
     : undefined;
 }
 
+function isPrivateFixtureImport(specifier) {
+  return /(?:^|\/)(?:demo-fixtures(?:\.[^/]*)?|fixtures)(?:\/|$)/.test(
+    specifier,
+  );
+}
+
 function collectImports(sourceFile) {
   const imports = [];
   function visit(node) {
     let specifier;
+    let isImportPath = false;
     if (
       (ts.isImportDeclaration(node) || ts.isExportDeclaration(node)) &&
       node.moduleSpecifier
     ) {
+      isImportPath = true;
       specifier = getFixedString(node.moduleSpecifier);
     } else if (ts.isImportTypeNode(node)) {
       if (ts.isLiteralTypeNode(node.argument)) {
+        isImportPath = true;
         specifier = getFixedString(node.argument.literal);
       }
     } else if (
       ts.isCallExpression(node) &&
-      node.arguments.length === 1 &&
+      node.arguments.length > 0 &&
       (node.expression.kind === ts.SyntaxKind.ImportKeyword ||
         (ts.isIdentifier(node.expression) &&
           node.expression.text === "require"))
     ) {
+      isImportPath = true;
       specifier = getFixedString(node.arguments[0]);
     } else if (
       ts.isImportEqualsDeclaration(node) &&
       ts.isExternalModuleReference(node.moduleReference) &&
       node.moduleReference.expression
     ) {
+      isImportPath = true;
       specifier = getFixedString(node.moduleReference.expression);
     }
 
-    if (specifier !== undefined) {
+    if (isImportPath) {
       imports.push({
         specifier,
+        computed: specifier === undefined,
         line:
           sourceFile.getLineAndCharacterOfPosition(node.getStart()).line + 1,
       });
@@ -109,10 +121,34 @@ function inspectSource(filePath, content) {
   const sourceOwner = findOwner(filePath);
   const diagnostics = [];
 
-  for (const { specifier, line } of collectImports(sourceFile)) {
+  for (const { specifier, computed, line } of collectImports(sourceFile)) {
+    if (computed) {
+      diagnostics.push({
+        line,
+        message:
+          "computed import paths are not allowed because dependency boundaries require a statically verifiable path",
+      });
+      continue;
+    }
+
     const targetOwner = resolveImport(filePath, specifier);
     if (!targetOwner) {
       continue;
+    }
+
+    const ownServiceRelativeFixture =
+      sourceOwner?.kind === "service" &&
+      sourceOwner === targetOwner &&
+      specifier.startsWith(".");
+    if (
+      targetOwner.kind === "service" &&
+      isPrivateFixtureImport(specifier) &&
+      !ownServiceRelativeFixture
+    ) {
+      diagnostics.push({
+        line,
+        message: `private fixtures owned by service "${targetOwner.name}" may only be imported through owner-local relative paths`,
+      });
     }
 
     if (
@@ -190,6 +226,96 @@ function runSelfTests() {
       source: 'import { PermitsModule } from "@civicnest/permits";',
       expected: ["cannot import service"],
     },
+    {
+      name: "shared package private service fixture import is rejected",
+      sourcePath: "packages/ui/index.tsx",
+      source:
+        'import { missedBinRequestFixtures } from "../../services/resident-support/demo-fixtures";',
+      expected: [
+        "cannot import service",
+        "private fixtures",
+        "outside its supported public-entry-point import",
+      ],
+    },
+    {
+      name: "cross-service private fixture import is rejected",
+      sourcePath: "services/permits/index.tsx",
+      source:
+        'import { missedBinRequestFixtures } from "../../services/resident-support/demo-fixtures";',
+      expected: [
+        "cannot import service",
+        "private fixtures",
+        "outside its supported public-entry-point import",
+      ],
+    },
+    {
+      name: "consumer private fixture package deep import is rejected",
+      sourcePath: "src/app/App.tsx",
+      source:
+        'import { missedBinRequestFixtures } from "@civicnest/resident-support/demo-fixtures";',
+      expected: [
+        "private fixtures",
+        "outside its supported public-entry-point import",
+      ],
+    },
+    {
+      name: "consumer private fixture relative deep import is rejected",
+      sourcePath: "src/app/App.tsx",
+      source:
+        'import { missedBinRequestFixtures } from "../../services/resident-support/demo-fixtures";',
+      expected: [
+        "private fixtures",
+        "outside its supported public-entry-point import",
+      ],
+    },
+    {
+      name: "consumer compatibility fixture public package import is allowed",
+      sourcePath: "consumer-fixtures/component-compatibility/index.tsx",
+      source: 'import { ServiceCard } from "@civicnest/ui";',
+      expected: [],
+    },
+    {
+      name: "consumer compatibility fixture private relative fixture import is rejected",
+      sourcePath: "consumer-fixtures/component-compatibility/index.tsx",
+      source:
+        'import { missedBinRequestFixtures } from "../../services/resident-support/demo-fixtures";',
+      expected: [
+        "private fixtures",
+        "outside its supported public-entry-point import",
+      ],
+    },
+    {
+      name: "own fixture cannot be imported through its service deep alias",
+      sourcePath: "services/resident-support/index.tsx",
+      source:
+        'import { residentSupportDemoFixture } from "@civicnest/resident-support/demo-fixtures";',
+      expected: ["private fixtures"],
+    },
+    {
+      name: "shared type deep import is rejected",
+      sourcePath: "services/resident-support/demo-fixtures.ts",
+      source:
+        'import type { RequestState } from "@civicnest/utils/request-state";',
+      expected: ["outside its supported public-entry-point import"],
+    },
+    {
+      name: "shared component deep import is rejected",
+      sourcePath: "services/resident-support/index.tsx",
+      source: 'import { TextInput } from "@civicnest/ui/forms";',
+      expected: ["outside its supported public-entry-point import"],
+    },
+    {
+      name: "service may use its own fixture",
+      sourcePath: "services/resident-support/index.tsx",
+      source: 'import { residentSupportDemoFixture } from "./demo-fixtures";',
+      expected: [],
+    },
+    {
+      name: "service may use shared types from approved package root",
+      sourcePath: "services/resident-support/demo-fixtures.ts",
+      source: 'import type { RequestState } from "@civicnest/utils";',
+      expected: [],
+    },
     ...["resident-support", "permits", "community-services"].map((service) => ({
       name: `shared package fixed-template dynamic import of ${service} is rejected`,
       sourcePath: "packages/ui/index.tsx",
@@ -209,10 +335,32 @@ function runSelfTests() {
       expected: [],
     },
     {
-      name: "substituted template dynamic import is not treated as fixed",
+      name: "computed service fixture package import is rejected",
       sourcePath: "services/resident-support/index.tsx",
-      source: 'void import(`@civicnest/${"permits"}`);',
-      expected: [],
+      source:
+        'const service = "permits"; void import(`@civicnest/${service}/demo-fixtures`);',
+      expected: ["computed import paths are not allowed"],
+    },
+    {
+      name: "computed relative private fixture import is rejected",
+      sourcePath: "consumer-fixtures/component-compatibility/index.tsx",
+      source:
+        'const fixturePath = "../../services/resident-support/demo-fixtures"; void import(fixturePath);',
+      expected: ["computed import paths are not allowed"],
+    },
+    {
+      name: "computed import with options is rejected",
+      sourcePath: "consumer-fixtures/component-compatibility/index.tsx",
+      source:
+        'const fixturePath = "../../services/resident-support/demo-fixtures"; void import(fixturePath, { with: { type: "json" } });',
+      expected: ["computed import paths are not allowed"],
+    },
+    {
+      name: "computed private package import through require is rejected",
+      sourcePath: "consumer-fixtures/component-compatibility/index.tsx",
+      source:
+        'const packagePath = "@civicnest/ui/internal"; require(packagePath);',
+      expected: ["computed import paths are not allowed"],
     },
     {
       name: "package deep alias import is rejected",
@@ -308,6 +456,9 @@ function runCommandSelfTest() {
     fs.mkdirSync(path.join(fixtureRoot, "packages"), { recursive: true });
     fs.mkdirSync(hostDirectory, { recursive: true });
     fs.mkdirSync(serviceDirectory, { recursive: true });
+    fs.mkdirSync(path.join(fixtureRoot, "consumer-fixtures"), {
+      recursive: true,
+    });
     fs.writeFileSync(
       path.join(hostDirectory, "host.ts"),
       "void import(`../../services/permits/internal`);\n",
@@ -342,9 +493,12 @@ if (!isFixtureScan) {
   runCommandSelfTest();
 }
 
-const sourceFiles = ["src", "packages", "services"].flatMap((directory) =>
-  listSourceFiles(path.join(root, directory)),
-);
+const sourceFiles = [
+  "src",
+  "packages",
+  "services",
+  "consumer-fixtures",
+].flatMap((directory) => listSourceFiles(path.join(root, directory)));
 const failures = sourceFiles.flatMap((filePath) =>
   inspectSource(filePath, fs.readFileSync(filePath, "utf8")).map(
     ({ line, message }) => ({

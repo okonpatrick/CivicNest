@@ -36,18 +36,14 @@ ignore exception allows only the documented example file to be committed.
 ## Synthetic data policy
 
 Development, automated tests, screenshots, and portfolio demonstrations must
-all use synthetic data only. None of these contexts may contain personal data,
-municipal production data, secrets, personal names, account identifiers,
-addresses, real service requests, or production endpoints. This applies to
-visible text, fixture fields, screenshots, recordings, and example
-configuration.
+all use synthetic data only. Do not use personal/production data, credentials,
+live endpoints, or unreviewed external datasets. This applies to visible text,
+fixture fields, screenshots, recordings, and example configuration.
 
-Keep test-only records under `src/test/fixtures/`, close to the test suite,
-and keep their TypeScript domain shape with the feature they model. Use generic
-service categories and non-address service-area descriptions. Fixture queries
-must be invented examples, never copied from actual residents. Fixtures are
-for tests and demonstrations only, not a production directory or a source of
-municipal service facts.
+Follow the complete [synthetic-data policy](./synthetic-data-policy.md) for
+fixture ownership, safe fictional identifiers and contacts, fixed state
+selection, review, storage/removal, prohibited artifacts, and clean-checkout
+reproduction commands.
 
 Do not copy real resident, employee, or service-user data into development,
 tests, screenshots, or portfolio material. Runtime configuration belongs in

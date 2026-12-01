@@ -5,3 +5,6 @@
 export function normalizeDisplayText(value: string): string {
   return value.trim().replace(/\s+/g, " ");
 }
+
+export { transitionRequestState } from "./request-state";
+export type { RequestState, RequestStateEvent } from "./request-state";

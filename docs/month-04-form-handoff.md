@@ -12,9 +12,11 @@ The local Vite application composes three independent service examples:
 Each service owns its domain copy, values, validation, and submission state.
 They consume the shared controls and feedback exports from `@civicnest/ui` and
 the shared semantic/focus tokens. Submission callbacks accept synthetic
-outcomes only; the default local callback waits briefly, then resolves or
-rejects according to an explicit response-mode choice. No form is sent or
-persisted. Keep test and reviewer inputs fictional.
+outcomes only; the default local callback immediately resolves or rejects
+according to an explicit response-mode choice. It uses no timer or network.
+The tests hold pending submissions with deferred promises and release them
+explicitly, so progress-state checks do not depend on elapsed time. No form is
+sent or persisted. Keep test and reviewer inputs fictional.
 
 ## Public component contract
 
@@ -158,8 +160,10 @@ commands as evidence of CI, publishing, or deployment.
    error is announced/associated and the field is marked invalid.
 4. Enter a partial or malformed date. Correct it and ensure stale error
    feedback clears without an unexpected focus jump.
-5. Choose the failed synthetic response. Observe progress, failure alert,
-   enabled retry, and successful recovery. Choose success and repeat.
+5. Choose the failed synthetic response. Observe the failure alert, enabled
+   retry, and successful recovery. Choose success and repeat. Pending
+   progress is reproduced deterministically by the deferred-promise service
+   tests below, not by waiting for a demo timer.
 6. Repeat with a screen reader (NVDA/Firefox or NVDA/Chrome where available):
    inspect landmarks, labels, instructions, summary links, progress, alert,
    and success announcements. Also check 320 px, desktop width, and 200% zoom.
@@ -173,13 +177,17 @@ commands as evidence of CI, publishing, or deployment.
    honest local version status; no real release version is inferred.
 3. For each journey, submit empty, make one partial/invalid attempt, correct
    values using the on-screen instructions, then choose both synthetic
-   response modes. Keep examples fictional: e.g. “Civic Lane”, “2026-04-15”,
-   and “Fictional group meeting”. Observe pending, success, failure, summary
-   focus, and retry behavior.
+   response modes. Keep examples conspicuously fictional: e.g.
+   “UNIT 0 / IMAGINARY BLOCK”, “2026-04-15”, and “Fictional group meeting”.
+   Observe success, failure, summary focus, and retry behavior.
 4. In community resources, separately activate retry and empty-results
    controls to inspect shared navigation and feedback.
 5. Resize to mobile and desktop widths and run the automated verification
    commands above. All interaction is client-side demonstration data.
+6. To observe each pending submission without a timer, run
+   `pnpm exec vitest run services/resident-support/index.test.tsx services/permits/index.test.tsx services/community-services/form.test.tsx`.
+   The tests hold each request with a deferred promise, assert the visible
+   progress state, then explicitly release it.
 
 ## Component regression and recovery runbook
 

@@ -126,7 +126,7 @@ describe("ResidentSupportModule", () => {
     expect(location).toHaveFocus();
     expect(location).toHaveAttribute("aria-invalid", "true");
 
-    await user.type(location, "Civic Lane");
+    await user.type(location, "UNIT 0 / IMAGINARY BLOCK");
     await user.type(date, "not-a-date");
     await user.click(
       within(form).getByRole("button", { name: "Submit missed-bin report" }),
