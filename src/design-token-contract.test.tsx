@@ -86,7 +86,6 @@ describe("public design-token contracts", () => {
 
     await user.tab();
     await user.tab();
-    await user.tab();
     const action = screen.getByRole("button", {
       name: "Show sample appointment options",
     });
@@ -118,7 +117,6 @@ describe("public design-token contracts", () => {
 
     await user.tab();
     await user.tab();
-    await user.tab();
     const permits = screen.getByRole("article", { name: "Permits" });
     const permitsAction = within(permits).getByRole("button", {
       name: "Show sample appointment options",
@@ -131,7 +129,6 @@ describe("public design-token contracts", () => {
       "Loading sample appointment options.",
     );
 
-    await user.tab();
     await user.tab();
     await user.tab();
     await user.tab();
@@ -169,7 +166,6 @@ describe("public design-token contracts", () => {
       "--cn-focus-ring-color": civicNestFocusRingTokens.colorOnLightSurface,
     });
 
-    await user.tab();
     await user.tab();
     await user.tab();
     await user.tab();

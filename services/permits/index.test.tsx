@@ -34,10 +34,6 @@ describe("PermitsModule", () => {
     await user.tab();
     expect(optionsLink).toHaveFocus();
     await user.tab();
-    expect(
-      within(navigation).getByRole("link", { name: "Request an appointment" }),
-    ).toHaveFocus();
-    await user.tab();
     expect(showOptions).toHaveFocus();
     await user.keyboard("{Enter}");
     const success = within(card).getByRole("status");

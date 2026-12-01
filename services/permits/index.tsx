@@ -106,10 +106,7 @@ export function PermitsModule({
     >
       <SiteNavigation
         label="Permits sections"
-        items={[
-          { href: `#${optionsRegionId}`, label: "Appointment options" },
-          { href: `#${formId}`, label: "Request an appointment" },
-        ]}
+        items={[{ href: `#${optionsRegionId}`, label: "Appointment options" }]}
       />
       <ContentRegion id={optionsRegionId} labelledBy={optionsHeadingId}>
         <Heading id={optionsHeadingId} level={headingLevel === 2 ? 3 : 4}>

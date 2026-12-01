@@ -180,7 +180,6 @@ export function ResidentSupportModule({
         items={[
           { href: `#${topicsId}`, label: "Support topics" },
           { href: `#${topicSearchId}`, label: "Example topic search" },
-          { href: `#${formId}`, label: "Missed-bin report" },
         ]}
       />
       <ContentRegion id={topicsId} labelledBy={topicsHeadingId}>

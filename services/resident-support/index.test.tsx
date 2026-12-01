@@ -86,9 +86,10 @@ describe("ResidentSupportModule", () => {
       "Submitting the synthetic example",
     );
     resolvePending();
-    expect(
-      await within(form).findByRole("region", { name: "Submission result" }),
-    ).toHaveFocus();
+    const result = await within(form).findByRole("region", {
+      name: "Submission result",
+    });
+    await waitFor(() => expect(result).toHaveFocus());
     expect(onSubmitExample).toHaveBeenCalledTimes(2);
   }, 15000);
 

@@ -130,7 +130,6 @@ export function CommunityServicesModule({
         label="Community services sections"
         items={[
           { href: `#${resourcesRegionId}`, label: "Community resources" },
-          { href: `#${formId}`, label: "Facility access request" },
         ]}
       />
       <section
