@@ -67,10 +67,10 @@ const requestIdentity = {
   idempotencyKey: "SYNTHETIC-DEMO-IDEMPOTENCY-RESIDENT-0001",
 } as const;
 
-const invalidValues: readonly string[] = [
+const invalidValues = [
   "Enter a fictional, non-deliverable location.",
   "Choose a missed collection date in YYYY-MM-DD format.",
-];
+] as const;
 
 const confirmationDetails: MissedBinConfirmationDetails = {
   reference: "DEMO-ONLY-NOT-A-BOOKING-RESIDENT-0001",

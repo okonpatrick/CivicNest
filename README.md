@@ -91,6 +91,9 @@ review, naming, storage, removal, and clean-checkout reproduction.
 For service-owned deterministic fixture sets, their safe-data review, and
 consumer inventory, see the [synthetic fixture catalogue](./docs/synthetic-fixture-catalogue.md).
 
+For the reproducible Sprint 1 contract, boundary, and safe-data evidence, see
+the [Month 5 Sprint 1 evidence record](./docs/month-05-sprint-1-evidence.md).
+
 For the typed service-neutral request lifecycle, failure classes, and legal
 state transitions, see the [request state contract](./docs/request-state-contract.md).
 

@@ -55,6 +55,12 @@ function getFixedString(node) {
     : undefined;
 }
 
+function isPrivateFixtureImport(specifier) {
+  return /(?:^|\/)(?:demo-fixtures(?:\.[^/]*)?|fixtures)(?:\/|$)/.test(
+    specifier,
+  );
+}
+
 function collectImports(sourceFile) {
   const imports = [];
   function visit(node) {
@@ -113,6 +119,21 @@ function inspectSource(filePath, content) {
     const targetOwner = resolveImport(filePath, specifier);
     if (!targetOwner) {
       continue;
+    }
+
+    const ownServiceRelativeFixture =
+      sourceOwner?.kind === "service" &&
+      sourceOwner === targetOwner &&
+      specifier.startsWith(".");
+    if (
+      targetOwner.kind === "service" &&
+      isPrivateFixtureImport(specifier) &&
+      !ownServiceRelativeFixture
+    ) {
+      diagnostics.push({
+        line,
+        message: `private fixtures owned by service "${targetOwner.name}" may only be imported through owner-local relative paths`,
+      });
     }
 
     if (
@@ -189,6 +210,80 @@ function runSelfTests() {
       sourcePath: "packages/ui/index.tsx",
       source: 'import { PermitsModule } from "@civicnest/permits";',
       expected: ["cannot import service"],
+    },
+    {
+      name: "shared package private service fixture import is rejected",
+      sourcePath: "packages/ui/index.tsx",
+      source:
+        'import { missedBinRequestFixtures } from "../../services/resident-support/demo-fixtures";',
+      expected: [
+        "cannot import service",
+        "private fixtures",
+        "outside its supported public-entry-point import",
+      ],
+    },
+    {
+      name: "cross-service private fixture import is rejected",
+      sourcePath: "services/permits/index.tsx",
+      source:
+        'import { missedBinRequestFixtures } from "../../services/resident-support/demo-fixtures";',
+      expected: [
+        "cannot import service",
+        "private fixtures",
+        "outside its supported public-entry-point import",
+      ],
+    },
+    {
+      name: "consumer private fixture package deep import is rejected",
+      sourcePath: "src/app/App.tsx",
+      source:
+        'import { missedBinRequestFixtures } from "@civicnest/resident-support/demo-fixtures";',
+      expected: [
+        "private fixtures",
+        "outside its supported public-entry-point import",
+      ],
+    },
+    {
+      name: "consumer private fixture relative deep import is rejected",
+      sourcePath: "src/app/App.tsx",
+      source:
+        'import { missedBinRequestFixtures } from "../../services/resident-support/demo-fixtures";',
+      expected: [
+        "private fixtures",
+        "outside its supported public-entry-point import",
+      ],
+    },
+    {
+      name: "own fixture cannot be imported through its service deep alias",
+      sourcePath: "services/resident-support/index.tsx",
+      source:
+        'import { residentSupportDemoFixture } from "@civicnest/resident-support/demo-fixtures";',
+      expected: ["private fixtures"],
+    },
+    {
+      name: "shared type deep import is rejected",
+      sourcePath: "services/resident-support/demo-fixtures.ts",
+      source:
+        'import type { RequestState } from "@civicnest/utils/request-state";',
+      expected: ["outside its supported public-entry-point import"],
+    },
+    {
+      name: "shared component deep import is rejected",
+      sourcePath: "services/resident-support/index.tsx",
+      source: 'import { TextInput } from "@civicnest/ui/forms";',
+      expected: ["outside its supported public-entry-point import"],
+    },
+    {
+      name: "service may use its own fixture",
+      sourcePath: "services/resident-support/index.tsx",
+      source: 'import { residentSupportDemoFixture } from "./demo-fixtures";',
+      expected: [],
+    },
+    {
+      name: "service may use shared types from approved package root",
+      sourcePath: "services/resident-support/demo-fixtures.ts",
+      source: 'import type { RequestState } from "@civicnest/utils";',
+      expected: [],
     },
     ...["resident-support", "permits", "community-services"].map((service) => ({
       name: `shared package fixed-template dynamic import of ${service} is rejected`,
