@@ -1,4 +1,8 @@
 export const demoReleaseInformation = {
+  sharedUiPackage: {
+    name: "@civicnest/ui",
+    version: "Unversioned workspace source",
+  },
   sharedTokenPackage: {
     name: "@civicnest/design-tokens",
     version: "Unversioned workspace source",

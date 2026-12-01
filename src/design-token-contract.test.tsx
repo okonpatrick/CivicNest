@@ -131,6 +131,10 @@ describe("public design-token contracts", () => {
 
     await user.tab();
     await user.tab();
+    await user.tab();
+    await user.tab();
+    await user.tab();
+    await user.tab();
     const community = screen.getByRole("article", {
       name: "Community services",
     });

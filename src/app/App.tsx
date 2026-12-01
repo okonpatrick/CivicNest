@@ -124,6 +124,13 @@ export default function App({ appName }: AppProps) {
               </ul>
               <dl className="token-demo__versions">
                 <div>
+                  <dt>Shared UI package</dt>
+                  <dd>
+                    {demoReleaseInformation.sharedUiPackage.name}:{" "}
+                    {demoReleaseInformation.sharedUiPackage.version}
+                  </dd>
+                </div>
+                <div>
                   <dt>Shared token package</dt>
                   <dd>
                     {demoReleaseInformation.sharedTokenPackage.name}:{" "}

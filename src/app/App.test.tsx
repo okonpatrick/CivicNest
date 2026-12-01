@@ -16,10 +16,13 @@ describe("App", () => {
       ["H2", "Available services"],
       ["H3", "Resident support"],
       ["H4", "Support topics"],
+      ["H4", "Report a missed bin"],
       ["H3", "Permits"],
       ["H4", "Appointment options"],
+      ["H4", "Request a permit appointment"],
       ["H3", "Community services"],
       ["H4", "Community resources"],
+      ["H4", "Request facility access"],
     ]);
 
     expect(screen.getByRole("main")).toBeInTheDocument();
@@ -65,6 +68,9 @@ describe("App", () => {
       screen.getByText(
         "@civicnest/design-tokens: Unversioned workspace source",
       ),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText("@civicnest/ui: Unversioned workspace source"),
     ).toBeInTheDocument();
     for (const moduleName of [
       "Resident Support",
