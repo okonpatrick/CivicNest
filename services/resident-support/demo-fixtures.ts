@@ -37,6 +37,10 @@ export interface MissedBinRequestFixture {
   readonly validationErrors: readonly string[];
   readonly requestHistory: readonly never[];
   readonly confirmationDetails?: MissedBinConfirmationDetails;
+  readonly residentContent?: {
+    readonly empty?: { readonly title: string; readonly description: string };
+    readonly loading?: string;
+  };
 }
 
 export type MissedBinFixtureName =
@@ -84,6 +88,12 @@ export const missedBinRequestFixtures = {
     formValues: emptyValues,
     validationErrors: [],
     requestHistory: [],
+    residentContent: {
+      empty: {
+        title: "No example reports",
+        description: "There is no synthetic report history yet.",
+      },
+    },
   },
   draft: {
     state: { status: "draft" },
@@ -112,6 +122,9 @@ export const missedBinRequestFixtures = {
     formValues: draftValues,
     validationErrors: [],
     requestHistory: [],
+    residentContent: {
+      loading: "Submitting synthetic missed-bin report...",
+    },
   },
   success: {
     state: {

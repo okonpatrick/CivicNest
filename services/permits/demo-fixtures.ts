@@ -47,6 +47,10 @@ export interface PermitRequestFixture {
   readonly validationErrors: readonly string[];
   readonly availableWindows: readonly PermitOptionDemoFixture[];
   readonly confirmationReference?: `DEMO-ONLY-NOT-A-BOOKING-${string}`;
+  readonly residentContent?: {
+    readonly empty?: { readonly title: string; readonly description: string };
+    readonly loading?: string;
+  };
 }
 
 export type PermitRequestFixtureName =
@@ -85,6 +89,12 @@ export const permitAppointmentRequestFixtures = {
     applicationValues: emptyApplication,
     validationErrors: [],
     availableWindows: noAvailableWindows,
+    residentContent: {
+      empty: {
+        title: "No sample appointment windows",
+        description: "No fictional appointment options are available.",
+      },
+    },
   },
   draft: {
     state: { status: "draft" },
@@ -113,6 +123,9 @@ export const permitAppointmentRequestFixtures = {
     applicationValues: draftApplication,
     validationErrors: [],
     availableWindows: noAvailableWindows,
+    residentContent: {
+      loading: "Loading synthetic permit appointment options...",
+    },
   },
   success: {
     state: {

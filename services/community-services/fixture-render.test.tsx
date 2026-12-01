@@ -13,16 +13,23 @@ import { facilityAccessRequestFixtures } from "./demo-fixtures";
 
 describe("facility access fixture states through shared public components", () => {
   it("renders facility-owned lifecycle, validation, failure, and recovery information", async () => {
+    const emptyFixture = facilityAccessRequestFixtures.empty;
+    expect(emptyFixture.state.status).toBe("initial");
     render(
       <EmptyState
-        title="No sample facility history"
-        description="There are no fictional access requests in this example."
+        title={emptyFixture.residentContent.empty.title}
+        description={emptyFixture.residentContent.empty.description}
       />,
     );
     expect(
-      screen.getByRole("heading", { name: "No sample facility history" }),
+      screen.getByRole("heading", {
+        name: emptyFixture.residentContent.empty.title,
+      }),
     ).toBeInTheDocument();
-    expect(facilityAccessRequestFixtures.empty.facilityHistory).toEqual([]);
+    expect(
+      screen.getByText(emptyFixture.residentContent.empty.description),
+    ).toBeInTheDocument();
+    expect(emptyFixture.facilityHistory).toEqual([]);
     cleanup();
 
     render(
@@ -88,13 +95,15 @@ describe("facility access fixture states through shared public components", () =
     ).toHaveAttribute("aria-invalid", "true");
     cleanup();
 
+    const loadingFixture = facilityAccessRequestFixtures.loading;
+    expect(loadingFixture.state.status).toBe("submitting");
     render(
       <LoadingIndicator>
-        Submitting synthetic facility-access request...
+        {loadingFixture.residentContent.loading}
       </LoadingIndicator>,
     );
     expect(screen.getByRole("status")).toHaveTextContent(
-      "Submitting synthetic facility-access request",
+      loadingFixture.residentContent.loading,
     );
     cleanup();
 

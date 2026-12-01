@@ -13,16 +13,23 @@ import { permitAppointmentRequestFixtures } from "./demo-fixtures";
 
 describe("permit fixture states through shared public components", () => {
   it("renders the appointment-specific lifecycle and recovery information", async () => {
+    const emptyFixture = permitAppointmentRequestFixtures.empty;
+    expect(emptyFixture.state.status).toBe("initial");
     render(
       <EmptyState
-        title="No sample appointment windows"
-        description="No fictional appointment options are available."
+        title={emptyFixture.residentContent.empty.title}
+        description={emptyFixture.residentContent.empty.description}
       />,
     );
     expect(
-      screen.getByRole("heading", { name: "No sample appointment windows" }),
+      screen.getByRole("heading", {
+        name: emptyFixture.residentContent.empty.title,
+      }),
     ).toBeInTheDocument();
-    expect(permitAppointmentRequestFixtures.empty.availableWindows).toEqual([]);
+    expect(
+      screen.getByText(emptyFixture.residentContent.empty.description),
+    ).toBeInTheDocument();
+    expect(emptyFixture.availableWindows).toEqual([]);
     cleanup();
 
     render(
@@ -73,13 +80,15 @@ describe("permit fixture states through shared public components", () => {
     ).toHaveAttribute("aria-invalid", "true");
     cleanup();
 
+    const loadingFixture = permitAppointmentRequestFixtures.loading;
+    expect(loadingFixture.state.status).toBe("submitting");
     render(
       <LoadingIndicator>
-        Loading synthetic permit appointment options...
+        {loadingFixture.residentContent.loading}
       </LoadingIndicator>,
     );
     expect(screen.getByRole("status")).toHaveTextContent(
-      "Loading synthetic permit appointment options",
+      loadingFixture.residentContent.loading,
     );
     cleanup();
 

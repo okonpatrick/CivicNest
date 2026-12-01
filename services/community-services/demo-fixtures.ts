@@ -52,6 +52,10 @@ export interface FacilityAccessRequestFixture {
   readonly validationErrors: readonly string[];
   readonly facilityHistory: readonly never[];
   readonly confirmationReference?: `DEMO-ONLY-NOT-A-BOOKING-${string}`;
+  readonly residentContent?: {
+    readonly empty?: { readonly title: string; readonly description: string };
+    readonly loading?: string;
+  };
 }
 
 export type FacilityAccessFixtureName =
@@ -93,6 +97,12 @@ export const facilityAccessRequestFixtures = {
     requestValues: emptyRequest,
     validationErrors: [],
     facilityHistory: [],
+    residentContent: {
+      empty: {
+        title: "No sample facility history",
+        description: "There are no fictional access requests in this example.",
+      },
+    },
   },
   draft: {
     state: { status: "draft" },
@@ -121,6 +131,9 @@ export const facilityAccessRequestFixtures = {
     requestValues: draftRequest,
     validationErrors: [],
     facilityHistory: [],
+    residentContent: {
+      loading: "Submitting synthetic facility-access request...",
+    },
   },
   success: {
     state: {

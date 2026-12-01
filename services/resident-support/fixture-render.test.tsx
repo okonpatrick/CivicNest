@@ -13,17 +13,21 @@ import { missedBinRequestFixtures } from "./demo-fixtures";
 
 describe("missed-bin fixture states through shared public components", () => {
   it("renders resident-visible empty, draft, invalid, loading, success, failure, and recovered states", async () => {
+    const emptyFixture = missedBinRequestFixtures.empty;
+    expect(emptyFixture.state.status).toBe("initial");
     render(
       <EmptyState
-        title="No example reports"
-        description="There is no synthetic report history yet."
+        title={emptyFixture.residentContent.empty.title}
+        description={emptyFixture.residentContent.empty.description}
       />,
     );
     expect(
-      screen.getByRole("heading", { name: "No example reports" }),
+      screen.getByRole("heading", {
+        name: emptyFixture.residentContent.empty.title,
+      }),
     ).toBeInTheDocument();
     expect(
-      screen.getByText("There is no synthetic report history yet."),
+      screen.getByText(emptyFixture.residentContent.empty.description),
     ).toBeInTheDocument();
     cleanup();
 
@@ -88,13 +92,15 @@ describe("missed-bin fixture states through shared public components", () => {
     );
     cleanup();
 
+    const loadingFixture = missedBinRequestFixtures.loading;
+    expect(loadingFixture.state.status).toBe("submitting");
     render(
       <LoadingIndicator>
-        Submitting synthetic missed-bin report...
+        {loadingFixture.residentContent.loading}
       </LoadingIndicator>,
     );
     expect(screen.getByRole("status")).toHaveTextContent(
-      "Submitting synthetic missed-bin report",
+      loadingFixture.residentContent.loading,
     );
     expect(screen.getByRole("status")).toHaveAttribute("aria-busy", "true");
     cleanup();

@@ -254,6 +254,22 @@ function runSelfTests() {
       ],
     },
     {
+      name: "consumer compatibility fixture public package import is allowed",
+      sourcePath: "consumer-fixtures/component-compatibility/index.tsx",
+      source: 'import { ServiceCard } from "@civicnest/ui";',
+      expected: [],
+    },
+    {
+      name: "consumer compatibility fixture private relative fixture import is rejected",
+      sourcePath: "consumer-fixtures/component-compatibility/index.tsx",
+      source:
+        'import { missedBinRequestFixtures } from "../../services/resident-support/demo-fixtures";',
+      expected: [
+        "private fixtures",
+        "outside its supported public-entry-point import",
+      ],
+    },
+    {
       name: "own fixture cannot be imported through its service deep alias",
       sourcePath: "services/resident-support/index.tsx",
       source:
@@ -403,6 +419,9 @@ function runCommandSelfTest() {
     fs.mkdirSync(path.join(fixtureRoot, "packages"), { recursive: true });
     fs.mkdirSync(hostDirectory, { recursive: true });
     fs.mkdirSync(serviceDirectory, { recursive: true });
+    fs.mkdirSync(path.join(fixtureRoot, "consumer-fixtures"), {
+      recursive: true,
+    });
     fs.writeFileSync(
       path.join(hostDirectory, "host.ts"),
       "void import(`../../services/permits/internal`);\n",
@@ -437,9 +456,12 @@ if (!isFixtureScan) {
   runCommandSelfTest();
 }
 
-const sourceFiles = ["src", "packages", "services"].flatMap((directory) =>
-  listSourceFiles(path.join(root, directory)),
-);
+const sourceFiles = [
+  "src",
+  "packages",
+  "services",
+  "consumer-fixtures",
+].flatMap((directory) => listSourceFiles(path.join(root, directory)));
 const failures = sourceFiles.flatMap((filePath) =>
   inspectSource(filePath, fs.readFileSync(filePath, "utf8")).map(
     ({ line, message }) => ({
