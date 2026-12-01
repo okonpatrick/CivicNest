@@ -134,19 +134,24 @@ the optional details, after capturing the fictional confirmation reference.
 Keep the confirmation and its reference visible independently of the cleared
 form. Provide an explicit “Start another example report” action; activating it
 uses the contract's `reset` event from `success` or `recovered`, removes the
-old confirmation, and leaves a new blank `initial` form. Never clear the
-confirmation merely because the form was cleared.
+old confirmation, and leaves a new blank `initial` form. Move focus to the
+new form's heading (or first required field if the heading is not focusable)
+and expose the new blank form as the next task. Never clear the confirmation
+merely because the form was cleared.
 
 Invalid submission focuses the named error summary; its field links move
 focus to the corresponding control. During submission, announce progress and
 prevent duplicate activation. On a normal failure, expose the feedback as an
-alert/live announcement without moving focus away from the submit control;
-keyboard users can proceed to the retry action when one is permitted. The
-failure copy identifies the problem and next step. A retryable failure offers
-one clearly labelled retry of the unchanged values and says that the entered
-example is retained. An uncertain/non-retryable failure says not to submit
-again and offers only safe service-team guidance; do not invent a real phone
-number, address, or contact link.
+alert/live announcement. If the first submit fails, keep focus on the submit
+control; keyboard users can continue to the retry action when it is permitted.
+The failure copy identifies the problem and next step. A retryable failure
+offers one clearly labelled retry of the unchanged values and says that the
+entered example is retained. If the retry is exhausted or the outcome cannot
+be retried, remove the retry action, focus a named, focusable failure-feedback
+region, and announce the reason and safe next step. This avoids leaving focus
+on a control that no longer exists. An uncertain/non-retryable failure says
+not to submit again and offers only safe service-team guidance; do not invent
+a real phone number, address, or contact link.
 
 When retry succeeds, the retry control disappears. Move focus to a named,
 focusable result region containing a success status, the fictional reference,
@@ -154,7 +159,9 @@ and explicit recovery wording so keyboard and screen-reader users receive the
 result. On first-attempt success, likewise focus the named result region after
 the form clears. The status is also exposed through its shared status/live
 region semantics. The start-another action is available after the confirmation
-and follows it in keyboard order.
+and follows it in keyboard order. These focus destinations are separate from
+the host error boundary fallback, which is only for unexpected rendering
+exceptions.
 
 ## Error containment and failure isolation
 
@@ -220,10 +227,11 @@ Before calling the journey implementation complete:
    progress, success, failure, and recovery; include a controlled render-error
    case proving that other service modules remain present.
 3. Exercise keyboard navigation, error-summary focus, focus-stable failure
-   announcements, retry activation, focus to the recovery/success result,
-   value clearing with confirmation retention, the start-another action, the
-   anchor entry, and the fallback manually in a browser. Test narrow and wide
-   layouts without horizontal overflow.
+   announcements, retry activation, exhausted-retry focus recovery, focus to
+   the recovery/success result, value clearing with confirmation retention,
+   fresh-form focus after the start-another action, the anchor entry, and the
+   fallback manually in a browser. Test narrow and wide layouts without
+   horizontal overflow.
 4. Run `pnpm typecheck`, `pnpm boundaries`, focused Resident Support tests,
    `pnpm service:prepare resident-support`, and `pnpm check`.
 5. Confirm the local release labels remain truthful and that only synthetic
