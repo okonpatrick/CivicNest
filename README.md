@@ -71,6 +71,10 @@ See the [workspace boundary decision](./docs/workspace-design.md) for the
 dependency map, service ownership and review roles, and the trade-offs behind
 the initial single-build layout.
 
+For the Sprint 2 missed-bin module boundary, synthetic adapter, state mapping,
+error containment, and release limitations, see the
+[missed-bin module architecture](./docs/missed-bin-module-architecture.md).
+
 ## Baseline verification
 
 - `pnpm dev` starts the local Vite application and serves the welcome screen.

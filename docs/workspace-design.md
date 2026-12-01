@@ -48,11 +48,13 @@ their owning modules.
 
 ### Automated dependency boundary check
 
-Run `pnpm boundaries` from the repository root. It parses literal imports,
-re-exports, type imports, and literal dynamic imports or `require` calls in
-TypeScript and TSX files under `src/`, `packages/`, and `services/`. It rejects
-cross-service dependencies, service imports from shared packages, and imports
-that reach another owned package or service except through its exact
+Run `pnpm boundaries` from the repository root. It scans TypeScript and TSX
+files under `src/`, `packages/`, `services/`, and `consumer-fixtures/`. It
+parses fixed imports, re-exports, type imports, and fixed dynamic imports or
+`require` calls. It rejects computed `import()` and `require()` paths because
+their destination cannot be statically checked. It also rejects cross-service
+dependencies, service imports from shared packages, and imports that reach
+another owned package or service except through its exact
 `@civicnest/<name>` public entry-point alias. The check includes built-in
 positive and negative examples for each rule; no intentionally invalid source
 files are left in the workspace.
@@ -63,12 +65,12 @@ status and a diagnostic; the fixture is removed afterward.
 
 The check recognizes service and package aliases using the current
 `@civicnest/<directory-name>` convention and also resolves relative paths.
-Adding a different alias convention, JavaScript source, generated code, or a
-computed non-literal import requires extending the checker; it does not inspect
-runtime module loading, external dependency graphs, or whether an import uses
-an exported symbol. TypeScript, lint, and build checks remain responsible for
-type and module-resolution errors. Run `pnpm check` to include boundary
-verification in the normal quality workflow.
+Adding a different alias convention, JavaScript source, or generated code
+requires extending the checker. It does not inspect runtime module loading,
+external dependency graphs, or whether an import uses an exported symbol.
+TypeScript, lint, and build checks remain responsible for type and
+module-resolution errors. Run `pnpm check` to include boundary verification in
+the normal quality workflow.
 
 #### Boundary verification receipt
 
