@@ -154,6 +154,9 @@ describe("ResidentSupportModule", () => {
       name: "Missed-bin report result",
     });
     await waitFor(() => expect(reportResult).toHaveFocus());
+    expect(within(reportResult).getByRole("status")).toHaveTextContent(
+      "Synthetic missed-bin report submitted successfully.",
+    );
 
     await user.selectOptions(
       within(form).getByRole("combobox", { name: "Synthetic response mode" }),
@@ -168,12 +171,12 @@ describe("ResidentSupportModule", () => {
     await user.click(
       within(form).getByRole("button", { name: "Retry missed-bin report" }),
     );
-    await waitFor(() =>
-      expect(
-        within(form).getByRole("region", {
-          name: "Missed-bin report result",
-        }),
-      ).toHaveFocus(),
+    const recoveredResult = within(form).getByRole("region", {
+      name: "Missed-bin report result",
+    });
+    await waitFor(() => expect(recoveredResult).toHaveFocus());
+    expect(within(recoveredResult).getByRole("status")).toHaveTextContent(
+      "Synthetic missed-bin report submitted successfully.",
     );
     expect(submitExample).toHaveBeenCalledTimes(3);
   }, 15000);

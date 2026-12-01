@@ -105,11 +105,13 @@ describe("PermitsModule", () => {
       "Submitting synthetic appointment request",
     );
     resolvePending();
-    expect(
-      await within(form).findByRole("region", {
-        name: "Appointment request result",
-      }),
-    ).toHaveFocus();
+    const appointmentResult = await within(form).findByRole("region", {
+      name: "Appointment request result",
+    });
+    expect(appointmentResult).toHaveFocus();
+    expect(within(appointmentResult).getByRole("status")).toHaveTextContent(
+      "Synthetic appointment request submitted successfully. No appointment is reserved.",
+    );
 
     await user.selectOptions(
       within(form).getByRole("combobox", { name: "Synthetic response mode" }),
@@ -124,11 +126,13 @@ describe("PermitsModule", () => {
     await user.click(
       within(form).getByRole("button", { name: "Retry appointment request" }),
     );
-    expect(
-      await within(form).findByRole("region", {
-        name: "Appointment request result",
-      }),
-    ).toHaveFocus();
+    const recoveredResult = within(form).getByRole("region", {
+      name: "Appointment request result",
+    });
+    expect(recoveredResult).toHaveFocus();
+    expect(within(recoveredResult).getByRole("status")).toHaveTextContent(
+      "Synthetic appointment request submitted successfully. No appointment is reserved.",
+    );
     expect(submitExample).toHaveBeenCalledTimes(3);
   }, 15000);
 });

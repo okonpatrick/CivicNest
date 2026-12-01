@@ -75,6 +75,53 @@ Synthetic success/failure callbacks model visible UI states, not actual
 service availability. Date validation, required fields, and length limits in
 these examples are demonstration rules and are not municipal policy.
 
+## Service-scoped release preparation
+
+The workspace cannot publish or deploy an independently versioned service
+package. It can, however, prepare and verify an isolated release-candidate
+bundle for one service without compiling or testing the other service
+journeys. From the repository root:
+
+```powershell
+pnpm contracts
+pnpm service:prepare resident-support
+pnpm service:prepare permits
+pnpm service:prepare community-services
+```
+
+`pnpm contracts` verifies the documented shared package exports, consumer
+entry-point rules, consumer fixture types, and token contract before adoption.
+For each selected service, `service:prepare` then type-checks only that
+service's TypeScript dependency graph, runs its service-owned tests, and
+builds an ES module plus its shared stylesheet into
+`build/service-previews/<service>/`. The bundle resolves shared UI, token, and
+utility imports from their approved workspace roots and leaves React as a
+host peer dependency. Output is ignored build evidence, not a published
+package. No unrelated service module is imported into or bundled with the
+selected artifact.
+
+The procedure was exercised separately for all three service names on this
+branch after `pnpm contracts` passed:
+
+| Command                                   | Selected tests | Prepared output                                                              |
+| ----------------------------------------- | -------------: | ---------------------------------------------------------------------------- |
+| `pnpm service:prepare resident-support`   |       3 passed | `build/service-previews/resident-support/resident-support.js` and `.css`     |
+| `pnpm service:prepare permits`            |       2 passed | `build/service-previews/permits/permits.js` and `.css`                       |
+| `pnpm service:prepare community-services` |       2 passed | `build/service-previews/community-services/community-services.js` and `.css` |
+
+Each command independently reported a successful service-dependency
+type-check and built 9 modules for only its selected journey. The separate
+output directories and entry graphs demonstrate that changing or preparing
+one service does not require the other service journeys to be rebuilt or
+released with it. The form tests assert the visible success status text both
+after initial submission and after retry recovery; removing that text makes
+the corresponding test fail.
+
+The services' independent preparation does not imply they have independent
+semantic versions, package manifests, registries, release promotion, or
+deployment support. A production release still requires a future package
+metadata/compatibility policy and publishing/deployment system.
+
 ## Reproducible verification
 
 From a clean checkout at the repository root, use Node.js and the pnpm version
@@ -162,13 +209,16 @@ dashboard. No production telemetry or deployment capability is implemented.
    host/API range. For this workspace, revert only the offending shared
    contract change or restore the affected consumer adoption to the known
    compatible revision; do not change unrelated consumers or use a blanket
-   downgrade. This repository has no published package history or independent
-   module release command, so no registry rollback is claimed here.
+   downgrade. This repository has no published package history, registry, or
+   deployment system, so no registry rollback is claimed here. The
+   `service:prepare` command creates a local isolated candidate only; it is
+   not a release or rollback operation.
 5. **Verify:** rerun `pnpm typecheck`, `pnpm lint`, `pnpm boundaries`,
    `pnpm contracts`, `pnpm test`, `pnpm format:check`, and `pnpm build`.
-   Repeat keyboard/screen-reader and narrow/wide viewport checks for the
-   affected interactions. Compare unrelated service journeys to confirm the
-   blast radius is contained.
+   Also run `pnpm service:prepare <affected-service>` for the isolated
+   type-check, tests, and bundle. Repeat keyboard/screen-reader and
+   narrow/wide viewport checks for the affected interactions. Compare
+   unrelated service journeys to confirm the blast radius is contained.
 6. **Escalate with sanitized evidence:** send the component owner and the
    affected service owner the package/source revision (or “unknown”),
    service/module, exact synthetic reproduction steps, expected/observed

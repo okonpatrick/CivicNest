@@ -74,6 +74,9 @@ describe("CommunityServicesModule facility access form", () => {
       name: "Facility access request result",
     });
     await waitFor(() => expect(success).toHaveFocus());
+    expect(within(success).getByRole("status")).toHaveTextContent(
+      "Synthetic facility access request submitted successfully. No access is booked.",
+    );
 
     await user.selectOptions(
       within(form).getByRole("combobox", { name: "Synthetic response mode" }),
@@ -92,12 +95,12 @@ describe("CommunityServicesModule facility access form", () => {
         name: "Retry facility access request",
       }),
     );
-    await waitFor(() =>
-      expect(
-        within(form).getByRole("region", {
-          name: "Facility access request result",
-        }),
-      ).toHaveFocus(),
+    const recoveredResult = within(form).getByRole("region", {
+      name: "Facility access request result",
+    });
+    await waitFor(() => expect(recoveredResult).toHaveFocus());
+    expect(within(recoveredResult).getByRole("status")).toHaveTextContent(
+      "Synthetic facility access request submitted successfully. No access is booked.",
     );
     expect(submitExample).toHaveBeenCalledTimes(3);
   }, 15000);
