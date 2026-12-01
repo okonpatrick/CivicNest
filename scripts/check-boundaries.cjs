@@ -65,34 +65,40 @@ function collectImports(sourceFile) {
   const imports = [];
   function visit(node) {
     let specifier;
+    let isImportPath = false;
     if (
       (ts.isImportDeclaration(node) || ts.isExportDeclaration(node)) &&
       node.moduleSpecifier
     ) {
+      isImportPath = true;
       specifier = getFixedString(node.moduleSpecifier);
     } else if (ts.isImportTypeNode(node)) {
       if (ts.isLiteralTypeNode(node.argument)) {
+        isImportPath = true;
         specifier = getFixedString(node.argument.literal);
       }
     } else if (
       ts.isCallExpression(node) &&
-      node.arguments.length === 1 &&
+      node.arguments.length > 0 &&
       (node.expression.kind === ts.SyntaxKind.ImportKeyword ||
         (ts.isIdentifier(node.expression) &&
           node.expression.text === "require"))
     ) {
+      isImportPath = true;
       specifier = getFixedString(node.arguments[0]);
     } else if (
       ts.isImportEqualsDeclaration(node) &&
       ts.isExternalModuleReference(node.moduleReference) &&
       node.moduleReference.expression
     ) {
+      isImportPath = true;
       specifier = getFixedString(node.moduleReference.expression);
     }
 
-    if (specifier !== undefined) {
+    if (isImportPath) {
       imports.push({
         specifier,
+        computed: specifier === undefined,
         line:
           sourceFile.getLineAndCharacterOfPosition(node.getStart()).line + 1,
       });
@@ -115,7 +121,16 @@ function inspectSource(filePath, content) {
   const sourceOwner = findOwner(filePath);
   const diagnostics = [];
 
-  for (const { specifier, line } of collectImports(sourceFile)) {
+  for (const { specifier, computed, line } of collectImports(sourceFile)) {
+    if (computed) {
+      diagnostics.push({
+        line,
+        message:
+          "computed import paths are not allowed because dependency boundaries require a statically verifiable path",
+      });
+      continue;
+    }
+
     const targetOwner = resolveImport(filePath, specifier);
     if (!targetOwner) {
       continue;
@@ -320,10 +335,32 @@ function runSelfTests() {
       expected: [],
     },
     {
-      name: "substituted template dynamic import is not treated as fixed",
+      name: "computed service fixture package import is rejected",
       sourcePath: "services/resident-support/index.tsx",
-      source: 'void import(`@civicnest/${"permits"}`);',
-      expected: [],
+      source:
+        'const service = "permits"; void import(`@civicnest/${service}/demo-fixtures`);',
+      expected: ["computed import paths are not allowed"],
+    },
+    {
+      name: "computed relative private fixture import is rejected",
+      sourcePath: "consumer-fixtures/component-compatibility/index.tsx",
+      source:
+        'const fixturePath = "../../services/resident-support/demo-fixtures"; void import(fixturePath);',
+      expected: ["computed import paths are not allowed"],
+    },
+    {
+      name: "computed import with options is rejected",
+      sourcePath: "consumer-fixtures/component-compatibility/index.tsx",
+      source:
+        'const fixturePath = "../../services/resident-support/demo-fixtures"; void import(fixturePath, { with: { type: "json" } });',
+      expected: ["computed import paths are not allowed"],
+    },
+    {
+      name: "computed private package import through require is rejected",
+      sourcePath: "consumer-fixtures/component-compatibility/index.tsx",
+      source:
+        'const packagePath = "@civicnest/ui/internal"; require(packagePath);',
+      expected: ["computed import paths are not allowed"],
     },
     {
       name: "package deep alias import is rejected",

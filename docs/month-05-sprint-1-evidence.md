@@ -23,9 +23,11 @@ explicit synthetic outcomes and deferred promises where progress must remain
 visible; there are no live requests or random, clock-derived, or
 delay-dependent fixture results.
 
-Recorded aggregate outcome for this change: `pnpm check` passed with 43 source
-files inspected by the boundary checker, 29 controlled boundary-rule cases,
-21 Vitest files and 58 passing tests, and a production build of 45 modules.
+The initial Task 4 aggregate outcome was `pnpm check` with 43 source files
+inspected by the boundary checker, 29 controlled boundary-rule cases, 21
+Vitest files and 58 passing tests, and a production build of 45 modules.
+Subsequent follow-ups expand the checked source scope and update this record
+below; this earlier count is retained only as historical context.
 
 ### Required fixture-state and consumer-boundary follow-up
 
@@ -38,8 +40,36 @@ root import and reject a private relative fixture import.
 Follow-up verification passed: `pnpm test` (21 files, 58 tests),
 `pnpm typecheck`, `pnpm boundaries` (48 source files, 31 controlled
 boundary-rule cases, and one command-level case), and Prettier checks for the
-changed source files. This is a focused follow-up verification, not a claim
-that the aggregate `pnpm check` was rerun for this follow-up.
+changed source files.
+
+### Computed import-path policy
+
+The boundary checker accepts dynamic imports only when their module path is a
+fixed string literal (including a template with no substitutions). It rejects
+computed `import()` and `require()` paths in scanned source with a diagnostic,
+because an assembled runtime destination cannot be reliably checked against
+service ownership, fixture privacy, or public package entry points. Controlled
+cases cover a computed service-fixture package path, a computed relative
+consumer-fixture path, and a computed private-package `require`; fixed public
+package imports and fixed same-service imports remain allowed under their
+existing rules. This conservative policy also disallows computed paths to
+external modules; use a fixed path or revise the boundary policy with explicit
+coverage rather than suppressing the diagnostic.
+
+The checker is a source-level guard for statically recognizable import syntax,
+not a sandbox or proof about arbitrary runtime behavior. It does not resolve
+string values through variables, evaluate generated code, or inspect external
+code; computed module paths are therefore rejected rather than guessed.
+
+Final-state verification: `pnpm check` passed on the workspace containing
+these boundary changes and this evidence update. Results: lint passed;
+boundaries inspected 48 source files and passed 34 controlled rule cases plus
+one command-level case; public contracts verified 69 documented exports and
+the consumer TypeScript project; contract tests passed (5 tests); the full
+Vitest suite passed (21 files, 58 tests); formatting passed; TypeScript
+type-check passed; and Vite built all 45 production modules successfully.
+The installed pnpm dependencies matched the lockfile. Existing design-token
+deprecation notices appeared during tests but did not fail the quality gate.
 
 ## Safe-data review record
 
