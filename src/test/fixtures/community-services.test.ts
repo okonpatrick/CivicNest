@@ -4,7 +4,7 @@ import { communityServiceRequestFixtures } from "./community-services";
 describe("community service request fixtures", () => {
   it("provides each interface state for the fictional library request", () => {
     expect(communityServiceRequestFixtures.loading.request).toEqual({
-      id: "fictional-library-help",
+      id: "SYNTHETIC-DEMO-REQUEST-0001",
       query: "help finding public library borrowing support",
     });
     expect(Object.keys(communityServiceRequestFixtures).sort()).toEqual([
@@ -25,12 +25,12 @@ describe("community service request fixtures", () => {
       status: "success",
       services: [
         {
-          id: "sample-library",
+          id: "SYNTHETIC-DEMO-SERVICE-0001",
           category: "Public library",
           serviceArea: "Central service zone",
         },
         {
-          id: "sample-help-desk",
+          id: "SYNTHETIC-DEMO-SERVICE-0002",
           category: "Resident support",
           serviceArea: "North service zone",
         },
@@ -49,6 +49,16 @@ describe("community service request fixtures", () => {
     );
     expect(JSON.stringify(communityServiceRequestFixtures)).not.toMatch(
       /https?:\/\/|@|password|credential|token/i,
+    );
+    const identifiers = [
+      communityServiceRequestFixtures.loading.request.id,
+      communityServiceRequestFixtures["invalid-input"].request.id,
+      ...communityServiceRequestFixtures.success.outcome.services.map(
+        (service) => service.id,
+      ),
+    ];
+    expect(identifiers.every((id) => /^(SYNTHETIC|DEMO-ONLY)-/.test(id))).toBe(
+      true,
     );
   });
 });

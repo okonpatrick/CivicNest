@@ -133,13 +133,21 @@ pnpm dev
 ```
 
 The fixture test verifies all five fixed outcome states and their exact
-invented values. `pnpm dev` renders the workspace's fixed service demo
-fixtures; use the explicit UI controls to select empty/success or
-success/failure states. The permitted 600 ms local submission simulation is
-fixed and network-free; automated pending-state checks use deferred promises
-so they do not depend on elapsed time. Local `build/`, `dist/`, coverage,
-test reports, caches, and `.env.local` are not fixture inputs and must remain
-untracked. To check the tracked fixture set, run:
+invented values, including `SYNTHETIC-DEMO-` identifiers. `pnpm dev` renders
+the workspace's fixed service demo fixtures; use the explicit UI controls to
+select empty/success resource results or success/failure form outcomes.
+Submit an incomplete form to reproduce validation. The local submission
+simulation resolves or rejects immediately and uses no timer or network.
+Pending form states are held and released by deferred promises in the service
+tests; reproduce them deterministically with:
+
+```powershell
+pnpm exec vitest run services/resident-support/index.test.tsx services/permits/index.test.tsx services/community-services/form.test.tsx
+```
+
+Local `build/`, `dist/`, coverage, test reports, caches, and `.env.local` are
+not fixture inputs and must remain untracked. To check the tracked fixture
+set, run:
 
 ```powershell
 git ls-files src/test/fixtures services/*/demo-fixtures.ts

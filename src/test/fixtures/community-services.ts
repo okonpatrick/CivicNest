@@ -23,18 +23,18 @@ export type CommunityServiceRequestFixtures = {
 };
 
 const publicLibraryRequest = {
-  id: "fictional-library-help",
+  id: "SYNTHETIC-DEMO-REQUEST-0001",
   query: "help finding public library borrowing support",
 } as const satisfies SyntheticServiceRequest;
 
 const successfulServices = [
   {
-    id: "sample-library",
+    id: "SYNTHETIC-DEMO-SERVICE-0001",
     category: "Public library",
     serviceArea: "Central service zone",
   },
   {
-    id: "sample-help-desk",
+    id: "SYNTHETIC-DEMO-SERVICE-0002",
     category: "Resident support",
     serviceArea: "North service zone",
   },
@@ -55,7 +55,7 @@ export const communityServiceRequestFixtures = {
   },
   "invalid-input": {
     request: {
-      id: "fictional-invalid-query",
+      id: "SYNTHETIC-DEMO-INVALID-REQUEST-0001",
       query: "",
     },
     outcome: {

@@ -29,9 +29,11 @@ interface CommunityServicesModuleProps {
   onSubmitExample?: (outcome: SyntheticOutcome) => Promise<void>;
 }
 
-async function submitSyntheticExample(outcome: SyntheticOutcome) {
-  await new Promise((resolve) => setTimeout(resolve, 600));
-  if (outcome === "failure") throw new Error("Synthetic submission failure.");
+function submitSyntheticExample(outcome: SyntheticOutcome): Promise<void> {
+  if (outcome === "failure") {
+    return Promise.reject(new Error("Synthetic submission failure."));
+  }
+  return Promise.resolve();
 }
 
 function isCalendarDate(value: string) {
