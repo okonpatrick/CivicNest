@@ -1,3 +1,5 @@
+import type { RequestState } from "@civicnest/utils";
+
 export interface PermitOptionDemoFixture {
   label: string;
   detail: string;
@@ -32,3 +34,121 @@ export const permitsSuccessDemoFixture: Extract<
     },
   ],
 };
+
+export interface PermitAppointmentValues {
+  readonly permitCategory: string;
+  readonly preferredDate: string;
+  readonly optionalNote?: string;
+}
+
+export interface PermitRequestFixture {
+  readonly state: RequestState;
+  readonly applicationValues: PermitAppointmentValues;
+  readonly validationErrors: readonly string[];
+  readonly availableWindows: readonly PermitOptionDemoFixture[];
+  readonly confirmationReference?: `DEMO-ONLY-NOT-A-BOOKING-${string}`;
+}
+
+export type PermitRequestFixtureName =
+  | "empty"
+  | "draft"
+  | "invalid"
+  | "loading"
+  | "success"
+  | "failure"
+  | "recovered";
+
+const emptyApplication: PermitAppointmentValues = {
+  permitCategory: "",
+  preferredDate: "",
+};
+
+const draftApplication: PermitAppointmentValues = {
+  permitCategory: "fictional-community-event",
+  preferredDate: "2026-04-15",
+};
+
+const noAvailableWindows: readonly PermitOptionDemoFixture[] = [];
+const requestIdentity = {
+  correlationId: "SYNTHETIC-DEMO-CORRELATION-PERMIT-0001",
+  idempotencyKey: "SYNTHETIC-DEMO-IDEMPOTENCY-PERMIT-0001",
+} as const;
+const confirmationReference = "DEMO-ONLY-NOT-A-BOOKING-PERMIT-0001" as const;
+const invalidErrors = [
+  "Choose a fictional permit category.",
+  "Enter a preferred date in YYYY-MM-DD format.",
+] as const;
+
+export const permitAppointmentRequestFixtures = {
+  empty: {
+    state: { status: "initial" },
+    applicationValues: emptyApplication,
+    validationErrors: [],
+    availableWindows: noAvailableWindows,
+  },
+  draft: {
+    state: { status: "draft" },
+    applicationValues: draftApplication,
+    validationErrors: [],
+    availableWindows: noAvailableWindows,
+  },
+  invalid: {
+    state: {
+      status: "invalid",
+      failureClass: "invalid-input",
+      errors: invalidErrors,
+      residentMessage:
+        "Check the highlighted fields and correct them before continuing.",
+    },
+    applicationValues: emptyApplication,
+    validationErrors: invalidErrors,
+    availableWindows: noAvailableWindows,
+  },
+  loading: {
+    state: {
+      status: "submitting",
+      ...requestIdentity,
+      attempt: 1,
+    },
+    applicationValues: draftApplication,
+    validationErrors: [],
+    availableWindows: noAvailableWindows,
+  },
+  success: {
+    state: {
+      status: "success",
+      ...requestIdentity,
+      confirmationReference,
+    },
+    applicationValues: draftApplication,
+    validationErrors: [],
+    availableWindows: noAvailableWindows,
+    confirmationReference,
+  },
+  failure: {
+    state: {
+      status: "failure",
+      ...requestIdentity,
+      attempt: 1,
+      failureClass: "service-unavailable",
+      recoveryAction: "retry-same-action",
+      residentMessage:
+        "The service is temporarily unavailable. You can try this example once more.",
+    },
+    applicationValues: draftApplication,
+    validationErrors: [],
+    availableWindows: noAvailableWindows,
+  },
+  recovered: {
+    state: {
+      status: "recovered",
+      ...requestIdentity,
+      recoveryMethod: "retry",
+      confirmationReference,
+    },
+    applicationValues: draftApplication,
+    validationErrors: [],
+    availableWindows: noAvailableWindows,
+    confirmationReference,
+  },
+} as const satisfies Record<PermitRequestFixtureName, PermitRequestFixture>;
