@@ -150,8 +150,12 @@ entered example is retained. If the retry is exhausted or the outcome cannot
 be retried, remove the retry action, focus a named, focusable failure-feedback
 region, and announce the reason and safe next step. This avoids leaving focus
 on a control that no longer exists. An uncertain/non-retryable failure says
-not to submit again and offers only safe service-team guidance; do not invent
-a real phone number, address, or contact link.
+not to submit again and explains that completion could not be confirmed.
+An exhausted service-unavailable retry instead says the service remains
+unavailable, that the allowed retry has been used, and to contact the service
+team; do not describe this known failure as uncertain. Both paths offer only
+safe service-team guidance; do not invent a real phone number, address, or
+contact link.
 
 When retry succeeds, the retry control disappears. Move focus to a named,
 focusable result region containing a success status, the fictional reference,

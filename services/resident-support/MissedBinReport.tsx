@@ -476,10 +476,14 @@ export function MissedBinReport({
             />
           ) : (
             <AlertMessage>
-              {reportState.residentMessage} This is an uncertain example
-              outcome; do not submit it again. For a real missed-bin concern,
-              use the official local service guidance rather than this
-              demonstration.
+              {reportState.residentMessage}{" "}
+              {reportState.failureClass === "outcome-uncertain"
+                ? "This is an uncertain example outcome; do not submit it again."
+                : reportState.failureClass === "service-unavailable"
+                  ? "The allowed retry has been used; do not submit this example again."
+                  : "Do not submit this example again; contact the service team for help."}{" "}
+              For a real missed-bin concern, use the official local service
+              guidance rather than this demonstration.
             </AlertMessage>
           )}
         </div>

@@ -221,6 +221,113 @@ describe("ResidentSupportModule", () => {
     },
   );
 
+  it("describes an exhausted service-unavailable retry accurately", async () => {
+    const user = userEvent.setup();
+    const onSubmitReport = vi
+      .fn<(outcome: "success" | "failure") => Promise<void>>()
+      .mockRejectedValueOnce(new Error("synthetic unavailable"))
+      .mockRejectedValueOnce(new Error("synthetic unavailable"));
+    render(<ResidentSupportModule onSubmitReport={onSubmitReport} />);
+
+    const form = screen.getByRole("form", { name: "Missed-bin report" });
+    await user.type(
+      within(form).getByRole("textbox", {
+        name: "Fictional collection location",
+      }),
+      "UNIT 0 / IMAGINARY BLOCK",
+    );
+    await user.type(
+      within(form).getByRole("textbox", { name: "Missed collection date" }),
+      "2026-04-15",
+    );
+    await user.click(
+      within(form).getByRole("radio", {
+        name: "Household collection missed on the fictional scheduled day",
+      }),
+    );
+    await user.click(
+      within(form).getByRole("radio", {
+        name: "The fictional collection day passed",
+      }),
+    );
+    await user.selectOptions(
+      within(form).getByRole("combobox", { name: "Synthetic response mode" }),
+      "failure",
+    );
+    await user.click(
+      within(form).getByRole("button", { name: "Submit missed-bin report" }),
+    );
+    await user.click(
+      await within(form).findByRole("button", {
+        name: "Retry missed-bin report",
+      }),
+    );
+
+    const alert = await within(form).findByRole("alert");
+    expect(alert).toHaveTextContent(
+      "The service is still unavailable. Contact the service team for help.",
+    );
+    expect(alert).toHaveTextContent(
+      "The allowed retry has been used; do not submit this example again.",
+    );
+    expect(alert).not.toHaveTextContent(/uncertain/i);
+    expect(
+      within(form).queryByRole("button", { name: "Retry missed-bin report" }),
+    ).not.toBeInTheDocument();
+    expect(onSubmitReport).toHaveBeenCalledTimes(2);
+  });
+
+  it("keeps the uncertain-outcome warning distinct and non-retryable", async () => {
+    const user = userEvent.setup();
+    const onSubmitReport = vi
+      .fn<(outcome: "success" | "failure") => Promise<void>>()
+      .mockResolvedValue(undefined);
+    render(<ResidentSupportModule onSubmitReport={onSubmitReport} />);
+
+    const form = screen.getByRole("form", { name: "Missed-bin report" });
+    await user.type(
+      within(form).getByRole("textbox", {
+        name: "Fictional collection location",
+      }),
+      "UNIT 0 / IMAGINARY BLOCK",
+    );
+    await user.type(
+      within(form).getByRole("textbox", { name: "Missed collection date" }),
+      "2026-04-15",
+    );
+    await user.click(
+      within(form).getByRole("radio", {
+        name: "Household collection missed on the fictional scheduled day",
+      }),
+    );
+    await user.click(
+      within(form).getByRole("radio", {
+        name: "The fictional collection day passed",
+      }),
+    );
+    await user.selectOptions(
+      within(form).getByRole("combobox", { name: "Synthetic response mode" }),
+      "uncertain",
+    );
+    await user.click(
+      within(form).getByRole("button", { name: "Submit missed-bin report" }),
+    );
+
+    const alert = await within(form).findByRole("alert");
+    expect(alert).toHaveTextContent(
+      "We could not confirm whether this request completed.",
+    );
+    expect(alert).toHaveTextContent(
+      "This is an uncertain example outcome; do not submit it again.",
+    );
+    expect(alert).not.toHaveTextContent("The allowed retry has been used");
+    expect(
+      within(form).queryByRole("button", { name: "Retry missed-bin report" }),
+    ).not.toBeInTheDocument();
+    expect(onSubmitReport).toHaveBeenCalledOnce();
+    expect(onSubmitReport).toHaveBeenCalledWith("failure");
+  });
+
   it("supports empty, invalid, submitting, successful, and failed missed-bin reports", async () => {
     const user = userEvent.setup();
     const pending = deferred();
