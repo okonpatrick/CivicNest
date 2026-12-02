@@ -492,13 +492,14 @@ export function RadioGroup({
               <input
                 aria-describedby={ids.describedBy}
                 aria-invalid={ids.invalid || undefined}
-                checked={
-                  value === undefined ? undefined : value === option.value
-                }
+                {...(value === undefined
+                  ? {
+                      defaultChecked: defaultValue === option.value,
+                    }
+                  : {
+                      checked: value === option.value,
+                    })}
                 className="cn-form-choice__input"
-                defaultChecked={
-                  value === undefined && defaultValue === option.value
-                }
                 disabled={disabled || option.disabled}
                 id={optionId}
                 name={name}

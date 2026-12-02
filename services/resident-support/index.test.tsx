@@ -81,7 +81,7 @@ describe("ResidentSupportModule", () => {
     await user.click(
       within(form).getByRole("button", { name: "Retry synthetic submission" }),
     );
-    expect(form).toHaveAttribute("aria-busy", "true");
+    await waitFor(() => expect(form).toHaveAttribute("aria-busy", "true"));
     expect(within(form).getByRole("status")).toHaveTextContent(
       "Submitting the synthetic example",
     );
@@ -136,6 +136,16 @@ describe("ResidentSupportModule", () => {
     ).toHaveTextContent("Enter a valid collection date as YYYY-MM-DD.");
     await user.clear(date);
     await user.type(date, "2026-04-15");
+    await user.click(
+      within(form).getByRole("radio", {
+        name: "Household collection missed on the fictional scheduled day",
+      }),
+    );
+    await user.click(
+      within(form).getByRole("radio", {
+        name: "The fictional collection day passed",
+      }),
+    );
     await user.selectOptions(
       within(form).getByRole("combobox", { name: "Synthetic response mode" }),
       "success",
@@ -158,6 +168,23 @@ describe("ResidentSupportModule", () => {
       "Synthetic missed-bin report submitted successfully.",
     );
 
+    await user.click(
+      within(reportResult).getByRole("button", {
+        name: "Start another example report",
+      }),
+    );
+    await user.type(location, "UNIT 0 / IMAGINARY BLOCK");
+    await user.type(date, "2026-04-15");
+    await user.click(
+      within(form).getByRole("radio", {
+        name: "Household collection missed on the fictional scheduled day",
+      }),
+    );
+    await user.click(
+      within(form).getByRole("radio", {
+        name: "The fictional collection day passed",
+      }),
+    );
     await user.selectOptions(
       within(form).getByRole("combobox", { name: "Synthetic response mode" }),
       "failure",

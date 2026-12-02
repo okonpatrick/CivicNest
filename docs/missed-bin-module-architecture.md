@@ -219,6 +219,22 @@ infrastructure, do not claim a live rollback occurred.
 | Fully isolated application/module                              | Strong runtime and release isolation                                                                                                 | Duplicates navigation, page shell, tokens, and accessibility behavior; requires routing and independent deployment machinery not present here |
 | Shared application shell with module boundaries (**selected**) | Consistent navigation/tokens and existing host integration; modules retain service-owned flows and can be prepared/tested separately | Host still builds all services together; isolation is source/build-candidate-level, not a separate live deployment                            |
 
+## Sprint 2 implementation trade-off
+
+The missed-bin journey keeps its local form values and lifecycle state together
+in `services/resident-support/index.tsx`. It increases module source and
+bundle size compared with a static content card, but avoids adding a service
+runtime dependency, new route, browser persistence, or network adapter. The
+module imports only the shared UI, utility, and fixture entry points documented
+above.
+
+Measure this module in the next task by comparing the Resident Support
+candidate bundle before and after the journey, and by recording the
+`pnpm service:prepare resident-support` output size and focused test time.
+Use the current single-host build as the baseline and preserve the existing
+budget approach; do not infer a production deployment cost from a workspace
+candidate bundle.
+
 Before calling the journey implementation complete:
 
 1. Keep all shared imports on the three approved package roots and verify
