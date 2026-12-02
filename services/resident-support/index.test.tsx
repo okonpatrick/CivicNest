@@ -165,6 +165,49 @@ describe("ResidentSupportModule", () => {
     ).not.toBeInTheDocument();
   });
 
+  it.each([
+    { moduleHeadingLevel: 2, reportHeadingLevel: 3, summaryHeadingLevel: 4 },
+    { moduleHeadingLevel: 3, reportHeadingLevel: 4, summaryHeadingLevel: 5 },
+  ] as const)(
+    "places report errors below the report heading at level $reportHeadingLevel",
+    async ({ moduleHeadingLevel, reportHeadingLevel, summaryHeadingLevel }) => {
+      const user = userEvent.setup();
+      render(<ResidentSupportModule headingLevel={moduleHeadingLevel} />);
+      const form = screen.getByRole("form", { name: "Missed-bin report" });
+      const reportHeading = within(form).getByRole("heading", {
+        level: reportHeadingLevel,
+        name: "Report a missed bin",
+      });
+
+      await user.click(
+        within(form).getByRole("button", {
+          name: "Submit missed-bin report",
+        }),
+      );
+
+      const summary = within(form).getByRole("region", {
+        name: "Check the missed-bin report",
+      });
+      expect(summary).toHaveFocus();
+      const summaryHeading = within(summary).getByRole("heading", {
+        level: summaryHeadingLevel,
+        name: "Check the missed-bin report",
+      });
+      expect(reportHeading.tagName).toBe(`H${reportHeadingLevel}`);
+      expect(summaryHeading.tagName).toBe(`H${summaryHeadingLevel}`);
+
+      const location = within(form).getByRole("textbox", {
+        name: "Fictional collection location",
+      });
+      await user.click(
+        within(summary).getByRole("link", {
+          name: /Fictional location: Enter a fictional location/,
+        }),
+      );
+      expect(location).toHaveFocus();
+    },
+  );
+
   it("supports empty, invalid, submitting, successful, and failed missed-bin reports", async () => {
     const user = userEvent.setup();
     const pending = deferred();

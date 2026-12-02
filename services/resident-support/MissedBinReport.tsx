@@ -403,6 +403,7 @@ export function MissedBinReport({
         <FormErrorSummary
           errors={summaryErrors}
           heading="Check the missed-bin report"
+          headingLevel={headingLevel === 3 ? 4 : 5}
           ref={reportSummaryRef}
         />
       ) : null}
