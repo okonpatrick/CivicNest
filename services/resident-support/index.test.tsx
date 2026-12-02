@@ -103,6 +103,9 @@ describe("ResidentSupportModule", () => {
       .mockResolvedValueOnce(undefined);
     render(<ResidentSupportModule onSubmitReport={submitExample} />);
 
+    const supportTopics = screen.getByRole("region", {
+      name: "Support topics",
+    });
     const form = screen.getByRole("form", { name: "Missed-bin report" });
     const location = within(form).getByRole("textbox", {
       name: "Fictional collection location",
@@ -167,6 +170,9 @@ describe("ResidentSupportModule", () => {
     expect(within(reportResult).getByRole("status")).toHaveTextContent(
       "Synthetic missed-bin report submitted successfully.",
     );
+    expect(within(reportResult).getByRole("status")).toHaveTextContent(
+      "Recovery method: correction.",
+    );
 
     await user.click(
       within(reportResult).getByRole("button", {
@@ -189,21 +195,42 @@ describe("ResidentSupportModule", () => {
       within(form).getByRole("combobox", { name: "Synthetic response mode" }),
       "failure",
     );
-    await user.click(
-      within(form).getByRole("button", { name: "Submit missed-bin report" }),
-    );
+    const submitButton = within(form).getByRole("button", {
+      name: "Submit missed-bin report",
+    });
+    submitButton.focus();
+    await user.keyboard("{Enter}");
     expect(await within(form).findByRole("alert")).toHaveTextContent(
       "synthetic report could not be submitted",
     );
-    await user.click(
-      within(form).getByRole("button", { name: "Retry missed-bin report" }),
-    );
-    const recoveredResult = within(form).getByRole("region", {
+    const failureRegion = within(form).getByRole("region", {
+      name: "Missed-bin report failure",
+    });
+    await waitFor(() => expect(failureRegion).toHaveFocus());
+    await user.tab();
+    const retryButton = within(form).getByRole("button", {
+      name: "Retry missed-bin report",
+    });
+    expect(retryButton).toHaveFocus();
+    await user.keyboard("{Enter}");
+    const recoveredResult = await within(form).findByRole("region", {
       name: "Missed-bin report result",
     });
     await waitFor(() => expect(recoveredResult).toHaveFocus());
     expect(within(recoveredResult).getByRole("status")).toHaveTextContent(
       "Synthetic missed-bin report submitted successfully.",
+    );
+    expect(within(recoveredResult).getByRole("status")).toHaveTextContent(
+      "Fictional reference: DEMO-ONLY-NOT-A-BOOKING-RESIDENT-0001",
+    );
+    expect(within(recoveredResult).getByRole("status")).toHaveTextContent(
+      "recovered after one retry",
+    );
+    expect(within(recoveredResult).getByRole("status")).toHaveTextContent(
+      "Recovery method: retry.",
+    );
+    expect(supportTopics).toBe(
+      screen.getByRole("region", { name: "Support topics" }),
     );
     expect(submitExample).toHaveBeenCalledTimes(3);
   }, 15000);

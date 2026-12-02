@@ -221,19 +221,60 @@ infrastructure, do not claim a live rollback occurred.
 
 ## Sprint 2 implementation trade-off
 
-The missed-bin journey keeps its local form values and lifecycle state together
-in `services/resident-support/index.tsx`. It increases module source and
-bundle size compared with a static content card, but avoids adding a service
-runtime dependency, new route, browser persistence, or network adapter. The
-module imports only the shared UI, utility, and fixture entry points documented
-above.
+The missed-bin journey keeps its local form values, validation, and lifecycle
+state in `services/resident-support/MissedBinReport.tsx`. The parent
+`ResidentSupportModule` owns topic search only; its static support-topics
+section is memoized. Report edits therefore update the report component
+without rendering the unrelated topic content. This adds a module boundary
+compared with a static content card, but avoids a service runtime dependency,
+new route, browser persistence, or network adapter. The module imports only
+the shared UI, utility, and fixture entry points documented above.
 
 Measure this module in the next task by comparing the Resident Support
-candidate bundle before and after the journey, and by recording the
-`pnpm service:prepare resident-support` output size and focused test time.
-Use the current single-host build as the baseline and preserve the existing
+candidate bundle against the recorded baseline below, and by recording the
+`pnpm service:prepare resident-support` output size and focused test time. Use
+the current single-host build as a separate baseline and preserve the existing
 budget approach; do not infer a production deployment cost from a workspace
 candidate bundle.
+
+The local synthetic adapter uses a fixed 250 ms delay so the pending feedback
+can be observed in the demonstration. It makes no network request and uses no
+random outcome. The delay is a small, intentional runtime trade-off for
+presenting the submitting state.
+
+### Follow-up browser verification
+
+Verified on 2026-12-02 in the integrated Chromium browser with fictional
+values. At both the narrow 320 px viewport and wide 1280 px viewport, the
+complete sequence—invalid input, correction, submitting, confirmation,
+retryable failure, retry, and recovered confirmation—remained inside the
+viewport. Document scroll widths were 305 px at 320 px and 1265 px at 1280
+px; no report controls extended beyond either viewport. The long fictional
+category labels and validation messages remained readable.
+
+The failure sequence was submitted and retried with the keyboard. Focus moved
+to the named failure region, then Tab reached the retry button. Both the
+failure region and retry button showed a 3 px solid focus outline at 320 px.
+The test also verifies the transition from invalid input through correction
+and success, and the separate retry-to-recovered transition.
+
+### Bundle and test measurement
+
+After extracting the local form state, `pnpm service:prepare resident-support`
+passed type-checking and all 3 owned tests. Vitest reported 6.09 s in tests
+(12.08 s total runner duration). The candidate output measured:
+
+| Candidate asset        |     Size |    Gzip |
+| ---------------------- | -------: | ------: |
+| `resident-support.js`  | 36.31 kB | 8.49 kB |
+| `resident-support.css` | 10.02 kB | 2.36 kB |
+
+The previous monolithic candidate measured 37.77 kB JS (8.34 kB gzip), so
+extraction reduced raw JavaScript by 1.46 kB while increasing gzip output by
+0.15 kB. For reference, the full host build measured 263.64 kB JavaScript
+(80.22 kB gzip) and 10.02 kB CSS (2.36 kB gzip). The deterministic 250 ms
+synthetic-adapter delay makes the progress state perceivable; it adds a small,
+fixed wait but no bundle dependency or network activity.
 
 Before calling the journey implementation complete:
 
