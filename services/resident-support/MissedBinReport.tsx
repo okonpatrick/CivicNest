@@ -127,7 +127,11 @@ export function MissedBinReport({
     const nextValues = { ...reportValuesRef.current, [field]: value };
     reportValuesRef.current = nextValues;
     setReportValues(nextValues);
-    setReportErrors((current) => ({ ...current, [field]: undefined }));
+    setReportErrors((current) => {
+      const nextErrors = { ...current };
+      delete nextErrors[field];
+      return nextErrors;
+    });
     applyReportTransition({ type: "edit" });
   }
 
@@ -271,8 +275,12 @@ export function MissedBinReport({
   }
 
   const fieldId = (field: string) => `${formId}-${field}`;
-  const summaryErrors = Object.entries(reportErrors).map(
-    ([field, message]) => ({
+  const summaryErrors = Object.entries(reportErrors)
+    .filter(
+      (entry): entry is [string, string] =>
+        typeof entry[1] === "string" && entry[1].trim().length > 0,
+    )
+    .map(([field, message]) => ({
       fieldId: fieldId(field),
       label:
         field === "collectionDate"
@@ -284,9 +292,8 @@ export function MissedBinReport({
               : field === "optionalDetails"
                 ? "Optional details"
                 : "Fictional location",
-      message: message ?? "",
-    }),
-  );
+      message,
+    }));
   const busy = reportState.status === "submitting";
 
   return (

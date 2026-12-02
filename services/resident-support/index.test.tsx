@@ -93,6 +93,78 @@ describe("ResidentSupportModule", () => {
     expect(onSubmitExample).toHaveBeenCalledTimes(2);
   }, 15000);
 
+  it("keeps missed-bin error feedback current while fields are corrected", async () => {
+    const user = userEvent.setup();
+    render(<ResidentSupportModule />);
+    const form = screen.getByRole("form", { name: "Missed-bin report" });
+    const location = within(form).getByRole("textbox", {
+      name: "Fictional collection location",
+    });
+    const date = within(form).getByRole("textbox", {
+      name: "Missed collection date",
+    });
+
+    await user.type(location, "UNIT 0 / IMAGINARY BLOCK");
+    expect(
+      within(form).queryByRole("region", {
+        name: "Check the missed-bin report",
+      }),
+    ).not.toBeInTheDocument();
+    await user.clear(location);
+    await user.click(
+      within(form).getByRole("button", { name: "Submit missed-bin report" }),
+    );
+
+    const summary = within(form).getByRole("region", {
+      name: "Check the missed-bin report",
+    });
+    expect(summary).toHaveFocus();
+    expect(within(summary).getAllByRole("link")).toHaveLength(4);
+    await user.click(
+      within(summary).getByRole("link", {
+        name: /Fictional location: Enter a fictional location/,
+      }),
+    );
+    await user.type(location, "UNIT 0 / IMAGINARY BLOCK");
+
+    expect(within(summary).getAllByRole("link")).toHaveLength(3);
+    expect(
+      within(summary).queryByRole("link", { name: /Fictional location:/ }),
+    ).not.toBeInTheDocument();
+    expect(
+      within(summary).getByRole("link", {
+        name: /Missed collection date: Enter a valid collection date/,
+      }),
+    ).toBeInTheDocument();
+    expect(
+      within(summary).getByRole("link", {
+        name: /Synthetic report category: Choose a fictional missed-bin category/,
+      }),
+    ).toBeInTheDocument();
+    for (const link of within(summary).getAllByRole("link")) {
+      expect(link).toHaveAccessibleName(/\S/);
+    }
+
+    await user.type(date, "2026-04-15");
+    expect(within(summary).getAllByRole("link")).toHaveLength(2);
+    await user.click(
+      within(form).getByRole("radio", {
+        name: "Household collection missed on the fictional scheduled day",
+      }),
+    );
+    expect(within(summary).getAllByRole("link")).toHaveLength(1);
+    await user.click(
+      within(form).getByRole("radio", {
+        name: "The fictional collection day passed",
+      }),
+    );
+    expect(
+      within(form).queryByRole("region", {
+        name: "Check the missed-bin report",
+      }),
+    ).not.toBeInTheDocument();
+  });
+
   it("supports empty, invalid, submitting, successful, and failed missed-bin reports", async () => {
     const user = userEvent.setup();
     const pending = deferred();
