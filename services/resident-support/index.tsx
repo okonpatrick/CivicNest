@@ -24,15 +24,8 @@ interface ResidentSupportModuleProps {
 }
 
 function submitSyntheticExample(outcome: SyntheticOutcome): Promise<void> {
-  return new Promise((resolve, reject) => {
-    setTimeout(() => {
-      if (outcome === "success") {
-        resolve();
-      } else {
-        reject(new Error("Synthetic submission failure."));
-      }
-    }, 250);
-  });
+  if (outcome === "success") return Promise.resolve();
+  return Promise.reject(new Error("Synthetic submission failure."));
 }
 
 function submitSyntheticTopic(topic: string): Promise<void> {

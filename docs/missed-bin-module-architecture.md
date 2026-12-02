@@ -237,12 +237,30 @@ the current single-host build as a separate baseline and preserve the existing
 budget approach; do not infer a production deployment cost from a workspace
 candidate bundle.
 
-The local synthetic adapter uses a fixed 250 ms delay so the pending feedback
-can be observed in the demonstration. It makes no network request and uses no
-random outcome. The delay is a small, intentional runtime trade-off for
-presenting the submitting state.
+The local synthetic adapter immediately resolves or rejects from the explicit
+selected outcome. It makes no network request and uses no random outcome.
+Pending feedback is tested with injected deferred promises rather than a
+demonstration timer.
 
 ### Follow-up browser verification
+
+#### Sprint 1 adapter and fixture traceability
+
+The Month 4 handoff and Month 5 Sprint 1 decision define the approved
+submission seam as an outcome-only local callback: it resolves or rejects
+from the selected synthetic response mode, never sends or persists a report,
+and does not use a live endpoint. `ResidentSupportModule` supplies
+`submitSyntheticExample` as the default `onSubmitReport`; `MissedBinReport`
+receives that callback and invokes it for the selected success/failure mode.
+The uncertain demonstration mode still sends only the failure outcome, while
+the shared request-state contract determines its non-retryable presentation.
+The local implementation immediately resolves/rejects as approved; tests use
+controlled promises to observe the pending state without adding a timer.
+
+The request correlation/idempotency values and fictional confirmation
+reference are now sourced from `demo-fixtures.ts` and shared by the rendered
+journey and the request-state fixtures. The report callback and outcome type
+remain private demonstration/test seams, not a host submission API.
 
 Verified on 2026-12-02 in the integrated Chromium browser with fictional
 values. At both the narrow 320 px viewport and wide 1280 px viewport, the
@@ -250,13 +268,23 @@ complete sequence—invalid input, correction, submitting, confirmation,
 retryable failure, retry, and recovered confirmation—remained inside the
 viewport. Document scroll widths were 305 px at 320 px and 1265 px at 1280
 px; no report controls extended beyond either viewport. The long fictional
-category labels and validation messages remained readable.
+category labels and validation messages remained readable. All report fields
+and actions expose accessible names; required controls report their required
+state, and invalid controls expose their associated validation descriptions.
+The pending, success, and failure messages were available as status/alert
+text. The uncertain-outcome path also announced its safe next step and exposed
+no retry action at either width.
 
-The failure sequence was submitted and retried with the keyboard. Focus moved
-to the named failure region, then Tab reached the retry button. Both the
-failure region and retry button showed a 3 px solid focus outline at 320 px.
-The test also verifies the transition from invalid input through correction
-and success, and the separate retry-to-recovered transition.
+Keyboard traversal showed a 3 px solid focus outline on the text/date inputs,
+the radio choices, the optional-details area, response-mode selector, submit
+button, and retry action at both viewports. Error-summary focus and its field
+links worked; submission progress and the accessible success/failure
+announcements were present. The failure sequence was submitted and retried
+with the keyboard. The result/failure region and reset heading are also
+programmatic focus destinations, so a report-scoped 3 px token focus outline
+is applied to them for both keyboard and pointer-triggered submissions.
+Pointer-triggered success and retryable-failure submissions confirmed the
+result and failure focus outlines at 320 px as well.
 
 ### Bundle and test measurement
 
@@ -272,9 +300,9 @@ passed type-checking and all 3 owned tests. Vitest reported 6.09 s in tests
 The previous monolithic candidate measured 37.77 kB JS (8.34 kB gzip), so
 extraction reduced raw JavaScript by 1.46 kB while increasing gzip output by
 0.15 kB. For reference, the full host build measured 263.64 kB JavaScript
-(80.22 kB gzip) and 10.02 kB CSS (2.36 kB gzip). The deterministic 250 ms
-synthetic-adapter delay makes the progress state perceivable; it adds a small,
-fixed wait but no bundle dependency or network activity.
+(80.22 kB gzip) and 10.02 kB CSS (2.36 kB gzip). Pending-state verification
+uses test-controlled deferred promises, so the local adapter adds no artificial
+delay, bundle dependency, or network activity.
 
 Before calling the journey implementation complete:
 

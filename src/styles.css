@@ -380,6 +380,11 @@ body {
   outline-offset: var(--cn-focus-ring-offset);
 }
 
+.missed-bin-report__focus-target:focus {
+  outline: var(--cn-focus-ring-width) solid var(--cn-focus-ring-color);
+  outline-offset: var(--cn-focus-ring-offset);
+}
+
 .cn-form-field,
 .cn-form-group {
   display: grid;
@@ -557,6 +562,7 @@ textarea.cn-form-field__input {
   .cn-form-field :focus-visible,
   .cn-form-group :focus-visible,
   .service-card :focus-visible,
+  .missed-bin-report__focus-target:focus,
   .cn-action-button:focus-visible,
   .cn-action-link:focus-visible {
     outline-color: CanvasText;

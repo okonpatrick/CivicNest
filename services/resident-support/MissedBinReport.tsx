@@ -1,4 +1,8 @@
-import { useEffect, useId, useRef, useState } from "react";
+import { type CSSProperties, useEffect, useId, useRef, useState } from "react";
+import {
+  civicNestFocusRingTokens,
+  civicNestSemanticTokenTaxonomy,
+} from "@civicnest/design-tokens";
 import {
   ActionButton,
   AlertMessage,
@@ -20,10 +24,22 @@ import {
 } from "@civicnest/utils";
 import {
   missedBinCollectionContexts,
+  missedBinConfirmationReference,
   missedBinReportCategories,
+  missedBinRequestIdentity,
   type MissedBinConfirmationDetails,
   type MissedBinFormValues,
 } from "./demo-fixtures";
+
+type ReportStyle = CSSProperties & {
+  [key: `--cn-${string}`]: string;
+};
+
+const reportFocusStyle: ReportStyle = {
+  "--cn-focus-ring-color": civicNestFocusRingTokens.colorOnLightSurface,
+  "--cn-focus-ring-width": civicNestSemanticTokenTaxonomy.focus.ring.width,
+  "--cn-focus-ring-offset": civicNestSemanticTokenTaxonomy.focus.ring.offset,
+};
 
 type ReportErrors = Partial<
   Record<
@@ -58,13 +74,6 @@ const blankReport: MissedBinFormValues = {
   collectionContext: "",
   optionalDetails: "",
 };
-
-const requestIdentity = {
-  correlationId: "SYNTHETIC-DEMO-CORRELATION-RESIDENT-0001",
-  idempotencyKey: "SYNTHETIC-DEMO-IDEMPOTENCY-RESIDENT-0001",
-} as const;
-
-const confirmationReference = "DEMO-ONLY-NOT-A-BOOKING-RESIDENT-0001" as const;
 
 export function MissedBinReport({
   headingLevel,
@@ -204,7 +213,7 @@ export function MissedBinReport({
       setReportValidationAttempted(false);
       setReportErrors({});
       workflowState = applyReportTransition(
-        { type: "submit", ...requestIdentity },
+        { type: "submit", ...missedBinRequestIdentity },
         workflowState,
       );
       if (workflowState.status !== "submitting") return;
@@ -223,14 +232,17 @@ export function MissedBinReport({
           return;
         }
         const result = applyReportTransition(
-          { type: "succeed", confirmationReference },
+          {
+            type: "succeed",
+            confirmationReference: missedBinConfirmationReference,
+          },
           workflowState,
         );
         if (result.status !== "success" && result.status !== "recovered") {
           return;
         }
         setConfirmation({
-          reference: confirmationReference,
+          reference: missedBinConfirmationReference,
           message:
             result.status === "recovered" && result.recoveryMethod === "retry"
               ? "The synthetic report example recovered after one retry; no municipal service was contacted."
@@ -304,14 +316,20 @@ export function MissedBinReport({
     <form
       aria-busy={busy}
       aria-label="Missed-bin report"
+      className="missed-bin-report"
       id="missed-bin-report"
       noValidate
       onSubmit={(event) => {
         event.preventDefault();
         void submitReport();
       }}
+      style={reportFocusStyle}
     >
-      <div ref={reportHeadingRef} tabIndex={-1}>
+      <div
+        className="missed-bin-report__focus-target"
+        ref={reportHeadingRef}
+        tabIndex={-1}
+      >
         <Heading level={headingLevel}>Report a missed bin</Heading>
       </div>
       <p>
@@ -425,6 +443,7 @@ export function MissedBinReport({
       confirmation ? (
         <div
           aria-label="Missed-bin report result"
+          className="missed-bin-report__focus-target"
           ref={reportResultRef}
           role="region"
           tabIndex={-1}
@@ -444,6 +463,7 @@ export function MissedBinReport({
       {reportState.status === "failure" ? (
         <div
           aria-label="Missed-bin report failure"
+          className="missed-bin-report__focus-target"
           ref={reportFailureRef}
           role="region"
           tabIndex={-1}

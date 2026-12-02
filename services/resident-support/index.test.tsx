@@ -295,6 +295,7 @@ describe("ResidentSupportModule", () => {
       name: "Missed-bin report result",
     });
     await waitFor(() => expect(reportResult).toHaveFocus());
+    expect(reportResult).toHaveClass("missed-bin-report__focus-target");
     expect(within(reportResult).getByRole("status")).toHaveTextContent(
       "Synthetic missed-bin report submitted successfully.",
     );
@@ -306,6 +307,13 @@ describe("ResidentSupportModule", () => {
       within(reportResult).getByRole("button", {
         name: "Start another example report",
       }),
+    );
+    const reportHeading = within(form).getByRole("heading", {
+      name: "Report a missed bin",
+    });
+    await waitFor(() => expect(reportHeading.parentElement).toHaveFocus());
+    expect(reportHeading.parentElement).toHaveClass(
+      "missed-bin-report__focus-target",
     );
     await user.type(location, "UNIT 0 / IMAGINARY BLOCK");
     await user.type(date, "2026-04-15");
@@ -335,6 +343,7 @@ describe("ResidentSupportModule", () => {
       name: "Missed-bin report failure",
     });
     await waitFor(() => expect(failureRegion).toHaveFocus());
+    expect(failureRegion).toHaveClass("missed-bin-report__focus-target");
     await user.tab();
     const retryButton = within(form).getByRole("button", {
       name: "Retry missed-bin report",
@@ -345,6 +354,7 @@ describe("ResidentSupportModule", () => {
       name: "Missed-bin report result",
     });
     await waitFor(() => expect(recoveredResult).toHaveFocus());
+    expect(recoveredResult).toHaveClass("missed-bin-report__focus-target");
     expect(within(recoveredResult).getByRole("status")).toHaveTextContent(
       "Synthetic missed-bin report submitted successfully.",
     );
