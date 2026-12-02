@@ -125,8 +125,21 @@ describe("ResidentSupportModule", () => {
         name: /Fictional location: Enter a fictional location/,
       }),
     );
+    await user.type(location, "ABCD");
+    expect(location).toHaveAttribute("aria-invalid", "true");
+    expect(location).toHaveAccessibleDescription(
+      /Enter a fictional location with at least 5 characters/,
+    );
+    expect(
+      within(summary).getByRole("link", {
+        name: /Fictional location: Enter a fictional location with at least 5 characters/,
+      }),
+    ).toBeInTheDocument();
+
+    await user.clear(location);
     await user.type(location, "UNIT 0 / IMAGINARY BLOCK");
 
+    expect(location).not.toHaveAttribute("aria-invalid", "true");
     expect(within(summary).getAllByRole("link")).toHaveLength(3);
     expect(
       within(summary).queryByRole("link", { name: /Fictional location:/ }),

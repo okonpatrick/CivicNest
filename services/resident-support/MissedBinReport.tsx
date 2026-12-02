@@ -80,6 +80,8 @@ export function MissedBinReport({
   const [reportValues, setReportValues] =
     useState<MissedBinFormValues>(blankReport);
   const [reportErrors, setReportErrors] = useState<ReportErrors>({});
+  const [reportValidationAttempted, setReportValidationAttempted] =
+    useState(false);
   const [summaryFocusRequest, setSummaryFocusRequest] = useState(0);
   const [transitionError, setTransitionError] = useState(false);
   const [reportState, setReportState] = useState<RequestState>({
@@ -127,17 +129,16 @@ export function MissedBinReport({
     const nextValues = { ...reportValuesRef.current, [field]: value };
     reportValuesRef.current = nextValues;
     setReportValues(nextValues);
-    setReportErrors((current) => {
-      const nextErrors = { ...current };
-      delete nextErrors[field];
-      return nextErrors;
-    });
+    if (reportValidationAttempted) {
+      setReportErrors(validateReport(nextValues));
+    }
     applyReportTransition({ type: "edit" });
   }
 
-  function validateReport(): ReportErrors {
+  function validateReport(
+    values: MissedBinFormValues = reportValuesRef.current,
+  ): ReportErrors {
     const nextErrors: ReportErrors = {};
-    const values = reportValuesRef.current;
     if (values.location.trim().length < 5) {
       nextErrors.location =
         "Enter a fictional location with at least 5 characters.";
@@ -185,6 +186,7 @@ export function MissedBinReport({
 
       const nextErrors = validateReport();
       if (Object.keys(nextErrors).length > 0) {
+        setReportValidationAttempted(true);
         setReportErrors(nextErrors);
         setSummaryFocusRequest((request) => request + 1);
         applyReportTransition(
@@ -199,6 +201,7 @@ export function MissedBinReport({
         return;
       }
 
+      setReportValidationAttempted(false);
       setReportErrors({});
       workflowState = applyReportTransition(
         { type: "submit", ...requestIdentity },
@@ -268,6 +271,7 @@ export function MissedBinReport({
       reportValuesRef.current = blankReport;
       setReportValues(blankReport);
       setReportErrors({});
+      setReportValidationAttempted(false);
       setConfirmation(undefined);
       setSyntheticOutcome("success");
       window.requestAnimationFrame(() => reportHeadingRef.current?.focus());
