@@ -188,11 +188,108 @@ outline; the uncertainty state intentionally has no action. This is a
 bounded local Chromium geometry and keyboard observation, not a
 cross-browser, screen-reader announcement, or zoom audit.
 
-Month 6's next performance task should rerun the documented build and
-user-perceived loading process, attribute the host and isolated-candidate
-contributors using a comparable method, and decide whether the added
-workflow warrants remediation. No field metric or independent module route
-is claimed here.
+The host build still eagerly loads the shared shell and service modules from
+one Vite entry; no independent Permits route or field metric is claimed.
+
+## Month 6 Sprint 1 Task 3: Permits resilience and performance evidence
+
+### Behavior and rendering resilience
+
+Run the focused checks from the repository root:
+
+```powershell
+pnpm exec vitest run services/permits/index.test.tsx src/app/ServiceModuleBoundary.test.tsx --maxWorkers=1
+pnpm service:prepare permits
+```
+
+The Permits journey tests exercise landmarks, labels and instructions,
+invalid-submit summary/field associations and focus, correction, loading,
+duplicate-submit protection, confirmation, ordinary failure/retry/exhaustion,
+uncertain outcomes, and adapter rejection without raw diagnostics or false
+confirmation. Pending submissions use an injected unresolved promise; three
+additional form submissions during that state leave the adapter call count at
+one. Failure and uncertainty tests assert that no result region is shown.
+Only the documented one-time retry after a retryable service failure reaches
+`recovered`; correction permits a fresh request after invalid input.
+
+The service-boundary test throws an error containing internal-looking
+diagnostic text inside the Permits-configured boundary. It asserts the safe
+Permits fallback, absence of the raw error in user-visible content, a
+"Return to available services" link, and continued rendering of a sibling
+service. React logs the simulated exception to the test console by design;
+the fallback does not render it.
+
+### Build-size budget
+
+| Evidence field             | Recorded result                                                                                                                                                                                                                |
+| -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Command and mode           | `pnpm build`; TypeScript check followed by Vite 7.3.8 production client build.                                                                                                                                                 |
+| Production host output     | 48 modules transformed; `dist/assets/index-C-gzN4ya.js` 271.01 kB raw / 82.08 kB gzip; `dist/assets/index-Nbmz5K6C.css` 10.60 kB raw / 2.43 kB gzip; HTML 0.57 kB raw / 0.33 kB gzip.                                          |
+| Isolated Permits candidate | `pnpm service:prepare permits`; `permits.js` 32.77 kB raw / 7.51 kB gzip; `permits.css` 10.60 kB raw / 2.43 kB gzip. React remains a host peer dependency, so this is not the full initial-route transfer.                     |
+| Measured entry             | Production preview at `/#permits-appointments`. The hash is an in-page anchor; the host emits one eager JS entry and one CSS asset.                                                                                            |
+| Budget source              | [`non-functional-requirements.md`](./non-functional-requirements.md), Performance: initial-route JS ≤ 200 kB gzip, CSS ≤ 50 kB gzip; mobile lab LCP median ≤ 2.5 s.                                                            |
+| Decision                   | The host JS and CSS and the isolated candidate JS and CSS are within their respective transfer-size limits. No size remediation or budget exception is needed. This is local build evidence, not production network telemetry. |
+
+For contributor context, a separate production build with temporary
+source maps (`pnpm exec vite build --sourcemap --outDir
+build/performance-analysis`) showed the largest mapped source as
+`react-dom-client.production.js` (625,168 source bytes), followed by the
+Permits appointment component (21,839), React production runtime (19,412),
+design tokens (17,827), and shared UI forms (16,708). Resident Support and
+Community Services source inputs are also present in the eager host build.
+These are source-map input lengths, not minified or gzip allocations and
+must not be summed as transfer sizes. The isolated candidate confirms the
+Permits flow is 7.51 kB gzip JS with React external. If the single host entry
+approaches its threshold, route-level splitting is a follow-up requiring a
+host routing/loading decision; it is not justified by this below-budget
+measurement.
+
+### User-perceived loading observation
+
+Three Lighthouse mobile lab runs used the production preview built above:
+
+| Run        |                      LCP |
+| ---------- | -----------------------: |
+| 1          |               777.576 ms |
+| 2          |               773.268 ms |
+| 3          |               768.692 ms |
+| **Median** | **773.268 ms (0.773 s)** |
+
+Reproduction command (use a distinct JSON output path for each run):
+
+```powershell
+pnpm dlx lighthouse http://127.0.0.1:4173/#permits-appointments `
+  --only-categories=performance --form-factor=mobile --quiet `
+  --output=json --output-path="$env:TEMP\permits-lh-1.json" `
+  --chrome-path="C:\Program Files\Google\Chrome\Application\chrome.exe" `
+  --chrome-flags="--headless=new --no-sandbox"
+```
+
+Environment: Lighthouse 13.7.0; local Windows Vite production preview and
+Chrome Headless 158.0.0.0; mobile emulation at 412 × 823 CSS px, device scale
+factor 1.75, Moto G Power (2022) emulated user agent, simulated throttling
+(150 ms RTT, 1,638.4 Kbps throughput, 4× CPU slowdown), and Lighthouse
+default storage reset. These are repeatable local lab observations, not
+physical-device results or a real-user p75. The LCP candidate in the first
+report was the shared token-reference explanatory paragraph
+(`div.welcome > section#token-reference > div.token-demo > p`), not a
+Permits-specific element; this hash-entry load therefore measures the eager
+host page. The median is below the provisional lab target, with no loading
+budget remediation indicated. No standalone module LCP or production
+telemetry is claimed.
+
+### Accessibility observations and follow-up
+
+| Finding and tested condition                                                                                                                                                         | Result and impact                                                                                                                                                                                                                                                                                                                        | Disposition                                                                                          | Accountable owner role                               | Next action                                                                                                                                                                    |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- | ---------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Chromium Headless 158 keyboard inspection at `/#permits-appointments`, 412 × 823 CSS px: press Enter on the empty form, activate the first summary link, correct fields, and submit. | Summary received focus and exposed two field links; invalid controls had `aria-invalid="true"` and retained their instruction/error IDs in `aria-describedby`. The link focused its category control; successful submission focused the result region with a visible 3 px outline. This supports keyboard recovery in this Chromium run. | **Remediated** for the observed path; other engines remain unverified.                               | Permits service UI owner                             | Preserve the focused Testing Library coverage; run equivalent checks in supported Firefox and Safari before release.                                                           |
+| Screen-reader-oriented DOM inspection of the same state transitions; no NVDA, JAWS, VoiceOver, or other screen reader was run.                                                       | Loading uses a status region, request failure uses alert semantics, invalid fields have associated text, and focus moves to summary/result/failure targets. Actual speech, timing, interruption, and duplicate announcement behavior remain unknown and could affect understanding of asynchronous changes.                              | **Scoped follow-up**                                                                                 | Accessibility owner / Service UI team                | Test invalid, submitting, confirmed, retryable failure, uncertainty, and recovered states with NVDA + Firefox/Chrome and VoiceOver + Safari; record speech and focus outcomes. |
+| Responsive browser observations at 320, 768, and 1280 CSS px, including invalid, loading, success, failure/retry, and uncertain states (see integrated browser verification above).  | No document horizontal overflow was observed; available actions and status text remained within the card, and focus outlines were visible in Chromium. 200% zoom and Firefox/Safari layout/focus were not measured; clipping under those conditions remains a possible usability impact.                                                 | **Accepted risk** for the measured Chromium widths; zoom/cross-browser coverage is scoped follow-up. | Frontend Platform owner and Permits service UI owner | Before release, repeat at 200% zoom and in supported Firefox/Safari; reopen if actions, errors, or focus rings clip.                                                           |
+
+Simple checks: run the two commands in the behavior section, `pnpm build`,
+and the three-run Lighthouse command above. The boundary test asserts the
+fallback behavior; assistive-technology and cross-browser checks remain
+manual follow-ups and are not represented as automated passes.
 
 ## Verification
 

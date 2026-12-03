@@ -1,4 +1,10 @@
-import { fireEvent, render, screen, within } from "@testing-library/react";
+import {
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import { PermitsModule } from "./index";
@@ -227,6 +233,48 @@ describe("PermitsModule", () => {
     expect(category).toHaveFocus();
     expect(category).toHaveValue("");
     expect(date).toHaveValue("");
+  });
+
+  it("ignores repeated submission while the controlled adapter is pending", async () => {
+    const user = userEvent.setup();
+    let resolvePending!: (result: { status: "confirmed" }) => void;
+    const pending = new Promise<{ status: "confirmed" }>((resolve) => {
+      resolvePending = resolve;
+    });
+    const submitExample = vi.fn().mockReturnValue(pending);
+    render(<PermitsModule onSubmitExample={submitExample} />);
+
+    await enterValidRequest(user);
+    const form = screen.getByRole("form", {
+      name: "Request a permit appointment",
+    });
+    await user.click(
+      within(form).getByRole("button", { name: "Submit appointment request" }),
+    );
+
+    expect(form).toHaveAttribute("aria-busy", "true");
+    expect(within(form).getByRole("status")).toHaveTextContent(
+      "Submitting synthetic appointment request",
+    );
+    expect(
+      within(form).queryByRole("region", {
+        name: "Appointment request result",
+      }),
+    ).not.toBeInTheDocument();
+
+    fireEvent.submit(form);
+    fireEvent.submit(form);
+    fireEvent.submit(form);
+    expect(submitExample).toHaveBeenCalledTimes(1);
+
+    resolvePending({ status: "confirmed" });
+    const result = await within(form).findByRole("region", {
+      name: "Appointment request result",
+    });
+    await waitFor(() => expect(result).toHaveFocus());
+    expect(result).toHaveTextContent(
+      "Synthetic appointment request confirmed for this demonstration",
+    );
   });
 
   it("rejects a category outside the permits-owned eligibility choices", async () => {

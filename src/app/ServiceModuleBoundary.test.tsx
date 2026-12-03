@@ -32,14 +32,20 @@ describe("ServiceModuleBoundary", () => {
     ).toHaveTextContent("Other service remains available");
   });
 
-  it("supports a service-owned safe fallback without exposing the thrown error", () => {
+  it("contains a Permits render failure with a safe next step", () => {
+    const rawError = /internal stack|report payload/i;
     render(
-      <ServiceModuleBoundary
-        unavailableTitle="Permits are temporarily unavailable"
-        unavailableMessage="The permits appointment demonstration cannot be displayed."
-      >
-        <BrokenService />
-      </ServiceModuleBoundary>,
+      <>
+        <ServiceModuleBoundary
+          unavailableTitle="Permits are temporarily unavailable"
+          unavailableMessage="The permits appointment demonstration cannot be displayed. No appointment details are available here. You can continue to other available services."
+        >
+          <BrokenService />
+        </ServiceModuleBoundary>
+        <section aria-label="Other service example">
+          Other service remains available
+        </section>
+      </>,
     );
 
     expect(
@@ -48,10 +54,17 @@ describe("ServiceModuleBoundary", () => {
       }),
     ).toBeInTheDocument();
     expect(screen.getByRole("alert")).toHaveTextContent(
-      "The permits appointment demonstration cannot be displayed.",
+      "The permits appointment demonstration cannot be displayed. No appointment details are available here.",
     );
+    expect(screen.getByRole("alert")).not.toHaveTextContent(rawError);
+    expect(
+      screen.getByRole("link", { name: "Return to available services" }),
+    ).toHaveAttribute("href", "#available-services");
+    expect(
+      screen.getByRole("region", { name: "Other service example" }),
+    ).toHaveTextContent("Other service remains available");
     expect(screen.getByRole("alert")).not.toHaveTextContent(
-      /internal stack|report payload/i,
+      "Error: internal stack and report payload",
     );
   });
 });
