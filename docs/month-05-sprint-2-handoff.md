@@ -43,6 +43,36 @@ version or publication claim.
 
 ## Verification evidence
 
+- **Synthetic fixture inventory:** the service-owned fixed values include
+  `UNIT 0 / IMAGINARY BLOCK` and a demo-only missed-bin reference, fictional
+  weekday permit windows, and a Community learning hall example. The
+  [fixture catalogue](./synthetic-fixture-catalogue.md) lists the supported
+  states, sample inputs/outcomes, source files, consuming tests, and explicit
+  safe-data boundaries for each service.
+- **Journey tests:** the focused missed-bin and render-boundary run passed 12
+  tests across 2 files; the isolated candidate passed 11 Resident Support
+  tests. Tests cover validation/focus, pending and duplicate-submit behavior,
+  failure without false success, retry/correction recovery, uncertainty, and
+  fallback safety. Commands and detailed results are in the
+  [Task 3 evidence record](./month-05-sprint-2-task-3-evidence.md).
+- **Performance:** the build entry was 80.55 kB gzip JavaScript / 2.38 kB
+  gzip CSS against 200/50 kB limits. Lighthouse mobile LCP runs were
+  782.683, 771.010, and 772.391 ms; median 772.391 ms (0.772 s), below the
+  2.5 s lab target. This measured the single host page at the missed-bin
+  anchor; its LCP candidate was preceding shared content, not the report form.
+- **Accessibility:** automated checks cover accessible names, help,
+  validation relationships, status roles, and expected focus targets.
+  Chromium checks observed no overflow at 320 and 1280 CSS px. Screen-reader
+  announcements, Firefox/Safari focus behavior, and 200% zoom remain scoped
+  follow-ups with owner roles and next actions in the
+  [Task 3 evidence record](./month-05-sprint-2-task-3-evidence.md).
+- **Defect isolation:** while the deliberately faulty missed-bin branch was
+  active, both Permits and Community Services sample flows rendered their
+  results and accepted synthetic requests. The focused detector failed as
+  expected; after restoration, the detector, 11 isolated service tests, and
+  four sibling tests passed. The
+  [recovery drill](./missed-bin-recovery-drill.md) records the active and
+  restored checks and the remaining local-only limitations.
 - Behavior, resilience, focus, manual accessibility findings, performance
   budget, and the three-run Lighthouse mobile LCP result are in the
   [Task 3 evidence record](./month-05-sprint-2-task-3-evidence.md).
@@ -53,13 +83,13 @@ version or publication claim.
   [recovery drill record](./missed-bin-recovery-drill.md).
 - In this handoff task, `pnpm service:prepare resident-support` passed with 11
   tests; the version-label app test passed; Permits and Community Services
-  tests passed (4 tests). The full `pnpm check` is the final aggregate gate.
+  tests passed (4 tests). Final `pnpm check` passed lint, boundaries,
+  contracts, 22 test files / 67 tests, formatting, type-check, and production
+  build.
 - The production-preview browser smoke at
   `http://127.0.0.1:4173/#missed-bin-report` exercised success,
   failure/retry/recovered success, and uncertain no-retry. Safe package/module
   labels and both sibling services remained visible.
-- Final `pnpm check` passed: lint, boundaries, contracts, 22 test files / 67
-  tests, formatting, type-check, and production build.
 
 ## Operational readiness and constraints
 

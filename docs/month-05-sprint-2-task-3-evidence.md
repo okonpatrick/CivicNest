@@ -1,5 +1,25 @@
 # Month 5 Sprint 2 Task 3: missed-bin resilience and performance evidence
 
+## Review snapshot
+
+- **Journey and resilience:** the focused Testing Library suite covers form
+  labels and instructions, invalid-summary focus and correction, controlled
+  pending state, duplicate activation, local failure without false success,
+  retry limits, uncertain outcomes, recovered success, and safe render
+  fallback. `pnpm service:prepare resident-support` passes all 11 service
+  tests; the boundary suite brings the earlier focused result to 12 tests.
+- **Bundle budget:** `pnpm build` produced 80.55 kB gzip JavaScript and
+  2.38 kB gzip CSS against 200 kB and 50 kB limits.
+- **Mobile loading:** three production-preview Lighthouse runs reported LCP
+  782.683, 771.010, and 772.391 ms; median 772.391 ms (0.772 s), below the
+  2.5 s lab-baseline target. The LCP candidate is shared host content, not the
+  missed-bin form, so this is not a standalone-module or field-performance
+  claim.
+- **Manual accessibility:** screen-reader announcement behavior and
+  cross-browser focus/200% zoom remain scoped follow-ups; tested Chromium
+  widths had no horizontal overflow. Owners and next actions are recorded
+  below.
+
 ## Behavior and resilience verification
 
 Run from the repository root with the lockfile-installed dependencies.
