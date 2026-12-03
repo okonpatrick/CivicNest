@@ -17,25 +17,25 @@ This contract is an architecture decision for the existing workspace component
 and for subsequent Permits changes. It does not claim that a real appointment
 backend, independently deployable route, or runtime module loader exists.
 
-## Current implementation baseline
+## Implementation alignment
 
-The current `PermitsModule` is a local synthetic demonstration, not yet a full
-implementation of this contract. Its request state is a private four-value
-union rather than shared `RequestState`; it covers invalid, submitting,
-success, and retryable failure, but has no timeout-like uncertainty or
-recovery-after-correction flow. Appointment availability has loading and
-success fixtures but no explicit empty result. The host currently wraps
-Resident Support in an error boundary, but not Permits. These are implementation
-gaps for the follow-on screen/workflow task, not behaviors claimed as already
-delivered here.
+The appointment flow now uses the shared `RequestState` transition contract,
+typed Permits-only fixtures, deterministic local availability and submission
+outcomes, and distinct safe handling for invalid, retryable, uncertain, and
+unexpected adapter outcomes. Empty availability remains a Permits-owned
+presentation state, separate from request lifecycle. The CivicNest host wraps
+Permits in its own safe render boundary. The release limitations below still
+apply: local candidate isolation is not independent deployment or live
+rollback.
 
 ## Public API and import rules
 
 The host-facing surface is the `PermitsModule` component, with only
 presentation composition such as `headingLevel` considered a stable host prop.
 No permit form model, request result, validation type, fixture, synthetic
-outcome selector, or adapter callback is a host API. Keep test injection
-private to the module's tests or behind a service-owned local adapter.
+outcome selector, or adapter callback is a host API. Test injection is kept
+private to the component's module-local tests; the demonstration controls
+select from fixed service-owned outcomes and use a local adapter.
 
 The intended barrel is deliberately small:
 
@@ -43,13 +43,10 @@ The intended barrel is deliberately small:
 export { PermitsModule } from "./index.tsx";
 ```
 
-The current `services/permits/index.ts` also exports
-`permitsSuccessDemoFixture`, and `consumer-fixtures/permits/index.tsx`
-currently imports it. Treat that fixture export as transitional contract
-surface, not the design target. Before promoting this contract, remove the
-fixture from the public barrel and update the consumer fixture to verify the
-public module rather than reaching into permit-owned data. The typed fixture
-remains available to Permits through its owner-local relative import.
+The `services/permits/index.ts` barrel exports only `PermitsModule`.
+`consumer-fixtures/permits/index.tsx` verifies that public entry rather than
+reaching into permit-owned data. Typed fixtures remain available to Permits
+through owner-local relative imports and are not pulled into the host contract.
 
 Permits may import only its own implementation and fixtures plus the three
 approved shared package roots above. It must not import another service's
@@ -115,11 +112,8 @@ orchestration; do not use an error boundary as request handling.
 | Shared CivicNest shell with service boundary (**selected**) | Consistent navigation, accessible shared components, and token compatibility. Ownership, tests, imports, and local candidate preparation remain service-scoped. A Permits render failure can be contained separately. | Production uses one host build; a boundary cannot undo a broken event handler or restore a deployed artifact. Local candidate preparation is not production release isolation. |
 
 Keep the shell integration but prepare Permits as a separately identifiable
-candidate. Wrap Permits in its own host `ServiceModuleBoundary`, independently
-of Resident Support and Community Services. The current host has a boundary
-around Resident Support only; adding the Permits boundary is a host integration
-change to be made with the implementation, not a claim about current
-containment.
+candidate. Permits is wrapped in its own host `ServiceModuleBoundary`,
+independently of Resident Support and Community Services.
 
 ## Release identification and recovery decision
 
@@ -158,6 +152,32 @@ mean a deployed module was rolled back independently. A production release
 design must add host-side pinning and compatible-version checks before
 claiming that a defective deployed Permits release can be reverted while
 existing services continue running.
+
+## Implementation baseline for the next measurement task
+
+The same local `pnpm service:prepare permits` process was run before and after
+the request-flow implementation. The pre-flow workspace candidate emitted
+20.82 kB JavaScript / 4.91 kB gzip and 10.20 kB CSS / 2.38 kB gzip. The
+implemented candidate emitted 32.60 kB JavaScript / 7.48 kB gzip and 10.60 kB
+CSS / 2.43 kB gzip. This is a local isolated-candidate comparison, not
+production transfer size, runtime performance, or a measured standalone page.
+The approximately 2.48 kB gzip JavaScript increase is the most visible
+candidate-size change; the flow adds request-state orchestration, validation,
+and deterministic synthetic availability/outcome handling. Shared React
+remains external to this candidate.
+
+An integrated local browser smoke at requested 320 px and 1280 px viewports
+reported document widths equal to the respective client widths (305 px and
+1265 px; the difference is the vertical scrollbar). The Permits card measured
+273 px and 309 px wide, respectively, and the submit control remained within
+the card. This is a bounded Chromium observation, not a supported-browser or
+zoom audit.
+
+Month 6's next performance task should rerun the documented build and
+user-perceived loading process, attribute the host and isolated-candidate
+contributors using a comparable method, and decide whether the added
+workflow warrants remediation. No field metric or independent module route
+is claimed here.
 
 ## Verification
 

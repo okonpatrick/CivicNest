@@ -74,7 +74,9 @@ describe("permit fixture states through shared public components", () => {
       name: "Check the appointment request",
     });
     expect(within(summary).getAllByRole("link")).toHaveLength(2);
-    expect(summary).toHaveTextContent("Choose a fictional permit category.");
+    expect(summary).toHaveTextContent(
+      "Choose one of the listed fictional permit categories.",
+    );
     expect(
       screen.getByRole("textbox", { name: "Permit category" }),
     ).toHaveAttribute("aria-invalid", "true");

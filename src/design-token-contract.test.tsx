@@ -86,8 +86,9 @@ describe("public design-token contracts", () => {
 
     await user.tab();
     await user.tab();
+    await user.tab();
     const action = screen.getByRole("button", {
-      name: "Show sample appointment options",
+      name: "Search sample availability",
     });
 
     expect(action).toHaveFocus();
@@ -99,7 +100,9 @@ describe("public design-token contracts", () => {
       "--cn-focus-ring-offset": tokens.focus.ring.offset,
     });
     expect(
-      within(permits).getByRole("region", { name: "Appointment options" }),
+      within(permits).getByRole("region", {
+        name: "Sample appointment availability",
+      }),
     ).not.toHaveAttribute("style");
     expect(getStylesheetRule(".service-card :focus-visible")).toContain(
       "outline: var(--cn-focus-ring-width) solid var(--cn-focus-ring-color)",
@@ -117,18 +120,26 @@ describe("public design-token contracts", () => {
 
     await user.tab();
     await user.tab();
+    await user.tab();
     const permits = screen.getByRole("article", { name: "Permits" });
     const permitsAction = within(permits).getByRole("button", {
-      name: "Show sample appointment options",
+      name: "Search sample availability",
     });
     expect(permitsAction).toHaveFocus();
     expect(
-      within(permits).getByRole("region", { name: "Appointment options" }),
+      within(permits).getByRole("region", {
+        name: "Sample appointment availability",
+      }),
     ).not.toHaveAttribute("style");
-    expect(within(permits).getByRole("status")).toHaveTextContent(
-      "Loading sample appointment options.",
+    expect(
+      within(permits).getByRole("region", {
+        name: "Sample appointment availability",
+      }),
+    ).toHaveTextContent(
+      "Search for sample appointment windows to see fictional availability.",
     );
 
+    await user.tab();
     await user.tab();
     await user.tab();
     await user.tab();

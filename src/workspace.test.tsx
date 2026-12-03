@@ -87,12 +87,17 @@ function describeLegacyTokenExhaustively(name: CivicNestTokenName): string {
 }
 
 describe("governed workspace public APIs", () => {
-  it("renders the static Permits fixture without a status live region", () => {
+  it("renders the Permits public entry without importing its private fixtures", () => {
     render(<PermitsSummary />);
 
     const card = screen.getByRole("article", { name: "Permits" });
     expect(
-      within(card).getByText(/Example option A: a fictional weekday morning/),
+      within(card).getByRole("heading", {
+        name: "Request a permit appointment",
+      }),
+    ).toBeVisible();
+    expect(
+      within(card).getByText(/No municipal service is contacted/),
     ).toBeVisible();
     expect(within(card).queryByRole("status")).not.toBeInTheDocument();
   });
@@ -388,7 +393,7 @@ describe("governed workspace public APIs", () => {
 
     await user.click(
       within(permits).getByRole("button", {
-        name: "Show sample appointment options",
+        name: "Search sample availability",
       }),
     );
     expect(within(permits).getByRole("status")).toHaveTextContent(
@@ -504,13 +509,13 @@ describe("governed workspace public APIs", () => {
 
     await user.click(
       screen.getByRole("button", {
-        name: "Show sample appointment options",
+        name: "Search sample availability",
       }),
     );
 
     const permits = screen.getByRole("article", { name: "Permits" });
-    const unmigratedStatus = within(permits).getByRole("status");
-    expect(unmigratedStatus).toHaveStyle({
+    const permitsStatus = within(permits).getByRole("status");
+    expect(permitsStatus).toHaveStyle({
       "--cn-feedback-success-text":
         civicNestSemanticTokenTaxonomy.color.state.success,
     });
@@ -518,7 +523,7 @@ describe("governed workspace public APIs", () => {
       "--cn-color-success-text":
         civicNestSemanticTokenTaxonomy.color.state.success,
     });
-    expect(unmigratedStatus).toHaveTextContent("Example option A");
+    expect(permitsStatus).toHaveTextContent("Example option A");
   });
 
   it("renders independent service content and loading, success, and error states", () => {
@@ -556,8 +561,12 @@ describe("governed workspace public APIs", () => {
     expect(
       within(residentSupport).getByText(/Example guidance is ready to explore/),
     ).toBeInTheDocument();
-    expect(within(permits).getByRole("status")).toHaveTextContent(
-      "Loading sample appointment options.",
+    expect(
+      within(permits).getByRole("region", {
+        name: "Sample appointment availability",
+      }),
+    ).toHaveTextContent(
+      "Search for sample appointment windows to see fictional availability.",
     );
     expect(within(communityServices).getByRole("alert")).toHaveTextContent(
       "The synthetic sample request failed. Example services could not be loaded.",
@@ -575,8 +584,9 @@ describe("governed workspace public APIs", () => {
 
     await user.tab();
     await user.tab();
+    await user.tab();
     const action = screen.getByRole("button", {
-      name: "Show sample appointment options",
+      name: "Search sample availability",
     });
     expect(action).toHaveFocus();
     const focusRule = getStylesheetRule(".service-card :focus-visible");
@@ -590,9 +600,8 @@ describe("governed workspace public APIs", () => {
       "--cn-focus-ring-offset":
         civicNestSemanticTokenTaxonomy.focus.ring.offset,
     });
-    const note = within(permits).getByRole("note");
-    expect(note).toHaveTextContent(
-      "Sample options only; no appointment is reserved.",
+    expect(permits).toHaveTextContent(
+      "These examples are fictional. No municipal service is contacted and no appointment is reserved.",
     );
     expect(permits).toHaveStyle({
       "--cn-color-warning-text":
@@ -609,7 +618,7 @@ describe("governed workspace public APIs", () => {
       "Example option B",
     );
     const refreshButton = screen.getByRole("button", {
-      name: "Refresh sample appointment options",
+      name: "Search sample availability",
     });
     expect(refreshButton).toHaveFocus();
   });

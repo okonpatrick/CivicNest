@@ -172,7 +172,12 @@ export default function App({ appName }: AppProps) {
               <ServiceModuleBoundary>
                 <ResidentSupportModule headingLevel={3} />
               </ServiceModuleBoundary>
-              <PermitsModule headingLevel={3} />
+              <ServiceModuleBoundary
+                unavailableMessage="The permits appointment demonstration cannot be displayed. No appointment details are available here. You can continue to other available services."
+                unavailableTitle="Permits are temporarily unavailable"
+              >
+                <PermitsModule headingLevel={3} />
+              </ServiceModuleBoundary>
               <CommunityServicesModule headingLevel={3} />
             </div>
           </ContentRegion>

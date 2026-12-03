@@ -39,11 +39,9 @@ service modules -> @civicnest/utils
 
 The host may compose service modules and consume shared package roots. The
 reverse dependency from a shared package into a service is prohibited.
-Canonical synthetic data stays in its owning service. A service may deliberately
-export a verification example from its own public root, as Permits does for
-`permitsSuccessDemoFixture`; the UI package never owns or exports that data.
-Consumer examples under `consumer-fixtures/<service>/` compile against those
-documented public imports.
+Canonical synthetic data stays private to its owning service. Consumer
+examples under `consumer-fixtures/<service>/` compile against documented
+public module entry points rather than importing another service's fixtures.
 
 ### Public contract and CSS delivery
 

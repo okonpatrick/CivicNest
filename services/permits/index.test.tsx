@@ -1,74 +1,124 @@
-import { render, screen, within } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import { PermitsModule } from "./index";
 
+async function enterValidRequest(user: ReturnType<typeof userEvent.setup>) {
+  await user.selectOptions(
+    screen.getByRole("combobox", { name: "Permit category" }),
+    "fictional-community-event",
+  );
+  await user.type(
+    screen.getByRole("textbox", { name: "Preferred appointment date" }),
+    "2026-04-15",
+  );
+}
+
 describe("PermitsModule", () => {
-  it("announces loading and sample success with a refresh control", async () => {
+  it("searches controlled availability and presents both empty and available examples", async () => {
     const user = userEvent.setup();
-    render(<PermitsModule />);
+    let resolveSearch!: (result: "available" | "empty") => void;
+    const pending = new Promise<"available" | "empty">((resolve) => {
+      resolveSearch = resolve;
+    });
+    const searchExample = vi.fn().mockReturnValueOnce(pending);
+    render(<PermitsModule onSearchExample={searchExample} />);
 
     const card = screen.getByRole("article", { name: "Permits" });
     const navigation = within(card).getByRole("navigation", {
       name: "Permits sections",
     });
-    const optionsLink = within(navigation).getByRole("link", {
-      name: "Appointment options",
+    const appointmentLink = within(navigation).getByRole("link", {
+      name: "Appointment request",
     });
+    expect(appointmentLink).toHaveAttribute("href", "#permits-appointments");
     expect(
-      document.getElementById(optionsLink.getAttribute("href")!.slice(1)),
-    ).toBe(within(card).getByRole("region", { name: "Appointment options" }));
-    expect(
-      within(card).getByRole("heading", { name: "Appointment options" }),
-    ).toBeInTheDocument();
-    expect(within(card).getByRole("note")).toHaveTextContent(
-      "Sample options only; no appointment is reserved.",
-    );
-    expect(within(card).getByRole("status")).toHaveTextContent(
-      "Loading sample appointment options.",
-    );
-
-    const showOptions = within(card).getByRole("button", {
-      name: "Show sample appointment options",
-    });
-    await user.tab();
-    expect(optionsLink).toHaveFocus();
-    await user.tab();
-    expect(showOptions).toHaveFocus();
-    await user.keyboard("{Enter}");
-    const success = within(card).getByRole("status");
-    expect(success).toHaveTextContent("Example option A");
-    expect(success).toHaveTextContent("does not reserve an appointment");
-    expect(
-      within(card).getByRole("button", {
-        name: "Refresh sample appointment options",
+      within(card).getByRole("region", {
+        name: "Sample appointment availability",
       }),
+    ).toHaveTextContent(/Search for sample appointment windows/);
+    expect(within(card).getByText(/Nothing is reserved or sent/)).toBeVisible();
+
+    await user.selectOptions(
+      within(card).getByRole("combobox", {
+        name: "Sample availability result",
+      }),
+      "empty",
+    );
+    await user.click(
+      within(card).getByRole("button", { name: "Search sample availability" }),
+    );
+    expect(await within(card).findByRole("status")).toHaveTextContent(
+      "Searching fictional appointment availability",
+    );
+    resolveSearch("empty");
+    expect(
+      await within(card).findByRole("heading", {
+        name: "Sample availability",
+      }),
+    ).toBeVisible();
+    expect(
+      within(card).getByText(/No fictional appointment windows/),
+    ).toBeVisible();
+
+    searchExample.mockResolvedValueOnce("available");
+    await user.selectOptions(
+      within(card).getByRole("combobox", {
+        name: "Sample availability result",
+      }),
+      "available",
+    );
+    await user.click(
+      within(card).getByRole("button", { name: "Search sample availability" }),
+    );
+    const options = await within(card).findByRole("status");
+    expect(options).toHaveTextContent("Example option A");
+    expect(options).toHaveTextContent("does not reserve an appointment");
+  });
+
+  it("shows a safe availability message when the local search adapter rejects", async () => {
+    const user = userEvent.setup();
+    const searchExample = vi
+      .fn()
+      .mockRejectedValue(new Error("internal availability endpoint"));
+    render(<PermitsModule onSearchExample={searchExample} />);
+
+    await user.click(
+      screen.getByRole("button", { name: "Search sample availability" }),
+    );
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "Sample availability could not be displayed.",
+    );
+    expect(screen.getByRole("alert")).not.toHaveTextContent(
+      /internal availability endpoint/i,
+    );
+    expect(
+      screen.getByRole("button", { name: "Search sample availability" }),
     ).toBeEnabled();
   });
 
-  it("validates and exposes pending, success, failure, and retry states for appointments", async () => {
+  it("validates, focuses the summary, prevents duplicate submission, and recovers after correction", async () => {
     const user = userEvent.setup();
-    let resolvePending!: () => void;
-    const pending = new Promise<void>((resolve) => {
+    let resolvePending!: (result: { status: "confirmed" }) => void;
+    const pending = new Promise<{ status: "confirmed" }>((resolve) => {
       resolvePending = resolve;
     });
-    const submitExample = vi
-      .fn()
-      .mockReturnValueOnce(pending)
-      .mockRejectedValueOnce(new Error("synthetic"))
-      .mockResolvedValueOnce(undefined);
+    const submitExample = vi.fn().mockReturnValue(pending);
     render(<PermitsModule onSubmitExample={submitExample} />);
 
     const form = screen.getByRole("form", {
-      name: "Permit appointment request",
+      name: "Request a permit appointment",
     });
-    const permitType = within(form).getByRole("combobox", {
+    const category = within(form).getByRole("combobox", {
       name: "Permit category",
     });
     const date = within(form).getByRole("textbox", {
       name: "Preferred appointment date",
     });
-    expect(permitType).toHaveAccessibleDescription(/fictional permit category/);
+    expect(category).toHaveAccessibleDescription(/fictional permit category/);
+    expect(category).toBeRequired();
+    expect(date).toBeRequired();
+
     await user.click(
       within(form).getByRole("button", { name: "Submit appointment request" }),
     );
@@ -76,15 +126,19 @@ describe("PermitsModule", () => {
       name: "Check the appointment request",
     });
     expect(summary).toHaveFocus();
+    expect(summary).toHaveTextContent(
+      "Choose one of the listed fictional permit categories",
+    );
+    expect(summary).toHaveTextContent("valid preferred appointment date");
     await user.click(
       within(summary).getByRole("link", {
-        name: /Permit category: Choose an example permit/,
+        name: /Permit category: Choose one of the listed fictional permit categories/,
       }),
     );
-    expect(permitType).toHaveFocus();
-    expect(permitType).toHaveAttribute("aria-invalid", "true");
+    expect(category).toHaveFocus();
+    expect(category).toHaveAttribute("aria-invalid", "true");
 
-    await user.selectOptions(permitType, "event");
+    await user.selectOptions(category, "fictional-community-event");
     await user.type(date, "2026-02-31");
     await user.click(
       within(form).getByRole("button", { name: "Submit appointment request" }),
@@ -93,46 +147,238 @@ describe("PermitsModule", () => {
       within(form).getByRole("region", {
         name: "Check the appointment request",
       }),
-    ).toHaveTextContent("Enter a valid appointment date as YYYY-MM-DD.");
+    ).toHaveTextContent("Enter a valid preferred appointment date");
     await user.clear(date);
     await user.type(date, "2026-04-15");
     await user.click(
       within(form).getByRole("button", { name: "Submit appointment request" }),
     );
     expect(form).toHaveAttribute("aria-busy", "true");
-    expect(date).toHaveAttribute("readonly");
+    expect(date).toBeDisabled();
     expect(within(form).getByRole("status")).toHaveTextContent(
       "Submitting synthetic appointment request",
     );
-    resolvePending();
-    const appointmentResult = await within(form).findByRole("region", {
-      name: "Appointment request result",
-    });
-    expect(appointmentResult).toHaveFocus();
-    expect(within(appointmentResult).getByRole("status")).toHaveTextContent(
-      "Synthetic appointment request submitted successfully. No appointment is reserved.",
+    fireEvent.submit(form);
+    expect(submitExample).toHaveBeenCalledTimes(1);
+    expect(submitExample).toHaveBeenCalledWith(
+      expect.objectContaining({
+        permitCategory: "fictional-community-event",
+        preferredDate: "2026-04-15",
+      }),
+      "success",
     );
 
-    await user.selectOptions(
-      within(form).getByRole("combobox", { name: "Synthetic response mode" }),
-      "failure",
-    );
-    await user.click(
-      within(form).getByRole("button", { name: "Submit appointment request" }),
-    );
-    expect(await within(form).findByRole("alert")).toHaveTextContent(
-      "synthetic appointment request failed",
-    );
-    await user.click(
-      within(form).getByRole("button", { name: "Retry appointment request" }),
-    );
-    const recoveredResult = within(form).getByRole("region", {
+    resolvePending({ status: "confirmed" });
+    const result = await within(form).findByRole("region", {
       name: "Appointment request result",
     });
-    expect(recoveredResult).toHaveFocus();
-    expect(within(recoveredResult).getByRole("status")).toHaveTextContent(
-      "Synthetic appointment request submitted successfully. No appointment is reserved.",
+    expect(result).toHaveFocus();
+    expect(result).toHaveTextContent("recovered after correction");
+    expect(result).toHaveTextContent("DEMO-ONLY-NOT-A-BOOKING-PERMIT-0001");
+    expect(result).toHaveTextContent("No appointment is reserved or sent");
+    await user.click(
+      within(form).getByRole("button", { name: "Start another example" }),
     );
-    expect(submitExample).toHaveBeenCalledTimes(3);
-  }, 15000);
+    expect(category).toHaveFocus();
+    expect(category).toHaveValue("");
+    expect(date).toHaveValue("");
+  });
+
+  it("rejects a category outside the permits-owned eligibility choices", async () => {
+    const user = userEvent.setup();
+    const submitExample = vi.fn();
+    render(<PermitsModule onSubmitExample={submitExample} />);
+    const category = screen.getByRole("combobox", {
+      name: "Permit category",
+    });
+
+    fireEvent.change(category, { target: { value: "unlisted-category" } });
+    await user.type(
+      screen.getByRole("textbox", { name: "Preferred appointment date" }),
+      "2026-04-15",
+    );
+    await user.click(
+      screen.getByRole("button", { name: "Submit appointment request" }),
+    );
+
+    expect(
+      screen.getByRole("region", {
+        name: "Check the appointment request",
+      }),
+    ).toHaveTextContent(
+      "Choose one of the listed fictional permit categories.",
+    );
+    expect(submitExample).not.toHaveBeenCalled();
+  });
+
+  it("offers one same-request retry after service failure and reports a recovered result", async () => {
+    const user = userEvent.setup();
+    const submitExample = vi
+      .fn()
+      .mockResolvedValueOnce({
+        status: "failed",
+        failureClass: "service-unavailable",
+      })
+      .mockResolvedValueOnce({ status: "confirmed" });
+    render(<PermitsModule onSubmitExample={submitExample} />);
+
+    await enterValidRequest(user);
+    await user.selectOptions(
+      screen.getByRole("combobox", { name: "Synthetic response mode" }),
+      "service-unavailable",
+    );
+    await user.click(
+      screen.getByRole("button", { name: "Submit appointment request" }),
+    );
+    const failure = await screen.findByRole("region", {
+      name: "Appointment request problem",
+    });
+    expect(failure).toHaveFocus();
+    expect(failure).toHaveTextContent(/temporarily unavailable/);
+    expect(failure).toHaveTextContent(/same example once/);
+    expect(failure).not.toHaveTextContent(/DEMO-ONLY-NOT-A-BOOKING/);
+
+    await user.click(
+      within(failure).getByRole("button", {
+        name: "Retry the same appointment request",
+      }),
+    );
+    const result = await screen.findByRole("region", {
+      name: "Appointment request result",
+    });
+    expect(result).toHaveFocus();
+    expect(result).toHaveTextContent("recovered after retry");
+    expect(submitExample).toHaveBeenCalledTimes(2);
+    expect(submitExample.mock.calls[0]?.[0]).toEqual(
+      submitExample.mock.calls[1]?.[0],
+    );
+    expect(submitExample.mock.calls[1]?.[1]).toBe("success");
+  });
+
+  it("uses its local synthetic adapter for deterministic demo failure and retry", async () => {
+    const user = userEvent.setup();
+    render(<PermitsModule />);
+
+    await enterValidRequest(user);
+    await user.selectOptions(
+      screen.getByRole("combobox", { name: "Synthetic response mode" }),
+      "service-unavailable",
+    );
+    await user.click(
+      screen.getByRole("button", { name: "Submit appointment request" }),
+    );
+    const failure = await screen.findByRole("region", {
+      name: "Appointment request problem",
+    });
+    expect(failure).toHaveTextContent(/temporarily unavailable/);
+    expect(
+      screen.queryByRole("region", { name: "Appointment request result" }),
+    ).not.toBeInTheDocument();
+
+    await user.click(
+      within(failure).getByRole("button", {
+        name: "Retry the same appointment request",
+      }),
+    );
+    const result = await screen.findByRole("region", {
+      name: "Appointment request result",
+    });
+    expect(result).toHaveTextContent("recovered after retry");
+    expect(result).toHaveTextContent("No appointment is reserved or sent");
+  });
+
+  it("does not offer another retry after a second service failure", async () => {
+    const user = userEvent.setup();
+    const submitExample = vi.fn().mockResolvedValue({
+      status: "failed",
+      failureClass: "service-unavailable",
+    });
+    render(<PermitsModule onSubmitExample={submitExample} />);
+
+    await enterValidRequest(user);
+    await user.selectOptions(
+      screen.getByRole("combobox", { name: "Synthetic response mode" }),
+      "service-unavailable",
+    );
+    await user.click(
+      screen.getByRole("button", { name: "Submit appointment request" }),
+    );
+    const firstFailure = await screen.findByRole("region", {
+      name: "Appointment request problem",
+    });
+    await user.click(
+      within(firstFailure).getByRole("button", {
+        name: "Retry the same appointment request",
+      }),
+    );
+    const exhaustedFailure = await screen.findByRole("region", {
+      name: "Appointment request problem",
+    });
+    expect(exhaustedFailure).toHaveFocus();
+    expect(exhaustedFailure).toHaveTextContent(
+      "The appointment example remains unavailable.",
+    );
+    expect(
+      within(exhaustedFailure).queryByRole("button", { name: /retry/i }),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("region", { name: "Appointment request result" }),
+    ).not.toBeInTheDocument();
+    expect(submitExample).toHaveBeenCalledTimes(2);
+  });
+
+  it("does not offer retry or success after a timeout-like uncertain result", async () => {
+    const user = userEvent.setup();
+    const submitExample = vi.fn().mockResolvedValueOnce({
+      status: "failed",
+      failureClass: "outcome-uncertain",
+    });
+    render(<PermitsModule onSubmitExample={submitExample} />);
+
+    await enterValidRequest(user);
+    await user.selectOptions(
+      screen.getByRole("combobox", { name: "Synthetic response mode" }),
+      "outcome-uncertain",
+    );
+    await user.click(
+      screen.getByRole("button", { name: "Submit appointment request" }),
+    );
+    const failure = await screen.findByRole("region", {
+      name: "Appointment request problem",
+    });
+    expect(failure).toHaveFocus();
+    expect(failure).toHaveTextContent(/could not confirm whether/i);
+    expect(failure).toHaveTextContent(/Do not submit it again/i);
+    expect(
+      within(failure).queryByRole("button", { name: /retry/i }),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("region", { name: "Appointment request result" }),
+    ).not.toBeInTheDocument();
+    expect(submitExample).toHaveBeenCalledTimes(1);
+  });
+
+  it("maps an unexpected adapter rejection to safe request feedback", async () => {
+    const user = userEvent.setup();
+    const submitExample = vi
+      .fn()
+      .mockRejectedValueOnce(new Error("internal endpoint and payload"));
+    render(<PermitsModule onSubmitExample={submitExample} />);
+
+    await enterValidRequest(user);
+    await user.click(
+      screen.getByRole("button", { name: "Submit appointment request" }),
+    );
+    const failure = await screen.findByRole("region", {
+      name: "Appointment request problem",
+    });
+    expect(failure).toHaveFocus();
+    expect(failure).toHaveTextContent(
+      "We could not complete this appointment example.",
+    );
+    expect(failure).not.toHaveTextContent(/internal endpoint|payload/i);
+    expect(
+      within(failure).queryByRole("button", { name: /retry/i }),
+    ).not.toBeInTheDocument();
+  });
 });

@@ -230,6 +230,29 @@ body {
   overflow-wrap: anywhere;
 }
 
+.permits__request-form {
+  display: grid;
+  min-width: 0;
+  gap: 1rem;
+  margin-top: 1.5rem;
+}
+
+.permits__availability {
+  min-width: 0;
+  margin-top: 1rem;
+  overflow-wrap: anywhere;
+}
+
+.permits__availability :where(p, li, strong) {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.permits__focus-target:focus {
+  outline: var(--cn-focus-ring-width) solid var(--cn-focus-ring-color);
+  outline-offset: var(--cn-focus-ring-offset);
+}
+
 .service-card :where(p, li, strong, h2, h3, h4, h5) {
   min-width: 0;
   overflow-wrap: anywhere;
@@ -562,6 +585,7 @@ textarea.cn-form-field__input {
   .cn-form-field :focus-visible,
   .cn-form-group :focus-visible,
   .service-card :focus-visible,
+  .permits__focus-target:focus,
   .missed-bin-report__focus-target:focus,
   .cn-action-button:focus-visible,
   .cn-action-link:focus-visible {

@@ -31,4 +31,27 @@ describe("ServiceModuleBoundary", () => {
       screen.getByRole("region", { name: "Other available service" }),
     ).toHaveTextContent("Other service remains available");
   });
+
+  it("supports a service-owned safe fallback without exposing the thrown error", () => {
+    render(
+      <ServiceModuleBoundary
+        unavailableTitle="Permits are temporarily unavailable"
+        unavailableMessage="The permits appointment demonstration cannot be displayed."
+      >
+        <BrokenService />
+      </ServiceModuleBoundary>,
+    );
+
+    expect(
+      screen.getByRole("heading", {
+        name: "Permits are temporarily unavailable",
+      }),
+    ).toBeInTheDocument();
+    expect(screen.getByRole("alert")).toHaveTextContent(
+      "The permits appointment demonstration cannot be displayed.",
+    );
+    expect(screen.getByRole("alert")).not.toHaveTextContent(
+      /internal stack|report payload/i,
+    );
+  });
 });

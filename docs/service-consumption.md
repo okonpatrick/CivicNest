@@ -37,40 +37,23 @@ direction and repository layout.
 
 ## Worked example: permit appointment status
 
-The following downstream consumer uses a service-owned synthetic fixture, a
-shared accessible card, and a shared text utility. The heading, message, and
-fixture are owned by Permits; the fixture is deliberately available through
-the `@civicnest/permits` root. A host may choose a route for `PermitsModule`,
-but the route and any request model remain the service/host's responsibility
-rather than becoming part of `ServiceCard`.
+The downstream consumer uses the Permits service's public module entry. The
+appointment wording, form, typed fixtures, validation, and local orchestration
+remain inside Permits; the host owns composition and route integration.
 
 ```tsx
-import { ServiceCard } from "@civicnest/ui";
-import { permitsSuccessDemoFixture } from "@civicnest/permits";
-import { normalizeDisplayText } from "@civicnest/utils";
+import { PermitsModule } from "@civicnest/permits";
 
 export function PermitsSummary() {
-  const message = normalizeDisplayText(
-    permitsSuccessDemoFixture.options
-      .map((option) => `${option.label}: ${option.detail}`)
-      .join(". "),
-  );
-
-  return (
-    <ServiceCard
-      title="Permits"
-      description={normalizeDisplayText("Example permit appointment options.")}
-    >
-      <p>{message}</p>
-    </ServiceCard>
-  );
+  return <PermitsModule headingLevel={2} />;
 }
 ```
 
-`ServiceCard` supplies an article with an accessible name from its title and
-description from its description prop. Static fixture text is ordinary
-content, not a live update. For a meaningful result that arrives
-asynchronously, use `StatusMessage` from `@civicnest/ui`; for example:
+The host's shared shell supplies global landmarks and navigation. The
+service-owned module composes generic public UI components and owns its
+resident-facing request states. For meaningful asynchronous updates, shared
+`StatusMessage` and `LoadingIndicator` components supply accessible semantics;
+the content remains Permits-owned.
 
 ```tsx
 import { StatusMessage } from "@civicnest/ui";
@@ -92,17 +75,16 @@ token package documents its WCAG 2.2 AA design target and measured contrast
 for supported state surfaces in the
 [semantic token taxonomy](./design-token-taxonomy.md#accessible-visual-states-and-contrast).
 
-The checked-in `services/permits/index.tsx` is a complete example with a
-service-local loading/success fixture and keyboard-operable action. It uses
-`civicNestSemanticTokenTaxonomy.color.emphasis.primary`, the preferred
-hierarchical semantic token. The migration guide documents the earlier flat
-alias and its deprecation window. See the
+The checked-in `services/permits/AppointmentRequest.tsx` composes the public
+form, feedback, and layout components with service-owned wording and state.
+The migration guide documents the preferred hierarchical semantic token and
+the earlier flat alias's deprecation window. See the
 [token migration guide](./deprecation-and-migration.md#implemented-example-coloraccent-to-coloremphasis).
 
 ## Synthetic fixture review
 
-The rendered service fixtures and the independent Permits consumer example
-were reviewed at the source and traced to their rendered fields. All values
+The rendered service fixtures and public Permits module example were reviewed
+at the source and traced to their rendered fields. All values
 below are generic, authored examples; none contains a resident identity,
 request identifier, contact detail, exact appointment, or production response.
 Keep these fixtures synthetic and do not replace them with copied service data.
@@ -110,13 +92,13 @@ Keep these fixtures synthetic and do not replace them with copied service data.
 | Fixture                                        | Fields rendered by                                                                                                     | Reviewed values                                                                                                                                                     |
 | ---------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `services/resident-support/demo-fixtures.ts`   | `services/resident-support/index.tsx` renders `summary`, `category`, and each `topics` item.                           | Long synthetic guidance explains that it wraps without hiding controls; topics include a fictional service request using general example information.               |
-| `services/permits/demo-fixtures.ts`            | `services/permits/index.tsx` renders the loading `message`, then each success option's `label` and `detail`.           | Generic loading text; long fictional weekday appointment labels and sample descriptions explicitly say no appointment is reserved or request sent.                  |
+| `services/permits/demo-fixtures.ts`            | `services/permits/AppointmentRequest.tsx` renders typed availability options and request states.                       | Fixed fictional categories, windows, dates, and outcomes; copy explicitly says no real appointment is reserved or sent.                                             |
 | `services/community-services/demo-fixtures.ts` | `services/community-services/index.tsx` renders the error `message`, then each success service's `name` and `summary`. | Synthetic request failure message; long fictional learning and shared-space labels and summaries describe wrapping without claiming real listings or resident data. |
 
-The Permits consumer fixture imports the same service-owned synthetic success
-fixture through `@civicnest/permits`; it does not duplicate that example under
-`consumer-fixtures/`. The service fixture definitions are explicitly marked
-synthetic-only and are not sourced from a live service or request model. Tests
+The Permits consumer fixture imports only `PermitsModule` through
+`@civicnest/permits`; it does not import or duplicate private fixture data.
+The service fixture definitions are explicitly synthetic-only and are not
+sourced from a live service or request model. Tests
 exercise representative rendered text and accessible states; use `pnpm test`
 to verify those outcomes.
 
@@ -449,41 +431,13 @@ body {
 }
 ```
 
-#### Complete Permits fixture: `services/permits/demo-fixtures.ts`
+#### Permits-owned fixtures: `services/permits/demo-fixtures.ts`
 
-```ts
-export interface PermitOptionDemoFixture {
-  label: string;
-  detail: string;
-}
-
-export type PermitsDemoFixture =
-  | { status: "loading"; message: string }
-  | { status: "success"; options: readonly PermitOptionDemoFixture[] };
-
-// Synthetic-only examples; never populate this fixture from permit requests.
-export const permitsLoadingDemoFixture: PermitsDemoFixture = {
-  status: "loading",
-  message: "Loading sample appointment options.",
-};
-
-export const permitsSuccessDemoFixture: PermitsDemoFixture = {
-  status: "success",
-  options: [
-    {
-      label: "Example option A: a fictional weekday morning appointment window",
-      detail:
-        "A synthetic example of available times; choosing this option does not reserve an appointment or send a request.",
-    },
-    {
-      label:
-        "Example option B: a fictional weekday afternoon appointment window",
-      detail:
-        "Another synthetic example with longer explanatory text that should wrap within a narrow card.",
-    },
-  ],
-};
-```
+The Permits module keeps typed fictional availability options, request
+identifiers, form values, and representative lifecycle fixtures private to the
+service. The host imports `PermitsModule`, not the fixture catalogue. The
+availability and request adapter outcomes are fixed local examples; none are
+loaded from appointments or resident records.
 
 #### Complete Community Services fixture: `services/community-services/demo-fixtures.ts`
 
@@ -526,9 +480,10 @@ export const communityServicesSuccessDemoFixture: CommunityServicesDemoFixture =
 
 | Source content                                                | Service rendering                                                                          | Shared presentation and semantics                                                                                                  |
 | ------------------------------------------------------------- | ------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------- |
-| `permitsLoadingDemoFixture.message`                           | Permits renders the message while `status === "loading"`.                                  | `LoadingIndicator` provides visible text, `aria-busy`, and a polite status; its spinner is decorative and respects reduced motion. |
-| `permitsSuccessDemoFixture.options[].label/detail`            | Permits renders each label and detail in its success branch.                               | `StatusMessage` communicates a meaningful success update politely; the visible text remains authoritative.                         |
-| Permits sample-only caution wording                           | Rendered beside loading and success results.                                               | A native note preserves the explicit “not reserved” meaning in text; it is not a live region.                                      |
+| `permitsLoadingDemoFixture.message`                           | Permits renders it while availability search is pending.                                   | `LoadingIndicator` provides visible text, `aria-busy`, and a polite status; its spinner is decorative and respects reduced motion. |
+| `permitsSuccessDemoFixture.options[].label/detail`            | Permits renders each fictional option and detail after a local search.                     | `StatusMessage` communicates the result; text explicitly says no appointment is reserved or sent.                                  |
+| `permitsEmptyAvailabilityFixture.message`                     | Permits renders an explicit empty-availability state.                                      | `EmptyState` supplies a heading and description.                                                                                   |
+| Permits request result/failure copy                           | Mapped from the shared `RequestState` in the service-owned request flow.                   | Shared status, alert, loading, and form-summary components provide generic accessible semantics.                                   |
 | `communityServicesErrorDemoFixture.message`                   | Community Services renders the message in its error branch.                                | `FailureFeedback` uses `AlertMessage` and a separately focusable recovery button with service-owned callback.                      |
 | `communityServicesSuccessDemoFixture.services[].name/summary` | Community Services renders each name and summary after retry.                              | `StatusMessage` announces the meaningful recovery outcome politely.                                                                |
 | `communityServicesEmptyDemoFixture.message`                   | Community Services displays a fictional empty result and an action back to sample content. | `EmptyState` renders a heading and description without creating a live region; its child action is a native button.                |
