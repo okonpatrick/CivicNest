@@ -44,24 +44,58 @@ was made.
 
 ## User-perceived loading observation
 
-The production preview was opened at `http://localhost:4173/#missed-bin-report`
-in the integrated Chromium browser at a 554 × 528 CSS-pixel viewport. On that navigation, the browser
-Navigation Timing API reported `DOMContentLoaded` at 609 ms and `load` at
-610 ms; the “Report a missed bin” heading was visible when inspected. Resource
-Timing reported the initial JS at 80,846 transferred bytes and CSS at 2,682
-transferred bytes. The browser exposed no Largest Contentful Paint entry for
-this observation. The load/DOMContentLoaded values are not LCP and are not
-compared to the 2.5-second LCP target.
+The production build was served with `pnpm preview --host 127.0.0.1 --port
+4173 --strictPort`; Lighthouse measured the documented hash entry
+`http://127.0.0.1:4173/#missed-bin-report`. The earlier integrated-browser
+observation at a 554 × 528 CSS-pixel viewport reported `DOMContentLoaded` at
+609 ms and `load` at 610 ms, with the report heading visible on inspection.
+Those Navigation Timing values are retained as a separate observation only;
+they are not LCP and are not compared to the LCP budget.
 
-This is one local-browser observation, not a three-run Lighthouse mobile
-profile, a percentile, or production/field data. The browser's network/CPU
-throttling and cache state were not controlled. The LCP target therefore
-remains unverified. Disposition: **scoped follow-up**; Frontend Platform team
-and Resident Support service owner should capture the documented three-run
-mobile Lighthouse profile and median LCP on the production preview before
-claiming conformance. If that measurement exceeds 2.5 seconds, apply the
-documented remediation and exception process. No LCP remediation or acceptance
-waiver is claimed here.
+Three consecutive Lighthouse mobile performance runs were collected against
+the production preview after `pnpm build`:
+
+| Run                       |                      LCP |
+| ------------------------- | -----------------------: |
+| 1                         |               782.683 ms |
+| 2                         |               771.010 ms |
+| 3                         |               772.391 ms |
+| **Median (lab baseline)** | **772.391 ms (0.772 s)** |
+
+Measurement command (output paths differed per run):
+
+```powershell
+pnpm dlx lighthouse http://127.0.0.1:4173/#missed-bin-report `
+  --only-categories=performance --form-factor=mobile --output=json `
+  --output-path=<run-output.json> `
+  --chrome-path="C:\Program Files\Google\Chrome\Application\chrome.exe" `
+  --chrome-flags="--headless=new --no-sandbox"
+```
+
+Environment and assumptions: Lighthouse CLI 13.7.0; local Windows preview
+and Chrome Headless 158.0.0.0; Lighthouse mobile emulation at 412 × 823 CSS
+pixels, device scale factor 1.75, Moto G Power (2022) emulated user agent,
+simulated throttling (150 ms RTT, 1,638.4 Kbps throughput, 4× CPU slowdown).
+Storage reset used Lighthouse defaults. This is a local lab measurement with
+simulated mobile constraints, not a physical-device run or production/field
+measurement.
+
+The three-run median is below the documented 2.5-second LCP target by
+approximately 1.728 seconds. This meets the provisional **three-run lab
+baseline** threshold; it does not establish a field p75 or production
+conformance. No performance-budget remediation or exception is required for
+this measurement.
+
+Scope limitation: CivicNest is a single-page host and `#missed-bin-report` is
+an in-page anchor, not an independently routed module. Lighthouse reported the
+LCP candidate as the explanatory paragraph in the preceding shared token
+reference (`div.welcome > section#token-reference > div.token-demo > p`), not
+the missed-bin form heading. Thus this result measures the initial host-page
+load when entered at the missed-bin anchor, not a standalone service chunk or
+an isolated form render. The build remains one eagerly loaded JS/CSS entry;
+Vite does not provide a separate module LCP. Keep this limitation explicit
+when comparing future results. The separate earlier browser inspection did
+find the report heading visible at the hash entry.
 
 ## Accessibility and responsive findings
 
