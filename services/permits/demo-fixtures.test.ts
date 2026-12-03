@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   permitAppointmentRequestFixtures,
   type PermitRequestFixtureName,
-} from "./demo-fixtures";
+} from "./demo-fixtures.lifecycle";
 
 const expectedStates = {
   empty: "initial",

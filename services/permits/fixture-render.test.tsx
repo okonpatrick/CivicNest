@@ -9,7 +9,7 @@ import {
   StatusMessage,
   TextInput,
 } from "@civicnest/ui";
-import { permitAppointmentRequestFixtures } from "./demo-fixtures";
+import { permitAppointmentRequestFixtures } from "./demo-fixtures.lifecycle";
 
 describe("permit fixture states through shared public components", () => {
   it("renders the appointment-specific lifecycle and recovery information", async () => {
