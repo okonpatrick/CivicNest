@@ -169,6 +169,7 @@ describe("public design-token contracts", () => {
     await user.tab();
     await user.tab();
     await user.tab();
+    await user.tab();
     expect(input).toHaveFocus();
     await user.tab();
     await user.keyboard("{Enter}");

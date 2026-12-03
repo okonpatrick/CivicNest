@@ -66,10 +66,13 @@ const draftValues: MissedBinFormValues = {
   collectionContext: "collection-day-passed",
 };
 
-const requestIdentity = {
+export const missedBinRequestIdentity = {
   correlationId: "SYNTHETIC-DEMO-CORRELATION-RESIDENT-0001",
   idempotencyKey: "SYNTHETIC-DEMO-IDEMPOTENCY-RESIDENT-0001",
 } as const;
+
+export const missedBinConfirmationReference =
+  "DEMO-ONLY-NOT-A-BOOKING-RESIDENT-0001" as const;
 
 const invalidValues = [
   "Enter a fictional, non-deliverable location.",
@@ -77,7 +80,7 @@ const invalidValues = [
 ] as const;
 
 const confirmationDetails: MissedBinConfirmationDetails = {
-  reference: "DEMO-ONLY-NOT-A-BOOKING-RESIDENT-0001",
+  reference: missedBinConfirmationReference,
   message:
     "Synthetic report received for this demonstration; no municipal service was contacted.",
 };
@@ -116,7 +119,7 @@ export const missedBinRequestFixtures = {
   loading: {
     state: {
       status: "submitting",
-      ...requestIdentity,
+      ...missedBinRequestIdentity,
       attempt: 1,
     },
     formValues: draftValues,
@@ -129,7 +132,7 @@ export const missedBinRequestFixtures = {
   success: {
     state: {
       status: "success",
-      ...requestIdentity,
+      ...missedBinRequestIdentity,
       confirmationReference: confirmationDetails.reference,
     },
     formValues: draftValues,
@@ -140,7 +143,7 @@ export const missedBinRequestFixtures = {
   failure: {
     state: {
       status: "failure",
-      ...requestIdentity,
+      ...missedBinRequestIdentity,
       attempt: 1,
       failureClass: "service-unavailable",
       recoveryAction: "retry-same-action",
@@ -154,7 +157,7 @@ export const missedBinRequestFixtures = {
   recovered: {
     state: {
       status: "recovered",
-      ...requestIdentity,
+      ...missedBinRequestIdentity,
       recoveryMethod: "retry",
       confirmationReference: confirmationDetails.reference,
     },

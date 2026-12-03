@@ -47,6 +47,12 @@ describe("shared form field components", () => {
       name: "There is a problem",
     });
     expect(summary).toHaveAttribute("tabindex", "-1");
+    expect(
+      within(summary).getByRole("heading", {
+        level: 2,
+        name: "There is a problem",
+      }),
+    ).toBeInTheDocument();
     const errorLink = within(summary).getByRole("link", {
       name: "Example options: Choose an available option.",
     });

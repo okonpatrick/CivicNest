@@ -69,7 +69,9 @@ On 2026-11-25, `pnpm build` completed with Vite and reported the current
 initial assets as 70.06 KB gzip JavaScript and 0.49 KB gzip CSS. These values
 are a single local production-build baseline, not a guarantee for future
 service routes or devices. No LCP result is claimed; measure it using the
-method above before assessing that budget.
+method above before assessing that budget. The focused Month 5 Sprint 2
+measurement and its accessibility follow-ups are recorded in
+[`month-05-sprint-2-task-3-evidence.md`](./month-05-sprint-2-task-3-evidence.md).
 
 ### Verification and exceptions
 

@@ -1,23 +1,20 @@
-import { useEffect, useId, useRef, useState } from "react";
+import { memo, useEffect, useId, useRef, useState } from "react";
 import {
   ActionButton,
   ContentRegion,
   FailureFeedback,
   FormErrorSummary,
-  FormField,
   Heading,
   LoadingIndicator,
-  Select,
   ServiceCard,
   SiteNavigation,
   StatusMessage,
-  TextArea,
   TextInput,
 } from "@civicnest/ui";
 import { normalizeDisplayText } from "@civicnest/utils";
 import { residentSupportDemoFixture } from "./demo-fixtures";
+import { MissedBinReport } from "./MissedBinReport";
 
-type Errors = Partial<Record<"location" | "collectionDay" | "details", string>>;
 type SyntheticOutcome = "success" | "failure";
 
 interface ResidentSupportModuleProps {
@@ -27,10 +24,8 @@ interface ResidentSupportModuleProps {
 }
 
 function submitSyntheticExample(outcome: SyntheticOutcome): Promise<void> {
-  if (outcome === "failure") {
-    return Promise.reject(new Error("Synthetic submission failure."));
-  }
-  return Promise.resolve();
+  if (outcome === "success") return Promise.resolve();
+  return Promise.reject(new Error("Synthetic submission failure."));
 }
 
 function submitSyntheticTopic(topic: string): Promise<void> {
@@ -40,21 +35,38 @@ function submitSyntheticTopic(topic: string): Promise<void> {
   return Promise.resolve();
 }
 
-function isCalendarDate(value: string) {
-  const timestamp = Date.parse(`${value}T00:00:00Z`);
-  return (
-    /^\d{4}-\d{2}-\d{2}$/.test(value) &&
-    !Number.isNaN(timestamp) &&
-    new Date(timestamp).toISOString().slice(0, 10) === value
-  );
+interface SupportTopicsSectionProps {
+  id: string;
+  headingId: string;
+  headingLevel: 3 | 4;
 }
+
+const SupportTopicsSection = memo(function SupportTopicsSection({
+  id,
+  headingId,
+  headingLevel,
+}: SupportTopicsSectionProps) {
+  return (
+    <ContentRegion id={id} labelledBy={headingId}>
+      <Heading id={headingId} level={headingLevel}>
+        Support topics
+      </Heading>
+      <p>{normalizeDisplayText(residentSupportDemoFixture.summary)}</p>
+      <p>{residentSupportDemoFixture.category}</p>
+      <ul>
+        {residentSupportDemoFixture.topics.map((topicItem) => (
+          <li key={topicItem}>{topicItem}</li>
+        ))}
+      </ul>
+    </ContentRegion>
+  );
+});
 
 export function ResidentSupportModule({
   headingLevel = 2,
   onSubmitExample = submitSyntheticTopic,
   onSubmitReport = submitSyntheticExample,
 }: ResidentSupportModuleProps) {
-  const formId = useId();
   const topicsId = useId();
   const topicsHeadingId = useId();
   const topicSearchId = useId();
@@ -70,34 +82,11 @@ export function ResidentSupportModule({
   const [topicFailureVisible, setTopicFailureVisible] = useState(false);
   const [topicSummaryFocusRequest, setTopicSummaryFocusRequest] = useState(0);
   const [topicFocusSuccess, setTopicFocusSuccess] = useState(false);
-  const summaryRef = useRef<HTMLElement>(null);
-  const resultRef = useRef<HTMLDivElement>(null);
-  const [values, setValues] = useState({
-    location: "",
-    collectionDay: "",
-    details: "",
-  });
-  const [outcome, setOutcome] = useState<SyntheticOutcome>("success");
-  const [errors, setErrors] = useState<Errors>({});
-  const [state, setState] = useState<
-    "empty" | "submitting" | "success" | "failure"
-  >("empty");
 
   useEffect(() => {
     if (topicSummaryFocusRequest > 0) topicSummaryRef.current?.focus();
     if (topicFocusSuccess) topicResultRef.current?.focus();
   }, [topicSummaryFocusRequest, topicFocusSuccess]);
-
-  useEffect(() => {
-    if (Object.keys(errors).length > 0) summaryRef.current?.focus();
-    if (state === "success") resultRef.current?.focus();
-  }, [errors, state]);
-
-  function update(field: keyof typeof values, value: string) {
-    setValues((current) => ({ ...current, [field]: value }));
-    setErrors({});
-    setState("empty");
-  }
 
   async function submitTopic(isRetry = false) {
     if (topicSubmissionLock.current) return;
@@ -128,47 +117,6 @@ export function ResidentSupportModule({
     }
   }
 
-  async function submit(retry = false) {
-    const nextErrors: Errors = {};
-    if (values.location.trim().length < 5) {
-      nextErrors.location =
-        "Enter a fictional location with at least 5 characters.";
-    }
-    if (!isCalendarDate(values.collectionDay)) {
-      nextErrors.collectionDay = "Enter a valid collection date as YYYY-MM-DD.";
-    }
-    if (values.details.trim().length > 240) {
-      nextErrors.details =
-        "Keep the optional description under 240 characters.";
-    }
-    if (Object.keys(nextErrors).length > 0) {
-      setErrors(nextErrors);
-      setState("empty");
-      return;
-    }
-    setErrors({});
-    setState("submitting");
-    try {
-      await onSubmitReport(retry ? "success" : outcome);
-      setState("success");
-    } catch {
-      setState("failure");
-    }
-  }
-
-  const fieldId = (field: string) => `${formId}-${field}`;
-  const summaryErrors = Object.entries(errors).map(([field, message]) => ({
-    fieldId: fieldId(field),
-    label:
-      field === "collectionDay"
-        ? "Collection date"
-        : field === "details"
-          ? "Optional details"
-          : "Fictional location",
-    message: message ?? "",
-  }));
-  const busy = state === "submitting";
-
   return (
     <ServiceCard
       title="Resident support"
@@ -182,20 +130,14 @@ export function ResidentSupportModule({
         items={[
           { href: `#${topicsId}`, label: "Support topics" },
           { href: `#${topicSearchId}`, label: "Example topic search" },
+          { href: "#missed-bin-report", label: "Missed-bin report" },
         ]}
       />
-      <ContentRegion id={topicsId} labelledBy={topicsHeadingId}>
-        <Heading id={topicsHeadingId} level={headingLevel === 2 ? 3 : 4}>
-          Support topics
-        </Heading>
-        <p>{normalizeDisplayText(residentSupportDemoFixture.summary)}</p>
-        <p>{residentSupportDemoFixture.category}</p>
-        <ul>
-          {residentSupportDemoFixture.topics.map((topic) => (
-            <li key={topic}>{topic}</li>
-          ))}
-        </ul>
-      </ContentRegion>
+      <SupportTopicsSection
+        id={topicsId}
+        headingId={topicsHeadingId}
+        headingLevel={headingLevel === 2 ? 3 : 4}
+      />
       <form
         aria-busy={topicState === "pending"}
         aria-label="Example topic search"
@@ -266,108 +208,10 @@ export function ResidentSupportModule({
           Submit example topic
         </ActionButton>
       </form>
-      <form
-        aria-busy={busy}
-        aria-label="Missed-bin report"
-        id={formId}
-        noValidate
-        onSubmit={(event) => {
-          event.preventDefault();
-          void submit();
-        }}
-      >
-        <Heading level={headingLevel === 2 ? 3 : 4}>
-          Report a missed bin
-        </Heading>
-        <p>
-          Use fictional details only. This local example never sends a report.
-        </p>
-        <FormField>
-          <TextInput
-            description="Use a made-up street label; do not enter a real address."
-            error={errors.location}
-            id={fieldId("location")}
-            label="Fictional collection location"
-            maxLength={100}
-            onChange={(event) => update("location", event.currentTarget.value)}
-            readOnly={busy}
-            required
-            value={values.location}
-          />
-          <TextInput
-            description="Use the date format YYYY-MM-DD."
-            error={errors.collectionDay}
-            id={fieldId("collectionDay")}
-            label="Missed collection date"
-            onChange={(event) =>
-              update("collectionDay", event.currentTarget.value)
-            }
-            placeholder="2026-04-15"
-            readOnly={busy}
-            required
-            value={values.collectionDay}
-          />
-          <TextArea
-            description="Optional; synthetic details only."
-            error={errors.details}
-            id={fieldId("details")}
-            label="Optional details"
-            maxLength={240}
-            onChange={(event) => update("details", event.currentTarget.value)}
-            readOnly={busy}
-            value={values.details}
-          />
-          <Select
-            description="Choose a local response for this demonstration."
-            label="Synthetic response mode"
-            id={fieldId("outcome")}
-            disabled={busy}
-            onChange={(event) => {
-              setOutcome(
-                event.currentTarget.value === "failure" ? "failure" : "success",
-              );
-              setErrors({});
-              setState("empty");
-            }}
-            value={outcome}
-          >
-            <option value="success">Show successful response</option>
-            <option value="failure">Show failed response</option>
-          </Select>
-        </FormField>
-        {summaryErrors.length > 0 && (
-          <FormErrorSummary
-            errors={summaryErrors}
-            heading="Check the missed-bin report"
-            ref={summaryRef}
-          />
-        )}
-        {busy && (
-          <LoadingIndicator>Submitting synthetic report...</LoadingIndicator>
-        )}
-        {state === "success" && (
-          <div
-            aria-label="Missed-bin report result"
-            ref={resultRef}
-            role="region"
-            tabIndex={-1}
-          >
-            <StatusMessage tone="success">
-              Synthetic missed-bin report submitted successfully.
-            </StatusMessage>
-          </div>
-        )}
-        {state === "failure" && (
-          <FailureFeedback
-            message="The synthetic report could not be submitted. Retry to show the recovery state."
-            onRecover={() => void submit(true)}
-            recoveryLabel="Retry missed-bin report"
-          />
-        )}
-        <ActionButton busy={busy} type="submit">
-          Submit missed-bin report
-        </ActionButton>
-      </form>
+      <MissedBinReport
+        headingLevel={headingLevel === 2 ? 3 : 4}
+        onSubmitReport={onSubmitReport}
+      />
     </ServiceCard>
   );
 }

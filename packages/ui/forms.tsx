@@ -13,6 +13,7 @@ import {
   civicNestFocusRingTokens,
   civicNestSemanticTokenTaxonomy,
 } from "@civicnest/design-tokens";
+import { Heading, type HeadingLevel } from "./structural";
 
 type FormStyle = CSSProperties & {
   [key: `--cn-${string}`]: string;
@@ -492,13 +493,14 @@ export function RadioGroup({
               <input
                 aria-describedby={ids.describedBy}
                 aria-invalid={ids.invalid || undefined}
-                checked={
-                  value === undefined ? undefined : value === option.value
-                }
+                {...(value === undefined
+                  ? {
+                      defaultChecked: defaultValue === option.value,
+                    }
+                  : {
+                      checked: value === option.value,
+                    })}
                 className="cn-form-choice__input"
-                defaultChecked={
-                  value === undefined && defaultValue === option.value
-                }
                 disabled={disabled || option.disabled}
                 id={optionId}
                 name={name}
@@ -536,6 +538,7 @@ export interface FormErrorSummaryItem {
 export interface FormErrorSummaryProps {
   heading: ReactNode;
   errors: readonly FormErrorSummaryItem[];
+  headingLevel?: HeadingLevel;
   id?: string;
   ref?: Ref<HTMLElement>;
 }
@@ -543,6 +546,7 @@ export interface FormErrorSummaryProps {
 export function FormErrorSummary({
   heading,
   errors,
+  headingLevel = 2,
   id,
   ref,
 }: FormErrorSummaryProps) {
@@ -584,7 +588,9 @@ export function FormErrorSummary({
       style={getFormStyle()}
       tabIndex={-1}
     >
-      <h2 id={headingId}>{heading}</h2>
+      <Heading id={headingId} level={headingLevel}>
+        {heading}
+      </Heading>
       <ul>
         {errors.map(({ fieldId, label, message }) => (
           <li key={fieldId}>
