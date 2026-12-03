@@ -1,0 +1,176 @@
+# Month 6 Sprint 1: Permits module contract
+
+## Decision and scope
+
+| Contract item         | Decision                                                                                                                                                                                                                                                                   |
+| --------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Owner                 | Permits service owner is accountable for journey behavior, fixtures, and approval of a Permits candidate. Shared package owners approve changes to their contracts.                                                                                                        |
+| Public entry          | Host imports `PermitsModule` from `@civicnest/permits`, resolved in this workspace to `services/permits/index.ts`. The module implementation is private to `services/permits/`.                                                                                            |
+| Host integration      | Render the module inside the CivicNest shell, under a Permits-specific host error boundary. Keep shared skip navigation, page navigation, and design tokens. The host owns global navigation and composition; Permits owns the appointment page content and internal flow. |
+| Demonstration entry   | Use the shared `/#available-services` entry and give the appointment section a stable `#permits-appointments` anchor. This remains a Vite in-page demonstration, not a standalone route or a real appointment service.                                                     |
+| Approved dependencies | `@civicnest/ui` for generic accessible components, `@civicnest/design-tokens` for semantic visual tokens, and `@civicnest/utils` for service-neutral request state and transitions. React remains a host peer dependency in the isolated candidate.                        |
+| Private boundary      | Permit eligibility, categories, appointment wording, validation, page composition, fixture shapes and values, adapter/orchestration, and mapping from `RequestState` to resident communication stay in `services/permits/`.                                                |
+| Version visibility    | Display the honest current label **Unversioned workspace source**. Identify a candidate by its source commit and artifact checksums in its release record. Do not invent a semantic version or expose environment, provider, or endpoint details.                          |
+| Candidate boundary    | `pnpm service:prepare permits` type-checks and tests the permits entry dependency graph and builds `build/service-previews/permits/permits.js` and `permits.css`. This is a local review candidate, not an independently published or deployed release.                    |
+
+This contract is an architecture decision for the existing workspace component
+and for subsequent Permits changes. It does not claim that a real appointment
+backend, independently deployable route, or runtime module loader exists.
+
+## Current implementation baseline
+
+The current `PermitsModule` is a local synthetic demonstration, not yet a full
+implementation of this contract. Its request state is a private four-value
+union rather than shared `RequestState`; it covers invalid, submitting,
+success, and retryable failure, but has no timeout-like uncertainty or
+recovery-after-correction flow. Appointment availability has loading and
+success fixtures but no explicit empty result. The host currently wraps
+Resident Support in an error boundary, but not Permits. These are implementation
+gaps for the follow-on screen/workflow task, not behaviors claimed as already
+delivered here.
+
+## Public API and import rules
+
+The host-facing surface is the `PermitsModule` component, with only
+presentation composition such as `headingLevel` considered a stable host prop.
+No permit form model, request result, validation type, fixture, synthetic
+outcome selector, or adapter callback is a host API. Keep test injection
+private to the module's tests or behind a service-owned local adapter.
+
+The intended barrel is deliberately small:
+
+```ts
+export { PermitsModule } from "./index.tsx";
+```
+
+The current `services/permits/index.ts` also exports
+`permitsSuccessDemoFixture`, and `consumer-fixtures/permits/index.tsx`
+currently imports it. Treat that fixture export as transitional contract
+surface, not the design target. Before promoting this contract, remove the
+fixture from the public barrel and update the consumer fixture to verify the
+public module rather than reaching into permit-owned data. The typed fixture
+remains available to Permits through its owner-local relative import.
+
+Permits may import only its own implementation and fixtures plus the three
+approved shared package roots above. It must not import another service's
+private files, fixtures, or internal types, or import shared-package
+implementation paths. Shared components must not gain permit-specific
+eligibility, category, field-validation, availability, or recovery behavior.
+Run `pnpm boundaries` and `pnpm contracts` to check the workspace's import and
+public-contract rules.
+
+## Ownership split
+
+| Concern                                                                                  | Owner                                                  | Contract                                                                                                                                                                                       |
+| ---------------------------------------------------------------------------------------- | ------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Appointment eligibility, appointment categories, field rules, messages, page composition | Permits service owner                                  | Domain behavior and resident-facing wording are private to Permits.                                                                                                                            |
+| Typed synthetic appointment, availability, request, and outcome fixtures                 | Permits service owner                                  | Fixed fictional values only; no real slots, applications, contact data, clock/random outcomes, network, or persistence.                                                                        |
+| Local orchestration and failure classification                                           | Permits service owner                                  | Validate, submit, suppress duplicate activation, choose permitted recovery, and map typed outcomes to the common lifecycle. Never turn adapter errors into resident-visible exception details. |
+| Accessible controls, navigation primitives, feedback/layout components                   | Shared UI owner (`@civicnest/ui`)                      | Generic accessible behavior; no permit-specific business rules.                                                                                                                                |
+| Semantic color, focus, spacing, and typography roles                                     | Shared design-token owner (`@civicnest/design-tokens`) | Consume package-root semantic tokens; do not introduce module-specific raw-token coupling.                                                                                                     |
+| `RequestState`, events, and legal transitions                                            | Shared platform contract owner (`@civicnest/utils`)    | Service-neutral lifecycle; no appointment concepts or permits wording in the shared contract.                                                                                                  |
+| Global shell, service navigation, boundaries, and displayed release metadata             | Application host owner (`src/app/`)                    | Compose independently owned services and contain a module render failure without owning service workflow rules.                                                                                |
+
+## Resident journey and state mapping
+
+`RequestState` from `@civicnest/utils` describes request lifecycle, not
+appointment-search availability. Availability therefore has a separate
+Permits-owned typed presentation state. Do not overload `RequestState` or
+misrepresent an empty result as an empty request.
+
+| Journey condition                              | State owner / shared state                                                     | Resident-visible condition and permitted action                                                                                                                                                                                      |
+| ---------------------------------------------- | ------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| No appointment options are available           | Permits availability state: `empty`                                            | Say that no sample appointment options are available. Keep the request form available only if eligible dates can still be entered; clearly explain its synthetic nature. Refresh availability when supported.                        |
+| Appointment options are being searched         | Permits availability state: `loading`                                          | Announce that sample appointment options are loading. Prevent duplicate refresh activations; this is separate from submitting an appointment request.                                                                                |
+| Availability results are ready                 | Permits availability state: `success`                                          | Present typed fictional options and explanatory text. Selecting a sample option does not reserve a real slot.                                                                                                                        |
+| Request is being edited                        | `initial` then `draft`                                                         | Show labelled permit category and preferred-date fields with instructions. Editing after an invalid result marks correction as the recovery method.                                                                                  |
+| Invalid submission                             | `invalid` (`failureClass: "invalid-input"`)                                    | Show a named summary linked to each invalid field, focus the summary then the selected field, and describe corrections in permits-owned wording. No request is sent.                                                                 |
+| Appointment request is processing              | `submitting`                                                                   | Announce progress, mark the form busy, and prevent second activation. Keep the request payload unchanged until the outcome resolves.                                                                                                 |
+| Request is confirmed                           | `success`                                                                      | Show a synthetic confirmation that clearly says no appointment is reserved or transmitted. Focus the named result region. Only a confirmed result may offer “start another example”.                                                 |
+| Ordinary retryable request failure             | `failure` with `service-unavailable` and `recoveryAction: "retry-same-action"` | Use safe Permits wording, retain entered values, and allow the single contract-permitted retry of the same request. After retry exhaustion, remove retry and advise contacting the service team.                                     |
+| Timeout-like uncertain outcome                 | `failure` with `outcome-uncertain` and `recoveryAction: "contact-service"`     | Say completion could not be confirmed and not to submit again before status is checked. Do not offer blind retry or clear the entered request. The synthetic demonstration uses generic safe guidance, not invented contact details. |
+| Unexpected client/request implementation error | `failure` with `unexpected-client-error`                                       | Use safe generic request-failure feedback and contact-service guidance. Keep diagnostic details private; this is not a React rendering exception.                                                                                    |
+| Recovered after correction or retry            | `recovered` with `recoveryMethod: "correction"` or `"retry"`                   | Confirm successful completion and identify the recovery route. A correction follows `invalid -> draft -> submitting`; a permitted retry uses the unchanged request identity and follows `failure -> submitting`.                     |
+| Unexpected render/lifecycle exception          | Host-owned Permits error boundary; not a `RequestState`                        | Replace only the Permits module with a safe fallback, with no exception, stack, form value, or implementation detail. Link to available services or safe navigation. The sibling modules and shell remain available.                 |
+
+The common transition contract permits one retry for
+`service-unavailable`, forbids blind retry for `outcome-uncertain`, and only
+allows reset after confirmed success or recovery. It accepts safe message
+classes rather than exposing an exception message. Permits must preserve those
+rules; changes to retry count or transition semantics require a shared-contract
+decision, not a local override.
+
+Request validation and adapter outcomes are expected workflow conditions and
+must be rendered by the Permits form. A React error boundary only catches
+unexpected rendering/lifecycle failures below its boundary. It does not catch
+invalid fields, rejected request promises, event-handler exceptions, or
+asynchronous callbacks. Catch and map expected adapter failures in the local
+orchestration; do not use an error boundary as request handling.
+
+## Shell reuse versus isolated module
+
+| Approach                                                    | Benefits                                                                                                                                                                                                              | Costs and release impact                                                                                                                                                       |
+| ----------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Self-contained application for Permits                      | Stronger runtime and deployment separation; a module release can be operated independently if actual infrastructure supports it.                                                                                      | Duplicates CivicNest navigation, accessibility patterns, and tokens; adds a separate route/application and deployment lifecycle that this workspace does not have.             |
+| Shared CivicNest shell with service boundary (**selected**) | Consistent navigation, accessible shared components, and token compatibility. Ownership, tests, imports, and local candidate preparation remain service-scoped. A Permits render failure can be contained separately. | Production uses one host build; a boundary cannot undo a broken event handler or restore a deployed artifact. Local candidate preparation is not production release isolation. |
+
+Keep the shell integration but prepare Permits as a separately identifiable
+candidate. Wrap Permits in its own host `ServiceModuleBoundary`, independently
+of Resident Support and Community Services. The current host has a boundary
+around Resident Support only; adding the Permits boundary is a host integration
+change to be made with the implementation, not a claim about current
+containment.
+
+## Release identification and recovery decision
+
+For each review candidate:
+
+1. Record the source commit, module identity, approved shared-package contract
+   revisions, and checksums for `permits.js` and `permits.css`. Preserve the
+   visible **Unversioned workspace source** label until genuine immutable
+   versions are introduced.
+2. Run the boundary and public-contract checks, strict selected-entry
+   type-check, Permits-owned tests, manual synthetic smoke, and aggregate
+   `pnpm check` before promotion. The current
+   `pnpm service:prepare permits` provides selected-entry type-check, the
+   configured Permits test, and local JS/CSS candidate build; it does not
+   replace the full release gate.
+3. If a candidate is defective, identify its source revision and artifact
+   hashes, compare the regression with the last known compatible Permits
+   candidate, and stop promotion. Rebuild or restore only the Permits
+   candidate/source. Do not change Resident Support or Community Services to
+   compensate for a permits-owned defect.
+4. Verify the restored/corrected candidate with Permits tests and preparation,
+   `pnpm boundaries`, `pnpm contracts`, and `pnpm check`; exercise the shared
+   host with the other service examples. If a shared contract changed, require
+   affected shared and consumer checks and package-owner approval.
+5. The Permits service owner approves the module candidate; host owner
+   approves shell integration; shared-package owners approve any changes to
+   their contracts.
+
+The repository can prepare a local module candidate, but it does not have
+versioned service package manifests, immutable artifact storage, runtime
+version selection, deployment automation, production health telemetry, or a
+live rollback operation. Until those exist, recovery means selecting/reverting
+the source revision or local candidate before host integration and verifying
+the unrelated services against the compatible shared contracts. It does not
+mean a deployed module was rolled back independently. A production release
+design must add host-side pinning and compatible-version checks before
+claiming that a defective deployed Permits release can be reverted while
+existing services continue running.
+
+## Verification
+
+For the design and current workspace boundary, a reviewer can run:
+
+```powershell
+pnpm boundaries
+pnpm contracts
+pnpm service:prepare permits
+pnpm check
+```
+
+These commands verify current repository behavior and candidate generation;
+they do not prove a future independent deployment. The module-specific
+journey tests and recovery drill should be added alongside the implementation
+that adopts this contract.

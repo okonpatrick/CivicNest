@@ -79,6 +79,10 @@ For the portfolio demonstration, deterministic missed-bin outcomes, isolated
 candidate release record, recovery drill, and Month 5 handoff, see the
 [Month 5 Sprint 2 handoff](./docs/month-05-sprint-2-handoff.md).
 
+For the Permits service ownership, public boundary, appointment state mapping,
+and release-isolation decision for Month 6 Sprint 1, see the
+[Permits module contract](./docs/month-06-sprint-1-permits-module-contract.md).
+
 ## Baseline verification
 
 - `pnpm dev` starts the local Vite application and serves the welcome screen.
