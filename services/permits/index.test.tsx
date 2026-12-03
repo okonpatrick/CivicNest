@@ -138,18 +138,63 @@ describe("PermitsModule", () => {
     expect(category).toHaveFocus();
     expect(category).toHaveAttribute("aria-invalid", "true");
 
-    await user.selectOptions(category, "fictional-community-event");
-    await user.type(date, "2026-02-31");
-    await user.click(
-      within(form).getByRole("button", { name: "Submit appointment request" }),
-    );
+    const note = within(form).getByRole("textbox", {
+      name: "Appointment details",
+    });
+    await user.type(note, "Only fictional details");
+    expect(note).toHaveFocus();
     expect(
       within(form).getByRole("region", {
         name: "Check the appointment request",
       }),
-    ).toHaveTextContent("Enter a valid preferred appointment date");
+    ).toHaveTextContent("Choose one of the listed fictional permit categories");
+    expect(
+      within(form).getByRole("region", {
+        name: "Check the appointment request",
+      }),
+    ).toHaveTextContent("valid preferred appointment date");
+    expect(within(summary).getAllByRole("link")).toHaveLength(2);
+    expect(category).toHaveAccessibleDescription(
+      /Choose one fictional permit category.*Choose one of the listed fictional permit categories/,
+    );
+    expect(date).toHaveAccessibleDescription(
+      /Use a real calendar date.*Enter a valid preferred appointment date/,
+    );
+
+    await user.selectOptions(category, "fictional-community-event");
+    expect(category).toHaveFocus();
+    expect(category).not.toHaveAttribute("aria-invalid", "true");
+    expect(
+      within(form).getByRole("region", {
+        name: "Check the appointment request",
+      }),
+    ).not.toHaveTextContent(
+      "Choose one of the listed fictional permit categories",
+    );
+    expect(within(summary).getAllByRole("link")).toHaveLength(1);
+    expect(date).toHaveAttribute("aria-invalid", "true");
+
+    await user.type(date, "2026-02-31");
+    await user.click(
+      within(form).getByRole("button", { name: "Submit appointment request" }),
+    );
+    const remainingSummary = within(form).getByRole("region", {
+      name: "Check the appointment request",
+    });
+    expect(remainingSummary).toHaveFocus();
+    expect(remainingSummary).toHaveTextContent(
+      "Enter a valid preferred appointment date",
+    );
+    expect(within(remainingSummary).getAllByRole("link")).toHaveLength(1);
     await user.clear(date);
     await user.type(date, "2026-04-15");
+    expect(date).toHaveFocus();
+    expect(date).not.toHaveAttribute("aria-invalid", "true");
+    expect(
+      within(form).queryByRole("region", {
+        name: "Check the appointment request",
+      }),
+    ).not.toBeInTheDocument();
     await user.click(
       within(form).getByRole("button", { name: "Submit appointment request" }),
     );

@@ -286,13 +286,15 @@ export function PermitsModule({
     return result.state;
   }
 
-  function validate(): FieldErrors {
+  function validate(
+    valuesToValidate: PermitAppointmentValues = values,
+  ): FieldErrors {
     const nextErrors: FieldErrors = {};
-    if (!permittedCategoryValues.has(values.permitCategory)) {
+    if (!permittedCategoryValues.has(valuesToValidate.permitCategory)) {
       nextErrors.permitCategory =
         "Choose one of the listed fictional permit categories.";
     }
-    if (!isCalendarDate(values.preferredDate)) {
+    if (!isCalendarDate(valuesToValidate.preferredDate)) {
       nextErrors.preferredDate =
         "Enter a valid preferred appointment date as YYYY-MM-DD.";
     }
@@ -306,9 +308,19 @@ export function PermitsModule({
       current.status === "draft" ||
       current.status === "invalid"
     ) {
-      if (current.status !== "draft") dispatch({ type: "edit" });
-      setErrors({});
-      setValues((previous) => ({ ...previous, ...update }));
+      const nextValues = { ...values, ...update };
+      setValues(nextValues);
+
+      if (current.status === "invalid") {
+        const nextErrors = validate(nextValues);
+        setErrors(nextErrors);
+        if (Object.keys(nextErrors).length === 0) {
+          dispatch({ type: "edit" });
+        }
+      } else {
+        if (current.status === "initial") dispatch({ type: "edit" });
+        setErrors({});
+      }
     }
   }
 

@@ -166,12 +166,27 @@ candidate-size change; the flow adds request-state orchestration, validation,
 and deterministic synthetic availability/outcome handling. Shared React
 remains external to this candidate.
 
-An integrated local browser smoke at requested 320 px and 1280 px viewports
-reported document widths equal to the respective client widths (305 px and
-1265 px; the difference is the vertical scrollbar). The Permits card measured
-273 px and 309 px wide, respectively, and the submit control remained within
-the card. This is a bounded Chromium observation, not a supported-browser or
-zoom audit.
+**Integrated browser verification (2026-12-03):** Ran the local Vite demo in
+Chromium at 320 × 900, 768 × 900, and 1280 × 900 CSS pixels. At each viewport,
+keyboard Enter on an empty form focused the validation summary with two field
+links. Editing optional details kept both required-field errors and links
+visible while focus stayed on the edited field. ArrowDown selection of a
+valid category left focus on that control and reduced the summary to the
+remaining date error; entering a valid date removed the summary without
+stealing focus. A DOM mutation observer recorded the submitting `aria-busy`
+state and loading status. Keyboard submission then showed confirmation,
+temporary failure with same-request retry and recovery, and timeout-like
+uncertainty without a retry action.
+
+At 320, 768, and 1280 px, document `scrollWidth` matched `clientWidth` at
+305, 753, and 1265 px (the 15 px difference from viewport width is the
+vertical scrollbar). The Permits card measured 273, 336.5, and 309.3 px wide.
+The available primary action stayed within the viewport, and visible status
+regions had no horizontal overflow. The validation summary, confirmation,
+failure, and recovery targets received focus with a computed 3 px blue
+outline; the uncertainty state intentionally has no action. This is a
+bounded local Chromium geometry and keyboard observation, not a
+cross-browser, screen-reader announcement, or zoom audit.
 
 Month 6's next performance task should rerun the documented build and
 user-perceived loading process, attribute the host and isolated-candidate
