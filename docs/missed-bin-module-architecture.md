@@ -2,7 +2,8 @@
 
 ## Design decision
 
-- **Status:** Sprint 2 design, to guide implementation
+- **Status:** Sprint 2 implementation baseline; verification is recorded in
+  `month-05-sprint-2-task-3-evidence.md`
 - **Owner:** Resident Support service owner
 - **Scope:** The fictional missed-bin reporting journey in
   `services/resident-support/`; this does not add a real municipal endpoint,
@@ -142,8 +143,9 @@ merely because the form was cleared.
 Invalid submission focuses the named error summary; its field links move
 focus to the corresponding control. During submission, announce progress and
 prevent duplicate activation. On a normal failure, expose the feedback as an
-alert/live announcement. If the first submit fails, keep focus on the submit
-control; keyboard users can continue to the retry action when it is permitted.
+alert/live announcement. On failure, focus the named, focusable failure-feedback
+region; keyboard users can continue to the retry action when it is permitted.
+This keeps focus on an available destination as the submit action is removed.
 The failure copy identifies the problem and next step. A retryable failure
 offers one clearly labelled retry of the unchanged values and says that the
 entered example is retained. If the retry is exhausted or the outcome cannot
@@ -174,11 +176,11 @@ service-unavailable results, and uncertain results are ordinary request
 states, not rendering exceptions. They use the shared field and feedback
 components and retain the form's resident-safe recovery guidance.
 
-Wrap the `ResidentSupportModule` at its host composition point with a
-host-owned per-module React error boundary, for example
-`src/app/ServiceModuleBoundary.tsx`. Its fallback must say that the missed-bin
-demonstration is unavailable, avoid exposing exception details or form values,
-and link back to the available services. The boundary catches render/lifecycle
+`ResidentSupportModule` is wrapped at its host composition point by the
+host-owned per-module React error boundary in
+`src/app/ServiceModuleBoundary.tsx`. Its fallback says the missed-bin
+demonstration cannot be displayed, avoids exception details and form values,
+and links back to available services. The boundary catches render/lifecycle
 errors from its descendants; it does not catch event-handler or asynchronous
 adapter failures, which remain explicitly handled by the service workflow.
 Do not add missed-bin rules or a service-specific fallback to `@civicnest/ui`.

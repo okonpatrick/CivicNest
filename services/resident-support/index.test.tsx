@@ -1,4 +1,10 @@
-import { render, screen, waitFor, within } from "@testing-library/react";
+import {
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import { ResidentSupportModule } from "./index";
@@ -12,6 +18,56 @@ function deferred() {
 }
 
 describe("ResidentSupportModule", () => {
+  it("exposes labelled navigation, report instructions, and named required fields", () => {
+    render(<ResidentSupportModule />);
+
+    const navigation = screen.getByRole("navigation", {
+      name: "Resident support sections",
+    });
+    expect(
+      within(navigation).getByRole("link", { name: "Missed-bin report" }),
+    ).toHaveAttribute("href", "#missed-bin-report");
+
+    const form = screen.getByRole("form", { name: "Missed-bin report" });
+    expect(
+      within(form).getByRole("heading", {
+        level: 3,
+        name: "Report a missed bin",
+      }),
+    ).toBeInTheDocument();
+    expect(form).toHaveTextContent(
+      "This is a fictional, explanatory example. It does not contact a municipal service or retain resident information.",
+    );
+    expect(form).toHaveTextContent(
+      "All fields marked (Required) are needed for this synthetic journey.",
+    );
+
+    expect(
+      within(form).getByRole("textbox", {
+        name: "Fictional collection location",
+      }),
+    ).toBeRequired();
+    expect(
+      within(form).getByRole("textbox", { name: "Missed collection date" }),
+    ).toBeRequired();
+    expect(
+      within(form).getByRole("radio", {
+        name: "Household collection missed on the fictional scheduled day",
+      }),
+    ).toBeRequired();
+    expect(
+      within(form).getByRole("radio", {
+        name: "The fictional collection day passed",
+      }),
+    ).toBeRequired();
+    expect(
+      within(form).getByRole("textbox", { name: "Optional details" }),
+    ).not.toBeRequired();
+    expect(
+      within(form).getByRole("combobox", { name: "Synthetic response mode" }),
+    ).toHaveAccessibleDescription(/local outcome for this demonstration/);
+  });
+
   it("preserves topic search validation, labelled navigation, and successful submission", async () => {
     const user = userEvent.setup();
     render(<ResidentSupportModule />);
@@ -100,6 +156,7 @@ describe("ResidentSupportModule", () => {
     const location = within(form).getByRole("textbox", {
       name: "Fictional collection location",
     });
+
     const date = within(form).getByRole("textbox", {
       name: "Missed collection date",
     });
@@ -176,6 +233,110 @@ describe("ResidentSupportModule", () => {
         name: "Check the missed-bin report",
       }),
     ).not.toBeInTheDocument();
+  });
+
+  it("prevents repeated form activation from starting duplicate synthetic requests", async () => {
+    const user = userEvent.setup();
+    const pending = deferred();
+    const onSubmitReport = vi
+      .fn<(outcome: "success" | "failure") => Promise<void>>()
+      .mockReturnValue(pending.promise);
+    render(<ResidentSupportModule onSubmitReport={onSubmitReport} />);
+
+    const form = screen.getByRole("form", { name: "Missed-bin report" });
+    await user.type(
+      within(form).getByRole("textbox", {
+        name: "Fictional collection location",
+      }),
+      "UNIT 0 / IMAGINARY BLOCK",
+    );
+    await user.type(
+      within(form).getByRole("textbox", { name: "Missed collection date" }),
+      "2026-04-15",
+    );
+    await user.click(
+      within(form).getByRole("radio", {
+        name: "Household collection missed on the fictional scheduled day",
+      }),
+    );
+    await user.click(
+      within(form).getByRole("radio", {
+        name: "The fictional collection day passed",
+      }),
+    );
+
+    fireEvent.submit(form);
+    fireEvent.submit(form);
+
+    expect(form).toHaveAttribute("aria-busy", "true");
+    expect(within(form).getByRole("status")).toHaveTextContent(
+      "Submitting synthetic report",
+    );
+    expect(onSubmitReport).toHaveBeenCalledOnce();
+    expect(onSubmitReport).toHaveBeenCalledWith("success");
+
+    pending.resolve();
+    expect(
+      await within(form).findByRole("region", {
+        name: "Missed-bin report result",
+      }),
+    ).toHaveTextContent("submitted successfully");
+  });
+
+  it("uses the local synthetic failure outcome without showing false success", async () => {
+    const user = userEvent.setup();
+    render(<ResidentSupportModule />);
+
+    const form = screen.getByRole("form", { name: "Missed-bin report" });
+    await user.type(
+      within(form).getByRole("textbox", {
+        name: "Fictional collection location",
+      }),
+      "UNIT 0 / IMAGINARY BLOCK",
+    );
+    await user.type(
+      within(form).getByRole("textbox", { name: "Missed collection date" }),
+      "2026-04-15",
+    );
+    await user.click(
+      within(form).getByRole("radio", {
+        name: "Household collection missed on the fictional scheduled day",
+      }),
+    );
+    await user.click(
+      within(form).getByRole("radio", {
+        name: "The fictional collection day passed",
+      }),
+    );
+    await user.selectOptions(
+      within(form).getByRole("combobox", { name: "Synthetic response mode" }),
+      "failure",
+    );
+    await user.click(
+      within(form).getByRole("button", { name: "Submit missed-bin report" }),
+    );
+
+    const failure = await within(form).findByRole("region", {
+      name: "Missed-bin report failure",
+    });
+    expect(failure).toHaveFocus();
+    expect(failure).toHaveTextContent(
+      "The synthetic report could not be submitted.",
+    );
+    expect(failure).not.toHaveTextContent(/submitted successfully/i);
+    expect(
+      within(form).queryByRole("region", {
+        name: "Missed-bin report result",
+      }),
+    ).not.toBeInTheDocument();
+    expect(
+      within(form).getByRole("button", { name: "Retry missed-bin report" }),
+    ).toBeInTheDocument();
+    expect(
+      within(form).getByRole("textbox", {
+        name: "Fictional collection location",
+      }),
+    ).toHaveAttribute("readonly");
   });
 
   it.each([

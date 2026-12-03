@@ -16,6 +16,7 @@ import { CommunityServicesModule } from "@civicnest/community-services";
 import { PermitsModule } from "@civicnest/permits";
 import { ResidentSupportModule } from "@civicnest/resident-support";
 import { demoReleaseInformation } from "./demo-release";
+import { ServiceModuleBoundary } from "./ServiceModuleBoundary";
 
 type ResponsiveLayoutStyle = CSSProperties & {
   [key: `--cn-responsive-${string}`]: string;
@@ -161,7 +162,9 @@ export default function App({ appName }: AppProps) {
               Available services
             </Heading>
             <div className="service-list">
-              <ResidentSupportModule headingLevel={3} />
+              <ServiceModuleBoundary>
+                <ResidentSupportModule headingLevel={3} />
+              </ServiceModuleBoundary>
               <PermitsModule headingLevel={3} />
               <CommunityServicesModule headingLevel={3} />
             </div>
