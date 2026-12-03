@@ -101,11 +101,12 @@ values come from the service fixture set. A future real transport is a
 separate design and security review; it must not be smuggled into this local
 adapter or inferred from a demo success state.
 
-The current report form still uses a component-local `empty | submitting |
-success | failure` status union. The state table below describes the Sprint 2
-target: implementation must move that report flow onto `RequestState` and
-`transitionRequestState` (or explicitly document a compatibility-preserving
-adapter around them) before claiming it follows the shared lifecycle contract.
+The report form uses `RequestState` and
+`transitionRequestState` from `@civicnest/utils`; the service maps those
+service-neutral lifecycle states onto its field validation and feedback. The
+transition table below is the implementation contract. Tests assert the
+resident-visible state outcomes and the shared request-state contract tests
+exercise the legal transitions directly.
 
 ## State and recovery mapping
 

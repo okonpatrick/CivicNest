@@ -75,6 +75,10 @@ For the Sprint 2 missed-bin module boundary, synthetic adapter, state mapping,
 error containment, and release limitations, see the
 [missed-bin module architecture](./docs/missed-bin-module-architecture.md).
 
+For the portfolio demonstration, deterministic missed-bin outcomes, isolated
+candidate release record, recovery drill, and Month 5 handoff, see the
+[Month 5 Sprint 2 handoff](./docs/month-05-sprint-2-handoff.md).
+
 ## Baseline verification
 
 - `pnpm dev` starts the local Vite application and serves the welcome screen.

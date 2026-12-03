@@ -138,6 +138,13 @@ export default function App({ appName }: AppProps) {
                     {demoReleaseInformation.sharedTokenPackage.version}
                   </dd>
                 </div>
+                <div>
+                  <dt>Shared request-state package</dt>
+                  <dd>
+                    {demoReleaseInformation.sharedUtilsPackage.name}:{" "}
+                    {demoReleaseInformation.sharedUtilsPackage.version}
+                  </dd>
+                </div>
                 {demoReleaseInformation.serviceModules.map((module) => (
                   <div key={module.name}>
                     <dt>{module.name} module</dt>

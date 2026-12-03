@@ -72,7 +72,11 @@ describe("App", () => {
     expect(
       screen.getByText("@civicnest/ui: Unversioned workspace source"),
     ).toBeInTheDocument();
+    expect(
+      screen.getByText("@civicnest/utils: Unversioned workspace source"),
+    ).toBeInTheDocument();
     for (const moduleName of [
+      "Missed-bin report (Resident Support)",
       "Resident Support",
       "Permits",
       "Community Services",
