@@ -80,8 +80,11 @@ candidate release record, recovery drill, and Month 5 handoff, see the
 [Month 5 Sprint 2 handoff](./docs/month-05-sprint-2-handoff.md).
 
 For the Permits service ownership, public boundary, appointment state mapping,
-and release-isolation decision for Month 6 Sprint 1, see the
-[Permits module contract](./docs/month-06-sprint-1-permits-module-contract.md).
+and Month 6 Sprint 1 evidence (including the portfolio demonstration, known
+limitations, and facility-access integration assumptions), see the
+[Permits module contract](./docs/month-06-sprint-1-permits-module-contract.md),
+the [Permits release record](./docs/permits-release-record.md), and the
+[Permits recovery drill](./docs/permits-recovery-drill.md).
 
 ## Baseline verification
 

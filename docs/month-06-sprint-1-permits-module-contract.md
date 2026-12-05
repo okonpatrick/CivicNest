@@ -334,9 +334,298 @@ and the three-run Lighthouse command above. The boundary test asserts the
 fallback behavior; assistive-technology and cross-browser checks remain
 manual follow-ups and are not represented as automated passes.
 
+## Month 6 Sprint 1 Task 4: Portfolio demo, release, recovery, and handoff
+
+### Portfolio demonstration and safe version visibility
+
+Start `pnpm dev` (or `pnpm build` then `pnpm preview`) and open
+`http://localhost:5173/#permits-appointments` (or `http://127.0.0.1:4173/#permits-appointments`).
+The shared welcome note, release reference note, and Permits appointment copy
+state that the demonstration uses fictional data, does not contact a municipal
+service, and does not reserve a real appointment.
+
+- **Safe version visibility (`#token-reference`):** Displays
+  `Unversioned workspace source` for `Permits module`, `@civicnest/ui`,
+  `@civicnest/design-tokens`, `@civicnest/utils`, and the sibling modules, with
+  no environment configuration, secrets, internal endpoints, or provider
+  metadata (`src/app/demo-release.ts`, `src/app/App.tsx`).
+- **Deterministic availability:** Select **Show no sample windows** or **Show
+  fictional windows** and activate **Search sample availability** to view empty
+  and fictional weekday window states without reserving slots.
+- **Invalid and correction recovery:** Submit the blank form to focus **Check
+  the appointment request**, follow its field links, choose **Community event**,
+  enter `2026-04-15`, and submit to reach `recovered` (`recovered after
+correction`) with `DEMO-ONLY-NOT-A-BOOKING-PERMIT-0001`.
+- **Confirmed success:** Select **Community event**, enter `2026-04-15`, keep
+  **Show confirmed response**, and submit to reach `success` with the
+  no-booking notice. Activate **Start another example** to reset.
+- **Retryable failure and retry recovery:** Select **Show temporary service
+  failure**, submit valid fictional values to reach the safe failure region,
+  and activate **Retry the same appointment request** once to reach `recovered`
+  (`recovered after retry`).
+- **Timeout-like uncertainty:** Select **Show uncertain outcome** and submit to
+  confirm the guidance not to resubmit before status is checked, with no retry
+  button rendered.
+
+### Isolated release record
+
+See [`permits-release-record.md`](./permits-release-record.md) for the complete
+candidate release record:
+
+- **Candidate boundary and revision:** `@civicnest/permits` (`services/permits/index.ts`),
+  prepared from `683964ec9e06` via `pnpm service:prepare permits` (11 modules,
+  `permits.js` 32.77 kB / 7.51 kB gzip, SHA-256
+  `0482227D41B49402534577EF22E2EA2C5A8486F3320512D6E10A41F52DE5C905`;
+  `permits.css` 10.60 kB / 2.43 kB gzip, SHA-256
+  `674B398B1108DF5E92C0B1E451102DC4F6938D7DCB08209B5CC79D376256682A`; React
+  external).
+- **Promotion gates and approval:** `pnpm boundaries`, `pnpm contracts`,
+  `pnpm service:prepare permits` (10 owned tests passed), and `pnpm check`
+  (22 test files / 76 tests passed) are recorded as local gate evidence; formal
+  service/host owner approval remains pending, and no publication or deployment
+  exists.
+- **Smoke procedure and operational limits:** Defines the manual smoke sequence,
+  local health signals (`typecheck`, `lint`, `boundaries`, `contracts`, `test`,
+  `service:prepare permits`, `ServiceModuleBoundary`), and explicit limits of
+  repository-only evidence (no production telemetry, health endpoint, registry,
+  or live rollback).
+
+### Recovery drill result
+
+See [`permits-recovery-drill.md`](./permits-recovery-drill.md) for the complete
+rehearsal record:
+
+- **Pre-drill fault and signal:** Simulated a false-confirmation regression in
+  `services/permits/AppointmentRequest.tsx` (`submitSyntheticExample` omitting
+  the `"service-unavailable"` branch) at `2026-12-05 16:17:54.238 +01:00`,
+  targeting rollback point `683964ec9e06`.
+- **Detection and blast radius:** The focused detector
+  (`pnpm exec vitest run services/permits/index.test.tsx -t "uses its local synthetic adapter for deterministic demo failure and retry" --maxWorkers=1`)
+  failed as expected (`Unable to find role="region" and name "Appointment request problem"`).
+  While the defect was active, `pnpm boundaries`, `pnpm contracts` (5 tests),
+  and 8 host/sibling test files / 19 tests (`App.test.tsx`, `ResidentSupportModule`,
+  and `CommunityServicesModule`) all passed with zero changes outside
+  `services/permits/`.
+- **Restoration and elapsed time:** Restored `services/permits/AppointmentRequest.tsx`
+  to `683964ec9e06` (`git diff -- services/permits/` empty), re-ran
+  `pnpm service:prepare permits` (all 10 tests passed; identical SHA-256
+  checksums reproduced) by `2026-12-05 16:20:21.775 +01:00` (approximately
+  2 minutes 28 seconds elapsed), followed by `pnpm check`.
+
+### Known limitations
+
+- **Single host production build:** `pnpm build` emits one eager Vite bundle
+  (`dist/assets/index-*.js`); `pnpm service:prepare permits` builds a local
+  review artifact only and does not support runtime module swapping or live
+  rollback.
+- **No registry, telemetry, or live health endpoint:** Immutable module
+  manifests, artifact registries, host-side version pinning, deployment
+  automation, production error telemetry, and live rollback do not exist in
+  this workspace.
+- **Synthetic-only workflow:** All fixtures and outcomes are local and
+  fictional; backend idempotency, real booking confirmation, and real status
+  lookup are out of scope.
+- **Open accessibility and live-browser items:** Validation-summary persistence
+  after entering `2026-04-15` (reported in the 2026-12-05 desktop Chrome
+  physical-keyboard check), full Narrator state/speech verification, and
+  Firefox/Safari/200% zoom checks remain open in
+  [Accessibility observations and follow-up](#accessibility-observations-and-follow-up).
+  In Task 4, `chrome_devtools` MCP was unavailable in the session environment, so
+  no fresh live-browser smoke run executed during Task 4 (prior 2026-12-03
+  Chromium and 2026-12-05 desktop Chrome checks plus `jsdom` tests provide the
+  recorded evidence).
+
+### Integration assumptions for the facility-access module
+
+Future Sprint 2 work on the facility-access journey
+(`@civicnest/community-services` in `services/community-services/`) should build
+on these validated assumptions from Permits:
+
+1. **Barrel and private module boundary:** Export only
+   `CommunityServicesModule` (and presentation props such as `headingLevel`)
+   from `services/community-services/index.ts`. Keep facility lists,
+   validation rules, fixtures (`services/community-services/demo-fixtures.ts`),
+   and local adapters private to `services/community-services/` and verified by
+   `pnpm boundaries` and `pnpm contracts`.
+2. **Approved shared-package roots only:** Import UI primitives from
+   `@civicnest/ui`, semantic and focus tokens from `@civicnest/design-tokens`
+   (using `civicNestFocusRingTokens.colorOnLightSurface` /
+   `colorOnDarkSurface` and `civicNestSemanticTokens` rather than deprecated
+   tokens), and lifecycle contracts from `@civicnest/utils`. Never import
+   private files from `services/permits/` or `services/resident-support/`.
+3. **Adopt `RequestState` and `transitionRequestState`:** Currently,
+   `services/community-services/index.tsx` still manages a local
+   `"empty" | "submitting" | "success" | "failure"` union. Migrate facility
+   access onto the shared `RequestState` lifecycle (`initial`, `draft`,
+   `invalid`, `submitting`, `success`, `failure`, `recovered`), keep resource
+   availability presentation state separate from `RequestState`, suppress
+   duplicate submissions while `submitting`, allow one same-request retry on
+   `service-unavailable`, and forbid blind retry on `outcome-uncertain`.
+4. **Host `ServiceModuleBoundary` wrapping:** In `src/app/App.tsx`, wrap
+   `<CommunityServicesModule headingLevel={3} />` in its own
+   `ServiceModuleBoundary` with safe facility-access fallback copy (matching
+   Resident Support and Permits) so an unexpected rendering exception leaves
+   sibling services usable and exposes no raw diagnostics.
+5. **Safe version visibility and synthetic-only data:** Keep `Community Services`
+   and shared packages labelled `Unversioned workspace source` in
+   `src/app/demo-release.ts` until real immutable manifests exist, keep all
+   facility examples conspicuously synthetic, and never surface environment
+   settings, endpoints, credentials, or resident PII.
+6. **Independent candidate and recovery gate:** Use
+   `pnpm service:prepare community-services` (`index.test.tsx` and
+   `form.test.tsx`) as the module-scoped preparation gate and maintain at least
+   one unmocked default-adapter failure-detection test so facility-access
+   regressions can be detected and reverted without touching Permits or Resident
+   Support.
+
+## Month 6 Sprint 1 Task 4: Portfolio demo, release, recovery, and handoff
+
+### Portfolio demonstration and safe version visibility
+
+Start `pnpm dev` (or `pnpm build` then `pnpm preview`) and open
+`http://localhost:5173/#permits-appointments` (or `http://127.0.0.1:4173/#permits-appointments`).
+The shared welcome note, release reference note, and Permits appointment copy
+state that the demonstration uses fictional data, does not contact a municipal
+service, and does not reserve a real appointment.
+
+- **Safe version visibility (`#token-reference`):** Displays
+  `Unversioned workspace source` for `Permits module`, `@civicnest/ui`,
+  `@civicnest/design-tokens`, `@civicnest/utils`, and the sibling modules, with
+  no environment configuration, secrets, internal endpoints, or provider
+  metadata (`src/app/demo-release.ts`, `src/app/App.tsx`).
+- **Deterministic availability:** Select **Show no sample windows** or **Show
+  fictional windows** and activate **Search sample availability** to view empty
+  and fictional weekday window states without reserving slots.
+- **Invalid and correction recovery:** Submit the blank form to focus **Check
+  the appointment request**, follow its field links, choose **Community event**,
+  enter `2026-04-15`, and submit to reach `recovered` (`recovered after
+correction`) with `DEMO-ONLY-NOT-A-BOOKING-PERMIT-0001`.
+- **Confirmed success:** Select **Community event**, enter `2026-04-15`, keep
+  **Show confirmed response**, and submit to reach `success` with the
+  no-booking notice. Activate **Start another example** to reset.
+- **Retryable failure and retry recovery:** Select **Show temporary service
+  failure**, submit valid fictional values to reach the safe failure region,
+  and activate **Retry the same appointment request** once to reach `recovered`
+  (`recovered after retry`).
+- **Timeout-like uncertainty:** Select **Show uncertain outcome** and submit to
+  confirm the guidance not to resubmit before status is checked, with no retry
+  button rendered.
+
+### Isolated release record
+
+See [`permits-release-record.md`](./permits-release-record.md) for the complete
+candidate release record:
+
+- **Candidate boundary and revision:** `@civicnest/permits` (`services/permits/index.ts`),
+  prepared from `683964ec9e06` via `pnpm service:prepare permits` (11 modules,
+  `permits.js` 32.77 kB / 7.51 kB gzip, SHA-256
+  `0482227D41B49402534577EF22E2EA2C5A8486F3320512D6E10A41F52DE5C905`;
+  `permits.css` 10.60 kB / 2.43 kB gzip, SHA-256
+  `674B398B1108DF5E92C0B1E451102DC4F6938D7DCB08209B5CC79D376256682A`; React
+  external).
+- **Promotion gates and approval:** `pnpm boundaries`, `pnpm contracts`,
+  `pnpm service:prepare permits` (10 owned tests passed), and `pnpm check`
+  (22 test files / 76 tests passed) are recorded as local gate evidence; formal
+  service/host owner approval remains pending, and no publication or deployment
+  exists.
+- **Smoke procedure and operational limits:** Defines the manual smoke sequence,
+  local health signals (`typecheck`, `lint`, `boundaries`, `contracts`, `test`,
+  `service:prepare permits`, `ServiceModuleBoundary`), and explicit limits of
+  repository-only evidence (no production telemetry, health endpoint, registry,
+  or live rollback).
+
+### Recovery drill result
+
+See [`permits-recovery-drill.md`](./permits-recovery-drill.md) for the complete
+rehearsal record:
+
+- **Pre-drill fault and signal:** Simulated a false-confirmation regression in
+  `services/permits/AppointmentRequest.tsx` (`submitSyntheticExample` omitting
+  the `"service-unavailable"` branch) at `2026-12-05 16:17:54.238 +01:00`,
+  targeting rollback point `683964ec9e06`.
+- **Detection and blast radius:** The focused detector
+  (`pnpm exec vitest run services/permits/index.test.tsx -t "uses its local synthetic adapter for deterministic demo failure and retry" --maxWorkers=1`)
+  failed as expected (`Unable to find role="region" and name "Appointment request problem"`).
+  While the defect was active, `pnpm boundaries`, `pnpm contracts` (5 tests),
+  and 8 host/sibling test files / 19 tests (`App.test.tsx`, `ResidentSupportModule`,
+  and `CommunityServicesModule`) all passed with zero changes outside
+  `services/permits/`.
+- **Restoration and elapsed time:** Restored `services/permits/AppointmentRequest.tsx`
+  to `683964ec9e06` (`git diff -- services/permits/` empty), re-ran
+  `pnpm service:prepare permits` (all 10 tests passed; identical SHA-256
+  checksums reproduced) by `2026-12-05 16:20:21.775 +01:00` (approximately
+  2 minutes 28 seconds elapsed), followed by `pnpm check`.
+
+### Known limitations
+
+- **Single host production build:** `pnpm build` emits one eager Vite bundle
+  (`dist/assets/index-*.js`); `pnpm service:prepare permits` builds a local
+  review artifact only and does not support runtime module swapping or live
+  rollback.
+- **No registry, telemetry, or live health endpoint:** Immutable module
+  manifests, artifact registries, host-side version pinning, deployment
+  automation, production error telemetry, and live rollback do not exist in
+  this workspace.
+- **Synthetic-only workflow:** All fixtures and outcomes are local and
+  fictional; backend idempotency, real booking confirmation, and real status
+  lookup are out of scope.
+- **Open accessibility and live-browser items:** Validation-summary persistence
+  after entering `2026-04-15` (reported in the 2026-12-05 desktop Chrome
+  physical-keyboard check), full Narrator state/speech verification, and
+  Firefox/Safari/200% zoom checks remain open in
+  [Accessibility observations and follow-up](#accessibility-observations-and-follow-up).
+  In Task 4, `chrome_devtools` MCP was unavailable in the session environment, so
+  no fresh live-browser smoke run executed during Task 4 (prior 2026-12-03
+  Chromium and 2026-12-05 desktop Chrome checks plus `jsdom` tests provide the
+  recorded evidence).
+
+### Integration assumptions for the facility-access module
+
+Future Sprint 2 work on the facility-access journey
+(`@civicnest/community-services` in `services/community-services/`) should build
+on these validated assumptions from Permits:
+
+1. **Barrel and private module boundary:** Export only
+   `CommunityServicesModule` (and presentation props such as `headingLevel`)
+   from `services/community-services/index.ts`. Keep facility lists,
+   validation rules, fixtures (`services/community-services/demo-fixtures.ts`),
+   and local adapters private to `services/community-services/` and verified by
+   `pnpm boundaries` and `pnpm contracts`.
+2. **Approved shared-package roots only:** Import UI primitives from
+   `@civicnest/ui`, semantic and focus tokens from `@civicnest/design-tokens`
+   (using `civicNestFocusRingTokens.colorOnLightSurface` /
+   `colorOnDarkSurface` and `civicNestSemanticTokens` rather than deprecated
+   tokens), and lifecycle contracts from `@civicnest/utils`. Never import
+   private files from `services/permits/` or `services/resident-support/`.
+3. **Adopt `RequestState` and `transitionRequestState`:** Currently,
+   `services/community-services/index.tsx` still manages a local
+   `"empty" | "submitting" | "success" | "failure"` union. Migrate facility
+   access onto the shared `RequestState` lifecycle (`initial`, `draft`,
+   `invalid`, `submitting`, `success`, `failure`, `recovered`), keep resource
+   availability presentation state separate from `RequestState`, suppress
+   duplicate submissions while `submitting`, allow one same-request retry on
+   `service-unavailable`, and forbid blind retry on `outcome-uncertain`.
+4. **Host `ServiceModuleBoundary` wrapping:** In `src/app/App.tsx`, wrap
+   `<CommunityServicesModule headingLevel={3} />` in its own
+   `ServiceModuleBoundary` with safe facility-access fallback copy (matching
+   Resident Support and Permits) so an unexpected rendering exception leaves
+   sibling services usable and exposes no raw diagnostics.
+5. **Safe version visibility and synthetic-only data:** Keep `Community Services`
+   and shared packages labelled `Unversioned workspace source` in
+   `src/app/demo-release.ts` until real immutable manifests exist, keep all
+   facility examples conspicuously synthetic, and never surface environment
+   settings, endpoints, credentials, or resident PII.
+6. **Independent candidate and recovery gate:** Use
+   `pnpm service:prepare community-services` (`index.test.tsx` and
+   `form.test.tsx`) as the module-scoped preparation gate and maintain at least
+   one unmocked default-adapter failure-detection test so facility-access
+   regressions can be detected and reverted without touching Permits or Resident
+   Support.
+
 ## Verification
 
-For the design and current workspace boundary, a reviewer can run:
+For the design, candidate preparation, release/drill records, and current
+workspace boundary, a reviewer can run:
 
 ```powershell
 pnpm boundaries
@@ -348,6 +637,7 @@ pnpm check
 These commands verify current repository behavior and candidate generation;
 they do not prove a future independent deployment. The module-specific
 journey tests, request-state recovery checks, and Permits error-boundary test
-are present and passed the focused verification recorded above. Actual
-screen-reader observations remain a manual release follow-up and are not
-covered by these commands.
+passed alongside the full `pnpm check` gate (lint, boundaries, contracts,
+22 test files / 76 tests, formatting, type-check, and Vite production build).
+Actual screen-reader observations and cross-browser/zoom checks remain manual
+follow-ups and are not covered by these commands.
