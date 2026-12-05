@@ -381,7 +381,7 @@ candidate release record:
   external).
 - **Promotion gates and approval:** `pnpm boundaries`, `pnpm contracts`,
   `pnpm service:prepare permits` (10 owned tests passed), and `pnpm check`
-  (22 test files / 76 tests passed) are recorded as local gate evidence; formal
+  (22 test files / 77 tests passed) are recorded as local gate evidence; formal
   service/host owner approval remains pending, and no publication or deployment
   exists.
 - **Smoke procedure and operational limits:** Defines the manual smoke sequence,
@@ -395,10 +395,12 @@ candidate release record:
 See [`permits-recovery-drill.md`](./permits-recovery-drill.md) for the complete
 rehearsal record:
 
-- **Pre-drill fault and signal:** Simulated a false-confirmation regression in
-  `services/permits/AppointmentRequest.tsx` (`submitSyntheticExample` omitting
-  the `"service-unavailable"` branch) at `2026-12-05 16:17:54.238 +01:00`,
-  targeting rollback point `683964ec9e06`.
+- **Pre-drill fault and signal:** The false-confirmation fault was present in
+  tracked `services/permits/AppointmentRequest.tsx` at workspace commit
+  `2a11fc2` (`submitSyntheticExample` omitted the `"service-unavailable"`
+  branch). The fault was committed to workspace history but no defective
+  publication or deployment is recorded. The rehearsal start was
+  `2026-12-05 16:17:54.238 +01:00`; rollback point `683964ec9e06`.
 - **Detection and blast radius:** The focused detector
   (`pnpm exec vitest run services/permits/index.test.tsx -t "uses its local synthetic adapter for deterministic demo failure and retry" --maxWorkers=1`)
   failed as expected (`Unable to find role="region" and name "Appointment request problem"`).
@@ -406,11 +408,17 @@ rehearsal record:
   and 8 host/sibling test files / 19 tests (`App.test.tsx`, `ResidentSupportModule`,
   and `CommunityServicesModule`) all passed with zero changes outside
   `services/permits/`.
-- **Restoration and elapsed time:** Restored `services/permits/AppointmentRequest.tsx`
-  to `683964ec9e06` (`git diff -- services/permits/` empty), re-ran
-  `pnpm service:prepare permits` (all 10 tests passed; identical SHA-256
-  checksums reproduced) by `2026-12-05 16:20:21.775 +01:00` (approximately
-  2 minutes 28 seconds elapsed), followed by `pnpm check`.
+- **Restoration and elapsed time:** Restored the adapter to the compatible
+  implementation in `683964ec9e06`; `git diff --quiet 683964ec9e06 --
+services/permits/` succeeds. Candidate preparation passed its dependency
+  type-check and all 10 Permits tests and reproduced the baseline artifact
+  hashes. The post-restoration host/sibling suites passed 8 files / 20 tests.
+  The final `pnpm check` passed lint, boundaries, contracts, all 22 test files /
+  77 tests, formatting, TypeScript type-check, and production build at
+  `2026-12-05 17:47:44.285 +01:00`, 1 hour 29 minutes 50.047 seconds after the
+  recorded start. The earlier `16:20:21.775` entry was candidate preparation,
+  not completion; the defective tracked source remained at that point. The
+  restoration is committed as `b12a288`.
 
 ### Known limitations
 
@@ -430,10 +438,12 @@ rehearsal record:
   physical-keyboard check), full Narrator state/speech verification, and
   Firefox/Safari/200% zoom checks remain open in
   [Accessibility observations and follow-up](#accessibility-observations-and-follow-up).
-  In Task 4, `chrome_devtools` MCP was unavailable in the session environment, so
-  no fresh live-browser smoke run executed during Task 4 (prior 2026-12-03
-  Chromium and 2026-12-05 desktop Chrome checks plus `jsdom` tests provide the
-  recorded evidence).
+  In Task 4, the local page accepted the fictional form values and temporary-
+  failure selection, but browser automation timed out before submit/retry could
+  be completed. This is not a live-browser smoke pass. The named `jsdom`
+  detector exercised failure and retry through recovery; the manual browser
+  smoke remains open, alongside the prior 2026-12-03 Chromium and 2026-12-05
+  desktop Chrome evidence.
 
 ### Integration assumptions for the facility-access module
 
@@ -525,7 +535,7 @@ candidate release record:
   external).
 - **Promotion gates and approval:** `pnpm boundaries`, `pnpm contracts`,
   `pnpm service:prepare permits` (10 owned tests passed), and `pnpm check`
-  (22 test files / 76 tests passed) are recorded as local gate evidence; formal
+  (22 test files / 77 tests passed) are recorded as local gate evidence; formal
   service/host owner approval remains pending, and no publication or deployment
   exists.
 - **Smoke procedure and operational limits:** Defines the manual smoke sequence,
@@ -539,10 +549,12 @@ candidate release record:
 See [`permits-recovery-drill.md`](./permits-recovery-drill.md) for the complete
 rehearsal record:
 
-- **Pre-drill fault and signal:** Simulated a false-confirmation regression in
-  `services/permits/AppointmentRequest.tsx` (`submitSyntheticExample` omitting
-  the `"service-unavailable"` branch) at `2026-12-05 16:17:54.238 +01:00`,
-  targeting rollback point `683964ec9e06`.
+- **Pre-drill fault and signal:** The false-confirmation fault was present in
+  tracked `services/permits/AppointmentRequest.tsx` at workspace commit
+  `2a11fc2` (`submitSyntheticExample` omitted the `"service-unavailable"`
+  branch). The fault was committed to workspace history but no defective
+  publication or deployment is recorded. The rehearsal start was
+  `2026-12-05 16:17:54.238 +01:00`; rollback point `683964ec9e06`.
 - **Detection and blast radius:** The focused detector
   (`pnpm exec vitest run services/permits/index.test.tsx -t "uses its local synthetic adapter for deterministic demo failure and retry" --maxWorkers=1`)
   failed as expected (`Unable to find role="region" and name "Appointment request problem"`).
@@ -550,11 +562,17 @@ rehearsal record:
   and 8 host/sibling test files / 19 tests (`App.test.tsx`, `ResidentSupportModule`,
   and `CommunityServicesModule`) all passed with zero changes outside
   `services/permits/`.
-- **Restoration and elapsed time:** Restored `services/permits/AppointmentRequest.tsx`
-  to `683964ec9e06` (`git diff -- services/permits/` empty), re-ran
-  `pnpm service:prepare permits` (all 10 tests passed; identical SHA-256
-  checksums reproduced) by `2026-12-05 16:20:21.775 +01:00` (approximately
-  2 minutes 28 seconds elapsed), followed by `pnpm check`.
+- **Restoration and elapsed time:** Restored the adapter to the compatible
+  implementation in `683964ec9e06`; `git diff --quiet 683964ec9e06 --
+services/permits/` succeeds. Candidate preparation passed its dependency
+  type-check and all 10 Permits tests and reproduced the baseline artifact
+  hashes. The post-restoration host/sibling suites passed 8 files / 20 tests.
+  The final `pnpm check` passed lint, boundaries, contracts, all 22 test files /
+  77 tests, formatting, TypeScript type-check, and production build at
+  `2026-12-05 17:47:44.285 +01:00`, 1 hour 29 minutes 50.047 seconds after the
+  recorded start. The earlier `16:20:21.775` entry was candidate preparation,
+  not completion; the defective tracked source remained at that point. The
+  restoration is committed as `b12a288`.
 
 ### Known limitations
 
@@ -574,10 +592,12 @@ rehearsal record:
   physical-keyboard check), full Narrator state/speech verification, and
   Firefox/Safari/200% zoom checks remain open in
   [Accessibility observations and follow-up](#accessibility-observations-and-follow-up).
-  In Task 4, `chrome_devtools` MCP was unavailable in the session environment, so
-  no fresh live-browser smoke run executed during Task 4 (prior 2026-12-03
-  Chromium and 2026-12-05 desktop Chrome checks plus `jsdom` tests provide the
-  recorded evidence).
+  In Task 4, the local page accepted the fictional form values and temporary-
+  failure selection, but browser automation timed out before submit/retry could
+  be completed. This is not a live-browser smoke pass. The named `jsdom`
+  detector exercised failure and retry through recovery; the manual browser
+  smoke remains open, alongside the prior 2026-12-03 Chromium and 2026-12-05
+  desktop Chrome evidence.
 
 ### Integration assumptions for the facility-access module
 
@@ -638,6 +658,6 @@ These commands verify current repository behavior and candidate generation;
 they do not prove a future independent deployment. The module-specific
 journey tests, request-state recovery checks, and Permits error-boundary test
 passed alongside the full `pnpm check` gate (lint, boundaries, contracts,
-22 test files / 76 tests, formatting, type-check, and Vite production build).
+22 test files / 77 tests, formatting, type-check, and Vite production build).
 Actual screen-reader observations and cross-browser/zoom checks remain manual
 follow-ups and are not covered by these commands.

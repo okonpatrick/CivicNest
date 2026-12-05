@@ -3,11 +3,12 @@
 ## Drill scope and pre-drill definition
 
 This is a local operational rehearsal, not a production incident, deployment
-rollback, or claim of live service recovery. No defective code or artifact was
-committed or published.
+rollback, or claim of live service recovery. The false-confirmation fault was
+present in tracked Permits source at commit `2a11fc2`, so defective code was
+committed to the workspace history. The available records show no publication
+or deployment of a defective artifact.
 
-Before injecting the simulated fault, the drill defined the following
-parameters:
+The drill parameters were defined as follows:
 
 - **Fault:** Temporarily omit `"service-unavailable"` handling inside
   `submitSyntheticExample` in `services/permits/AppointmentRequest.tsx` so a
@@ -43,7 +44,7 @@ parameters:
 | Detection signal              | `pnpm exec vitest run services/permits/index.test.tsx -t "uses its local synthetic adapter for deterministic demo failure and retry" --maxWorkers=1`                                                                                                                                                             |
 | Detection result              | Expected failure (exit code 1): `Unable to find role="region" and name "Appointment request problem"` because the defective adapter falsely confirmed the request                                                                                                                                                |
 | Active-defect blast radius    | `pnpm boundaries`, `pnpm contracts` (5 contract tests), and 8 host/sibling test files (19 tests covering `App`, `ResidentSupportModule`, and `CommunityServicesModule`) all passed with zero changes outside `services/permits/`                                                                                 |
-| Recovery action               | Restored the explicit `service-unavailable` failure result in `submitSyntheticExample`; confirmed `git diff --quiet 683964ec9e06 -- services/permits/` succeeds. The local adapter change is the only Permits worktree change relative to `HEAD` `2a11fc2`.                                                      |
+| Recovery action               | Restored the explicit `service-unavailable` failure result in `submitSyntheticExample`; confirmed `git diff --quiet 683964ec9e06 -- services/permits/` succeeds. This was the only Permits source change from `2a11fc2` and is now committed as `b12a288`.                                                       |
 | Restored state                | Permits tree matches compatible source `683964ec9e06`; `pnpm service:prepare permits` passed type-check and all 10 tests and reproduced `permits.js` (`0482227D41B49402534577EF22E2EA2C5A8486F3320512D6E10A41F52DE5C905`) and `permits.css` (`674B398B1108DF5E92C0B1E451102DC4F6938D7DCB08209B5CC79D376256682A`) |
 | Completion                    | `2026-12-05 17:47:44.285 +01:00`, after the focused detector, candidate preparation, post-restoration host/sibling suites, and final full `pnpm check` all passed                                                                                                                                                |
 | Recovery duration             | Approximately 1 hour 29 minutes 50.047 seconds from the recorded drill start through the final full check. The earlier `16:20:21.775` time was candidate preparation only, not completion; the fault remained in the submitted source.                                                                           |
