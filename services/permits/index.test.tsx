@@ -31,6 +31,9 @@ describe("PermitsModule", () => {
     render(<PermitsModule onSearchExample={searchExample} />);
 
     const card = screen.getByRole("article", { name: "Permits" });
+    expect(
+      within(card).getByRole("heading", { name: "Permits" }),
+    ).toBeVisible();
     const navigation = within(card).getByRole("navigation", {
       name: "Permits sections",
     });
@@ -44,6 +47,14 @@ describe("PermitsModule", () => {
       }),
     ).toHaveTextContent(/Search for sample appointment windows/);
     expect(within(card).getByText(/Nothing is reserved or sent/)).toBeVisible();
+    expect(
+      within(card).getByRole("heading", { name: "Appointment options" }),
+    ).toBeVisible();
+    expect(
+      within(card).getByRole("heading", {
+        name: "Request a permit appointment",
+      }),
+    ).toBeVisible();
 
     await user.selectOptions(
       within(card).getByRole("combobox", {
@@ -439,6 +450,9 @@ describe("PermitsModule", () => {
     const failure = await screen.findByRole("region", {
       name: "Appointment request problem",
     });
+    const form = screen.getByRole("form", {
+      name: "Request a permit appointment",
+    });
     expect(failure).toHaveFocus();
     expect(failure).toHaveTextContent(/could not confirm whether/i);
     expect(failure).toHaveTextContent(/Do not submit it again/i);
@@ -449,6 +463,13 @@ describe("PermitsModule", () => {
       screen.queryByRole("region", { name: "Appointment request result" }),
     ).not.toBeInTheDocument();
     expect(submitExample).toHaveBeenCalledTimes(1);
+
+    fireEvent.submit(form);
+    fireEvent.submit(form);
+    expect(submitExample).toHaveBeenCalledTimes(1);
+    expect(
+      screen.queryByRole("region", { name: "Appointment request result" }),
+    ).not.toBeInTheDocument();
   });
 
   it("maps an unexpected adapter rejection to safe request feedback", async () => {
@@ -465,6 +486,9 @@ describe("PermitsModule", () => {
     const failure = await screen.findByRole("region", {
       name: "Appointment request problem",
     });
+    const form = screen.getByRole("form", {
+      name: "Request a permit appointment",
+    });
     expect(failure).toHaveFocus();
     expect(failure).toHaveTextContent(
       "We could not complete this appointment example.",
@@ -473,5 +497,11 @@ describe("PermitsModule", () => {
     expect(
       within(failure).queryByRole("button", { name: /retry/i }),
     ).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("region", { name: "Appointment request result" }),
+    ).not.toBeInTheDocument();
+
+    fireEvent.submit(form);
+    expect(submitExample).toHaveBeenCalledOnce();
   });
 });

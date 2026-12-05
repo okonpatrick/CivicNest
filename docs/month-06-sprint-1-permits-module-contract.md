@@ -198,7 +198,7 @@ one Vite entry; no independent Permits route or field metric is claimed.
 Run the focused checks from the repository root:
 
 ```powershell
-pnpm exec vitest run services/permits/index.test.tsx src/app/ServiceModuleBoundary.test.tsx --maxWorkers=1
+pnpm exec vitest run services/permits/index.test.tsx src/app/ServiceModuleBoundary.test.tsx packages/utils/request-state.test.ts --maxWorkers=1
 pnpm service:prepare permits
 ```
 
@@ -208,9 +208,11 @@ duplicate-submit protection, confirmation, ordinary failure/retry/exhaustion,
 uncertain outcomes, and adapter rejection without raw diagnostics or false
 confirmation. Pending submissions use an injected unresolved promise; three
 additional form submissions during that state leave the adapter call count at
-one. Failure and uncertainty tests assert that no result region is shown.
-Only the documented one-time retry after a retryable service failure reaches
-`recovered`; correction permits a fresh request after invalid input.
+one. Failure, uncertainty, and adapter-rejection paths assert that no result
+region is shown; re-submission after contact-required uncertainty/rejection
+does not call the adapter again. The shared request-state tests verify that
+only correction after invalid input or the one documented same-request retry
+after a retryable service failure can reach `recovered`.
 
 The service-boundary test throws an error containing internal-looking
 diagnostic text inside the Permits-configured boundary. It asserts the safe
@@ -219,11 +221,17 @@ Permits fallback, absence of the raw error in user-visible content, a
 service. React logs the simulated exception to the test console by design;
 the fallback does not render it.
 
+Recorded focused verification on 2026-12-05: all 18 tests passed across the
+Permits journey, Permits error boundary, and shared request-state contract
+(10, 2, and 6 tests respectively). The boundary's expected React error logs
+were present in stderr; the fallback assertions passed.
+
 ### Build-size budget
 
 | Evidence field             | Recorded result                                                                                                                                                                                                                |
 | -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | Command and mode           | `pnpm build`; TypeScript check followed by Vite 7.3.8 production client build.                                                                                                                                                 |
+| Environment                | Local Windows workspace; Node.js 22.19.0 and pnpm 10.17.1.                                                                                                                                                                     |
 | Production host output     | 48 modules transformed; `dist/assets/index-C-gzN4ya.js` 271.01 kB raw / 82.08 kB gzip; `dist/assets/index-Nbmz5K6C.css` 10.60 kB raw / 2.43 kB gzip; HTML 0.57 kB raw / 0.33 kB gzip.                                          |
 | Isolated Permits candidate | `pnpm service:prepare permits`; `permits.js` 32.77 kB raw / 7.51 kB gzip; `permits.css` 10.60 kB raw / 2.43 kB gzip. React remains a host peer dependency, so this is not the full initial-route transfer.                     |
 | Measured entry             | Production preview at `/#permits-appointments`. The hash is an in-page anchor; the host emits one eager JS entry and one CSS asset.                                                                                            |
@@ -246,14 +254,15 @@ measurement.
 
 ### User-perceived loading observation
 
-Three Lighthouse mobile lab runs used the production preview built above:
+Three Lighthouse mobile lab runs on 2026-12-05 used the production preview
+built above:
 
-| Run        |                      LCP |
-| ---------- | -----------------------: |
-| 1          |               777.576 ms |
-| 2          |               773.268 ms |
-| 3          |               768.692 ms |
-| **Median** | **773.268 ms (0.773 s)** |
+| Run        |                    LCP |
+| ---------- | ---------------------: |
+| 1          |               826.4 ms |
+| 2          |               771.7 ms |
+| 3          |               764.7 ms |
+| **Median** | **771.7 ms (0.772 s)** |
 
 Reproduction command (use a distinct JSON output path for each run):
 
@@ -265,31 +274,46 @@ pnpm dlx lighthouse http://127.0.0.1:4173/#permits-appointments `
   --chrome-flags="--headless=new --no-sandbox"
 ```
 
-Environment: Lighthouse 13.7.0; local Windows Vite production preview and
-Chrome Headless 158.0.0.0; mobile emulation at 412 × 823 CSS px, device scale
-factor 1.75, Moto G Power (2022) emulated user agent, simulated throttling
-(150 ms RTT, 1,638.4 Kbps throughput, 4× CPU slowdown), and Lighthouse
-default storage reset. These are repeatable local lab observations, not
-physical-device results or a real-user p75. The LCP candidate in the first
-report was the shared token-reference explanatory paragraph
+Environment: local Windows workspace, Node.js 22.19.0, pnpm 10.17.1,
+Lighthouse 13.7.0, Vite production preview on loopback, and Chrome Headless
+158.0.0.0. Mobile emulation used 412 × 823 CSS px, device scale factor 1.75,
+Moto G Power (2022) emulated user agent, simulated throttling (150 ms RTT,
+1,638.4 Kbps throughput, 4× CPU slowdown), and Lighthouse default storage
+reset. These are repeatable local lab observations, not physical-device
+results or a real-user p75. The LCP candidate in the first report was the
+shared token-reference explanatory paragraph
 (`div.welcome > section#token-reference > div.token-demo > p`), not a
 Permits-specific element; this hash-entry load therefore measures the eager
 host page. The median is below the provisional lab target, with no loading
 budget remediation indicated. No standalone module LCP or production
 telemetry is claimed.
 
+The 0.772 s median is approximately 1.728 s below the 2.5 s lab target. The
+largest measured content is shared host explanatory text, so optimizing it
+would affect the host rather than the Permits form. Keep the existing below-
+budget decision; no Permits-specific performance remediation is indicated.
+
 ### Accessibility observations and follow-up
 
-> Practice-only sample: [Permits screen-reader practice report](./permits-screen-reader-practice-observations.md)
-> contains simulated speech examples. It is not screen-reader evidence and
-> does not change the findings below; actual assistive-technology observations
-> remain to be collected.
+The [Permits screen-reader practice and observation report](./permits-screen-reader-practice-observations.md)
+separates simulated speech examples from the actual browser focus observation
+and records that no screen reader was run. Simulated speech is not
+assistive-technology evidence.
 
-| Finding and tested condition                                                                                                                                                         | Result and impact                                                                                                                                                                                                                                                                                                                        | Disposition                                                                                          | Accountable owner role                               | Next action                                                                                                                                                                    |
-| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- | ---------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Chromium Headless 158 keyboard inspection at `/#permits-appointments`, 412 × 823 CSS px: press Enter on the empty form, activate the first summary link, correct fields, and submit. | Summary received focus and exposed two field links; invalid controls had `aria-invalid="true"` and retained their instruction/error IDs in `aria-describedby`. The link focused its category control; successful submission focused the result region with a visible 3 px outline. This supports keyboard recovery in this Chromium run. | **Remediated** for the observed path; other engines remain unverified.                               | Permits service UI owner                             | Preserve the focused Testing Library coverage; run equivalent checks in supported Firefox and Safari before release.                                                           |
-| Screen-reader-oriented DOM inspection of the same state transitions; no NVDA, JAWS, VoiceOver, or other screen reader was run.                                                       | Loading uses a status region, request failure uses alert semantics, invalid fields have associated text, and focus moves to summary/result/failure targets. Actual speech, timing, interruption, and duplicate announcement behavior remain unknown and could affect understanding of asynchronous changes.                              | **Scoped follow-up**                                                                                 | Accessibility owner / Service UI team                | Test invalid, submitting, confirmed, retryable failure, uncertainty, and recovered states with NVDA + Firefox/Chrome and VoiceOver + Safari; record speech and focus outcomes. |
-| Responsive browser observations at 320, 768, and 1280 CSS px, including invalid, loading, success, failure/retry, and uncertain states (see integrated browser verification above).  | No document horizontal overflow was observed; available actions and status text remained within the card, and focus outlines were visible in Chromium. 200% zoom and Firefox/Safari layout/focus were not measured; clipping under those conditions remains a possible usability impact.                                                 | **Accepted risk** for the measured Chromium widths; zoom/cross-browser coverage is scoped follow-up. | Frontend Platform owner and Permits service UI owner | Before release, repeat at 200% zoom and in supported Firefox/Safari; reopen if actions, errors, or focus rings clip.                                                           |
+| Finding and tested condition                                                                                                                                                                                          | Result and impact                                                                                                                                                                                                                                                                                                  | Disposition                                                                                          | Accountable owner role                               | Next action                                                                                                                                                                    |
+| --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------- | ---------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Integrated browser keyboard-event observation on 2026-12-03 at `/#permits-appointments`, 683 × 528 CSS px; Enter on empty submit, Tab/Enter on the first summary link, then keyboard correction and Enter submission. | In Code 1.144.0's integrated Chromium 150.0.7871.250, focus moved to the summary, then the category control, then the result region. The result had a computed 3 px outline (`rgb(0, 95, 204)`). It demonstrates the focus path in this Chromium build only; it is not a physical-keyboard or cross-browser audit. | **Observed in one browser**; other engines and input methods remain unverified.                      | Permits service UI owner                             | Repeat with physical keyboard in supported Firefox and Safari, and at 200% zoom; record any lost or obscured focus.                                                            |
+| Screen-reader announcements for the same flow; no Narrator, NVDA, JAWS, VoiceOver, or other screen reader was run.                                                                                                    | No spoken output was observed. DOM status/alert semantics and focus targets are covered by tests, but announcement wording, timing, interruption, and duplication remain unknown and could affect comprehension of asynchronous changes.                                                                           | **Not tested / scoped follow-up**                                                                    | Accessibility owner / Service UI team                | Test invalid, submitting, confirmed, retryable failure, uncertainty, and recovered states with NVDA + Firefox/Chrome and VoiceOver + Safari; record speech and focus outcomes. |
+| Responsive browser observations at 320, 768, and 1280 CSS px, including invalid, loading, success, failure/retry, and uncertain states (see integrated browser verification above).                                   | No document horizontal overflow was observed; available actions and status text remained within the card, and focus outlines were visible in Chromium. 200% zoom and Firefox/Safari layout/focus were not measured; clipping under those conditions remains a possible usability impact.                           | **Accepted risk** for the measured Chromium widths; zoom/cross-browser coverage is scoped follow-up. | Frontend Platform owner and Permits service UI owner | Before release, repeat at 200% zoom and in supported Firefox/Safari; reopen if actions, errors, or focus rings clip.                                                           |
+
+Completion status: genuine screen-reader announcement evidence is still
+outstanding. No Narrator, NVDA, JAWS, VoiceOver, or other screen reader was
+used for this verification, so validation, loading, confirmation, failure,
+uncertainty, and recovery announcements remain **not tested**. Automated
+semantics, simulated speech, and scripted browser focus do not satisfy that
+requirement. Keep the announcement finding open until an actual screen-reader
+session records the spoken output and focus result under a documented
+browser/assistive-technology configuration.
 
 Simple checks: run the two commands in the behavior section, `pnpm build`,
 and the three-run Lighthouse command above. The boundary test asserts the
@@ -309,5 +333,7 @@ pnpm check
 
 These commands verify current repository behavior and candidate generation;
 they do not prove a future independent deployment. The module-specific
-journey tests and recovery drill should be added alongside the implementation
-that adopts this contract.
+journey tests, request-state recovery checks, and Permits error-boundary test
+are present and passed the focused verification recorded above. Actual
+screen-reader observations remain a manual release follow-up and are not
+covered by these commands.
