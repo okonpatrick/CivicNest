@@ -36,16 +36,45 @@ identifiers, or form values.
 All gates below are required before a future independent release could be
 approved. Local pass results are not approval or a deployment.
 
-| Gate                             | Required evidence                                                                               | Current local evidence                                                                                                                                                                                                                     |
-| -------------------------------- | ----------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Service boundary and type safety | `pnpm boundaries`; selected entry dependency type-check                                         | `pnpm boundaries` passed (53 source files; 34 controlled rule tests + 1 command-level test); `pnpm service:prepare permits` dependency type-check passed                                                                                   |
-| Service behavior                 | Permits appointment, availability, and fixture tests pass                                       | `pnpm service:prepare permits`: 10 owned tests in `services/permits/index.test.tsx` passed; `demo-fixtures.test.ts` and `fixture-render.test.tsx` also pass in `pnpm test`                                                                 |
-| Public shared contracts          | `pnpm contracts`; changes reviewed by affected package owners                                   | `pnpm contracts` passed (68 documented exports, consumer `tsconfig.consumers.json`, and 5 design-token contract tests); no shared package source change is included                                                                        |
-| Full workspace regression        | `pnpm check`                                                                                    | Passed: lint, boundaries, contracts, all 22 test files / 76 tests, Prettier formatting, TypeScript type-check, and Vite production build (271.01 kB / 82.08 kB gzip JS; 10.60 kB / 2.43 kB gzip CSS)                                       |
-| Isolated candidate               | `pnpm service:prepare permits`; inspect JS/CSS outputs and confirm React peer boundary          | Candidate produced from `services/permits/index.tsx` (11 modules transformed) with sizes and SHA-256 checksums above                                                                                                                       |
-| Manual smoke and accessibility   | Follow the local smoke procedure below, including focus and safe synthetic outcomes             | Prior integrated Chromium walkthrough (2026-12-03), desktop Chrome physical-keyboard check (2026-12-05), and partial Windows Narrator session (2026-12-05) are recorded; open validation-summary, Narrator, and cross-browser items remain |
-| Safe public metadata             | Inspect rendered module/dependency labels and fictional-only notices                            | `src/app/App.tsx` and `src/app/App.test.tsx` verify `Unversioned workspace source` for Permits, `@civicnest/ui`, `@civicnest/design-tokens`, and `@civicnest/utils`, and synthetic-only messaging                                          |
-| Approval                         | Permits service owner, host owner, and shared package owners (if their contracts change) review | Pending; no release approval is claimed                                                                                                                                                                                                    |
+| Gate                             | Required evidence                                                                               | Current local evidence                                                                                                                                                                                                                                                       |
+| -------------------------------- | ----------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Service boundary and type safety | `pnpm boundaries`; selected entry dependency type-check                                         | `pnpm boundaries` passed (53 source files; 34 controlled rule tests + 1 command-level test); `pnpm service:prepare permits` dependency type-check passed                                                                                                                     |
+| Service behavior                 | Permits appointment, availability, and fixture tests pass                                       | `pnpm service:prepare permits`: 10 owned tests in `services/permits/index.test.tsx` passed; `demo-fixtures.test.ts` and `fixture-render.test.tsx` also pass in `pnpm test`                                                                                                   |
+| Public shared contracts          | `pnpm contracts`; changes reviewed by affected package owners                                   | `pnpm contracts` passed (68 documented exports, consumer `tsconfig.consumers.json`, and 5 design-token contract tests); no shared package source change is included                                                                                                          |
+| Full workspace regression        | `pnpm check`                                                                                    | Passed: lint, boundaries, contracts, all 22 test files / 77 tests, Prettier formatting, TypeScript type-check, and Vite production build (271.01 kB / 82.08 kB gzip JS; 10.60 kB / 2.43 kB gzip CSS)                                                                         |
+| Isolated candidate               | `pnpm service:prepare permits`; inspect JS/CSS outputs and confirm React peer boundary          | Candidate produced from `services/permits/index.tsx` (11 modules transformed) with sizes and SHA-256 checksums above                                                                                                                                                         |
+| Manual smoke and accessibility   | Follow the local smoke procedure below, including focus and safe synthetic outcomes             | Prior integrated Chromium walkthrough (2026-12-03), desktop Chrome physical-keyboard check (2026-12-05), and partial Windows Narrator session (2026-12-05) are recorded; open validation-summary, Narrator, and cross-browser items remain                                   |
+| Safe public metadata             | Inspect rendered module/dependency labels and fictional-only notices                            | [`src/app/demo-release.ts`](../src/app/demo-release.ts), [`src/app/App.tsx`](../src/app/App.tsx), and [`src/app/App.test.tsx`](../src/app/App.test.tsx) (2 tests) verify the exact 7 rendered `<dt>`/`<dd>` labels and exclusion of env, endpoint, secret, and provider data |
+| Approval                         | Permits service owner, host owner, and shared package owners (if their contracts change) review | Pending; no release approval is claimed                                                                                                                                                                                                                                      |
+
+## Rendered version metadata inspection
+
+Direct source and test inspection confirms that only safe, static labels are
+exposed in the local demonstration:
+
+- **Metadata source ([`src/app/demo-release.ts`](../src/app/demo-release.ts)):**
+  Static `as const` `demoReleaseInformation` literal with no `import.meta.env`,
+  `process.env`, URLs, credentials, or provider fields.
+- **Host display ([`src/app/App.tsx`](../src/app/App.tsx), `#token-reference`):**
+  Renders `<dl className="token-demo__versions">` inside the `Shared token and
+release reference` region with the following exact `<dt>` / `<dd>` pairs,
+  followed by `.token-demo__release-note` stating that this is one local Vite
+  workspace build, no standalone package versions are assigned, and all service
+  content uses synthetic examples only:
+  - `Shared UI package` -> `@civicnest/ui: Unversioned workspace source`
+  - `Shared token package` -> `@civicnest/design-tokens: Unversioned workspace source`
+  - `Shared request-state package` -> `@civicnest/utils: Unversioned workspace source`
+  - `Missed-bin report (Resident Support) module` -> `Unversioned workspace source`
+  - `Resident Support module` -> `Unversioned workspace source`
+  - `Permits module` -> `Unversioned workspace source`
+  - `Community Services module` -> `Unversioned workspace source`
+- **Automated assertion ([`src/app/App.test.tsx`](../src/app/App.test.tsx)):**
+  The `renders only safe version metadata and excludes environment or provider
+details` test queries the `Shared token and release reference` region, asserts
+  that `dt`/`dd` pairs equal the exact 7 entries above (preventing extra
+  undocumented fields), verifies the synthetic-only notice, and asserts the
+  region text contains no `https?://`, `/api/`, `VITE_`, `SECRET`, `API_KEY`,
+  `PASSWORD`, `endpoint`, or `provider` substrings.
 
 ## Manual local smoke procedure
 

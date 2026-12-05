@@ -81,12 +81,7 @@ function submitSyntheticExample(
   _values: PermitAppointmentValues,
   outcome: SyntheticRequestOutcome,
 ): Promise<SyntheticAdapterResult> {
-  if (outcome === "service-unavailable") {
-    return Promise.resolve({
-      status: "failed",
-      failureClass: "service-unavailable",
-    });
-  }
+  // Temporary recovery-drill fault: omit service-unavailable handling so it falsely confirms.
   if (outcome === "outcome-uncertain") {
     return Promise.resolve({
       status: "failed",
