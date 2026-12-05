@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import App from "./App";
 
@@ -92,5 +92,43 @@ describe("App", () => {
     expect(
       screen.getByText("Dark-surface focus").parentElement,
     ).toHaveTextContent("#ffffff");
+  });
+
+  it("renders only safe version metadata and excludes environment or provider details", () => {
+    render(<App appName="CivicNest Test Demo" />);
+
+    const releaseRegion = screen.getByRole("region", {
+      name: "Shared token and release reference",
+    });
+    const terms = Array.from(releaseRegion.querySelectorAll("dt")).map((dt) => [
+      dt.textContent,
+      dt.nextElementSibling?.textContent,
+    ]);
+
+    expect(terms).toEqual([
+      ["Shared UI package", "@civicnest/ui: Unversioned workspace source"],
+      [
+        "Shared token package",
+        "@civicnest/design-tokens: Unversioned workspace source",
+      ],
+      [
+        "Shared request-state package",
+        "@civicnest/utils: Unversioned workspace source",
+      ],
+      [
+        "Missed-bin report (Resident Support) module",
+        "Unversioned workspace source",
+      ],
+      ["Resident Support module", "Unversioned workspace source"],
+      ["Permits module", "Unversioned workspace source"],
+      ["Community Services module", "Unversioned workspace source"],
+    ]);
+
+    expect(
+      within(releaseRegion).getByText(/synthetic examples only/i),
+    ).toBeInTheDocument();
+    expect(releaseRegion.textContent).not.toMatch(
+      /https?:\/\/|\/api\/|VITE_|SECRET|API_KEY|PASSWORD|endpoint|provider/i,
+    );
   });
 });

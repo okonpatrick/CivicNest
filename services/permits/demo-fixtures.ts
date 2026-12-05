@@ -1,167 +1,86 @@
-import type { RequestState } from "@civicnest/utils";
+export type SyntheticRequestOutcome =
+  "success" | "service-unavailable" | "outcome-uncertain";
 
-export interface PermitOptionDemoFixture {
-  label: string;
-  detail: string;
+export interface PermitAvailabilityOption {
+  readonly id: string;
+  readonly label: string;
+  readonly detail: string;
 }
 
-export type PermitsDemoFixture =
-  | { status: "loading"; message: string }
-  | { status: "success"; options: readonly PermitOptionDemoFixture[] };
-
-// Synthetic-only examples; never populate this fixture from permit requests.
-export const permitsLoadingDemoFixture: PermitsDemoFixture = {
-  status: "loading",
-  message: "Loading sample appointment options.",
-};
-
-export const permitsSuccessDemoFixture: Extract<
-  PermitsDemoFixture,
-  { status: "success" }
-> = {
-  status: "success",
-  options: [
-    {
-      label: "Example option A: a fictional weekday morning appointment window",
-      detail:
-        "A synthetic example of available times; choosing this option does not reserve an appointment or send a request.",
-    },
-    {
-      label:
-        "Example option B: a fictional weekday afternoon appointment window",
-      detail:
-        "Another synthetic example with longer explanatory text that should wrap within a narrow card.",
-    },
-  ],
-};
+export type PermitAvailabilityFixture =
+  | { readonly status: "idle"; readonly message: string }
+  | { readonly status: "loading"; readonly message: string }
+  | { readonly status: "empty"; readonly message: string }
+  | { readonly status: "error"; readonly message: string }
+  | {
+      readonly status: "success";
+      readonly message: string;
+      readonly options: readonly PermitAvailabilityOption[];
+    };
 
 export interface PermitAppointmentValues {
   readonly permitCategory: string;
   readonly preferredDate: string;
-  readonly optionalNote?: string;
+  readonly optionalNote: string;
 }
 
-export interface PermitRequestFixture {
-  readonly state: RequestState;
-  readonly applicationValues: PermitAppointmentValues;
-  readonly validationErrors: readonly string[];
-  readonly availableWindows: readonly PermitOptionDemoFixture[];
-  readonly confirmationReference?: `DEMO-ONLY-NOT-A-BOOKING-${string}`;
-  readonly residentContent?: {
-    readonly empty?: { readonly title: string; readonly description: string };
-    readonly loading?: string;
-  };
-}
+export const permitsLoadingDemoFixture: PermitAvailabilityFixture = {
+  status: "loading",
+  message: "Searching fictional appointment availability...",
+};
 
-export type PermitRequestFixtureName =
-  | "empty"
-  | "draft"
-  | "invalid"
-  | "loading"
-  | "success"
-  | "failure"
-  | "recovered";
+export const permitsEmptyAvailabilityFixture: PermitAvailabilityFixture = {
+  status: "empty",
+  message:
+    "No fictional appointment windows are available in this sample. No real appointment system was checked.",
+};
 
-const emptyApplication: PermitAppointmentValues = {
+export const permitsAvailabilityErrorFixture: PermitAvailabilityFixture = {
+  status: "error",
+  message:
+    "Sample availability could not be displayed. Try searching the fictional examples again.",
+};
+
+export const permitsSuccessDemoFixture: PermitAvailabilityFixture = {
+  status: "success",
+  message: "Fictional appointment windows are ready to review.",
+  options: [
+    {
+      id: "synthetic-weekday-morning",
+      label: "Example option A: a fictional weekday morning window",
+      detail:
+        "A synthetic example only. Choosing it does not reserve an appointment or send a request.",
+    },
+    {
+      id: "synthetic-weekday-afternoon",
+      label: "Example option B: a fictional weekday afternoon window",
+      detail:
+        "A synthetic example with longer explanatory text that wraps on narrow screens.",
+    },
+  ],
+};
+
+export const emptyPermitAppointmentValues: PermitAppointmentValues = {
   permitCategory: "",
   preferredDate: "",
+  optionalNote: "",
 };
 
-const draftApplication: PermitAppointmentValues = {
-  permitCategory: "fictional-community-event",
-  preferredDate: "2026-04-15",
-};
+export const permitAppointmentCategories = [
+  {
+    value: "fictional-community-event",
+    label: "Community event",
+  },
+  {
+    value: "fictional-temporary-street-use",
+    label: "Temporary street use",
+  },
+] as const;
 
-const noAvailableWindows: readonly PermitOptionDemoFixture[] = [];
-const requestIdentity = {
+export const permitRequestIdentity = {
   correlationId: "SYNTHETIC-DEMO-CORRELATION-PERMIT-0001",
   idempotencyKey: "SYNTHETIC-DEMO-IDEMPOTENCY-PERMIT-0001",
 } as const;
-const confirmationReference = "DEMO-ONLY-NOT-A-BOOKING-PERMIT-0001" as const;
-const invalidErrors = [
-  "Choose a fictional permit category.",
-  "Enter a preferred date in YYYY-MM-DD format.",
-] as const;
 
-export const permitAppointmentRequestFixtures = {
-  empty: {
-    state: { status: "initial" },
-    applicationValues: emptyApplication,
-    validationErrors: [],
-    availableWindows: noAvailableWindows,
-    residentContent: {
-      empty: {
-        title: "No sample appointment windows",
-        description: "No fictional appointment options are available.",
-      },
-    },
-  },
-  draft: {
-    state: { status: "draft" },
-    applicationValues: draftApplication,
-    validationErrors: [],
-    availableWindows: noAvailableWindows,
-  },
-  invalid: {
-    state: {
-      status: "invalid",
-      failureClass: "invalid-input",
-      errors: invalidErrors,
-      residentMessage:
-        "Check the highlighted fields and correct them before continuing.",
-    },
-    applicationValues: emptyApplication,
-    validationErrors: invalidErrors,
-    availableWindows: noAvailableWindows,
-  },
-  loading: {
-    state: {
-      status: "submitting",
-      ...requestIdentity,
-      attempt: 1,
-    },
-    applicationValues: draftApplication,
-    validationErrors: [],
-    availableWindows: noAvailableWindows,
-    residentContent: {
-      loading: "Loading synthetic permit appointment options...",
-    },
-  },
-  success: {
-    state: {
-      status: "success",
-      ...requestIdentity,
-      confirmationReference,
-    },
-    applicationValues: draftApplication,
-    validationErrors: [],
-    availableWindows: noAvailableWindows,
-    confirmationReference,
-  },
-  failure: {
-    state: {
-      status: "failure",
-      ...requestIdentity,
-      attempt: 1,
-      failureClass: "service-unavailable",
-      recoveryAction: "retry-same-action",
-      residentMessage:
-        "The service is temporarily unavailable. You can try this example once more.",
-    },
-    applicationValues: draftApplication,
-    validationErrors: [],
-    availableWindows: noAvailableWindows,
-  },
-  recovered: {
-    state: {
-      status: "recovered",
-      ...requestIdentity,
-      recoveryMethod: "retry",
-      confirmationReference,
-    },
-    applicationValues: draftApplication,
-    validationErrors: [],
-    availableWindows: noAvailableWindows,
-    confirmationReference,
-  },
-} as const satisfies Record<PermitRequestFixtureName, PermitRequestFixture>;
+export const permitConfirmationReference =
+  "DEMO-ONLY-NOT-A-BOOKING-PERMIT-0001" as const;

@@ -262,19 +262,11 @@ in [core component contract validation](./core-component-contract-validation.md)
 ## Service-owned fixtures and clean-checkout verification
 
 The shared component package exports generic components, not service data.
-Synthetic fixtures stay with the service that owns their domain. When a
-downstream consumer needs a reusable example, that service may deliberately
-export its fixture from its documented service root. For example,
-[`services/permits/index.ts`](../services/permits/index.ts) exports
-`permitsSuccessDemoFixture` from the `@civicnest/permits` entry point; its
-definition remains in
-[`services/permits/demo-fixtures.ts`](../services/permits/demo-fixtures.ts).
-The representative
+Synthetic fixtures stay private to the service that owns their domain. The
+representative
 [`consumer-fixtures/permits/index.tsx`](../consumer-fixtures/permits/index.tsx)
-imports that value from `@civicnest/permits` and uses `ServiceCard` from
-`@civicnest/ui`. The fixture is fictional and must never be populated from
-permit requests. This explicit service export does not make the fixture part
-of the generic UI API.
+imports `PermitsModule` from the `@civicnest/permits` public entry point and
+does not import the service's private fixtures.
 
 From a clean checkout, run:
 
@@ -283,20 +275,23 @@ pnpm install --frozen-lockfile
 pnpm contracts
 ```
 
-The contract check verifies documented exports of both `@civicnest/ui` and
-the service-owned `@civicnest/permits` root, then TypeScript compiles the
-representative consumer importing both public paths. It checks that the
-fixture is actually exported by the service entry point and that the imported
-fixture's fields remain type-safe. It does not add the fixture to `@civicnest/ui`.
+The contract check verifies documented exports of the shared packages and the
+service-owned `@civicnest/permits` root, then TypeScript compiles the
+representative consumer importing the public Permits entry. Private fixture
+data is exercised by service-owned tests and is not part of the public
+contract. It is not exported by either the service entry point or
+`@civicnest/ui`.
 
 **Clean-checkout verification receipt (2026-11-29):** Verified from a detached
 Git worktree at revision
 `80ae45ee2629a71a3d8ac5ff33e154d2dea10248` on Windows PowerShell with Node.js
 `v22.19.0` and pnpm `10.17.1`. Before installation, the worktree had no
 `node_modules/`, `dist/`, or `.env.local`.
+This is a historical receipt for that revision; the current Permits public
+surface is the `PermitsModule` entry, and fixtures remain private.
 
-| Command                          | Result                                                                                                                                     | Scope                                                                                                                                                                                                                                 |
-| -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `pnpm install --frozen-lockfile` | Passed; installed all 260 lockfile packages without changing the lockfile. pnpm reported its normal ignored `esbuild` build-script notice. | Fresh detached worktree; no existing dependencies or build output.                                                                                                                                                                    |
-| `pnpm contracts`                 | Passed; 19 documented exports across 3 shared packages and 1 service entry point; 5 focused token contract tests passed.                   | Checked documented `@civicnest/ui` and `@civicnest/permits` exports, then strictly compiled `consumer-fixtures/permits/index.tsx`, which imports `ServiceCard` and `permitsSuccessDemoFixture` through those respective public roots. |
-| `git status --short`             | Clean.                                                                                                                                     | No tracked or untracked changes after installation and verification.                                                                                                                                                                  |
+| Command                          | Result                                                                                                                                     | Scope                                                                                                                                                                     |
+| -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `pnpm install --frozen-lockfile` | Passed; installed all 260 lockfile packages without changing the lockfile. pnpm reported its normal ignored `esbuild` build-script notice. | Fresh detached worktree; no existing dependencies or build output.                                                                                                        |
+| `pnpm contracts`                 | Passed; documented shared and service exports and 5 focused token contract tests passed.                                                   | Checks documented `@civicnest/ui` and `@civicnest/permits` exports, then strictly compiles `consumer-fixtures/permits/index.tsx` against the public Permits module entry. |
+| `git status --short`             | Clean.                                                                                                                                     | No tracked or untracked changes after installation and verification.                                                                                                      |

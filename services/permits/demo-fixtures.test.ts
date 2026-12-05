@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   permitAppointmentRequestFixtures,
   type PermitRequestFixtureName,
-} from "./demo-fixtures";
+} from "./demo-fixtures.lifecycle";
 
 const expectedStates = {
   empty: "initial",
@@ -11,6 +11,7 @@ const expectedStates = {
   loading: "submitting",
   success: "success",
   failure: "failure",
+  uncertain: "failure",
   recovered: "recovered",
 } as const;
 
@@ -25,9 +26,8 @@ describe("permit appointment synthetic fixture library", () => {
 
     expect(permitAppointmentRequestFixtures.empty.availableWindows).toEqual([]);
     expect(
-      "optionalNote" in
-        permitAppointmentRequestFixtures.draft.applicationValues,
-    ).toBe(false);
+      permitAppointmentRequestFixtures.draft.applicationValues.optionalNote,
+    ).toMatch(/Fictional appointment details/);
     expect(
       permitAppointmentRequestFixtures.invalid.validationErrors,
     ).toHaveLength(2);
@@ -40,6 +40,11 @@ describe("permit appointment synthetic fixture library", () => {
     expect(permitAppointmentRequestFixtures.failure.state).toMatchObject({
       status: "failure",
       recoveryAction: "retry-same-action",
+    });
+    expect(permitAppointmentRequestFixtures.uncertain.state).toMatchObject({
+      status: "failure",
+      failureClass: "outcome-uncertain",
+      recoveryAction: "contact-service",
     });
     expect(JSON.stringify(permitAppointmentRequestFixtures)).toContain(
       "SYNTHETIC-DEMO-CORRELATION-PERMIT",
