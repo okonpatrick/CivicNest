@@ -373,7 +373,9 @@ See [`permits-release-record.md`](./permits-release-record.md) for the complete
 candidate release record:
 
 - **Candidate boundary and revision:** `@civicnest/permits` (`services/permits/index.ts`),
-  prepared from `683964ec9e06` via `pnpm service:prepare permits` (11 modules,
+  prepared before the restoration commit from a local worktree tree matching
+  `683964ec9e06` for `services/permits/`; that same source was later committed
+  as `b12a288`. Candidate prepared via `pnpm service:prepare permits` (11 modules,
   `permits.js` 32.77 kB / 7.51 kB gzip, SHA-256
   `0482227D41B49402534577EF22E2EA2C5A8486F3320512D6E10A41F52DE5C905`;
   `permits.css` 10.60 kB / 2.43 kB gzip, SHA-256
@@ -416,9 +418,11 @@ services/permits/` succeeds. Candidate preparation passed its dependency
   The final `pnpm check` passed lint, boundaries, contracts, all 22 test files /
   77 tests, formatting, TypeScript type-check, and production build at
   `2026-12-05 17:47:44.285 +01:00`, 1 hour 29 minutes 50.047 seconds after the
-  recorded start. The earlier `16:20:21.775` entry was candidate preparation,
-  not completion; the defective tracked source remained at that point. The
-  restoration is committed as `b12a288`.
+  recorded start. The earlier `16:20:21.775` completion claim is superseded:
+  tracked revision `2a11fc2` still contained the fault, so that time does not
+  evidence a verified restored candidate. These checks ran later, before commit
+  `b12a288`, created at `17:56:37 +01:00`; the committed Permits tree matches
+  the tested local source tree and rollback point exactly.
 
 ### Known limitations
 
@@ -443,7 +447,8 @@ services/permits/` succeeds. Candidate preparation passed its dependency
   be completed. This is not a live-browser smoke pass. The named `jsdom`
   detector exercised failure and retry through recovery; the manual browser
   smoke remains open, alongside the prior 2026-12-03 Chromium and 2026-12-05
-  desktop Chrome evidence.
+  desktop Chrome evidence. The focused detector was also rerun against commit
+  `b12a288` and passed at `2026-12-05 20:05:52 +01:00`.
 
 ### Integration assumptions for the facility-access module
 
@@ -527,7 +532,9 @@ See [`permits-release-record.md`](./permits-release-record.md) for the complete
 candidate release record:
 
 - **Candidate boundary and revision:** `@civicnest/permits` (`services/permits/index.ts`),
-  prepared from `683964ec9e06` via `pnpm service:prepare permits` (11 modules,
+  prepared before the restoration commit from a local worktree tree matching
+  `683964ec9e06` for `services/permits/`; that same source was later committed
+  as `b12a288`. Candidate prepared via `pnpm service:prepare permits` (11 modules,
   `permits.js` 32.77 kB / 7.51 kB gzip, SHA-256
   `0482227D41B49402534577EF22E2EA2C5A8486F3320512D6E10A41F52DE5C905`;
   `permits.css` 10.60 kB / 2.43 kB gzip, SHA-256
@@ -570,9 +577,11 @@ services/permits/` succeeds. Candidate preparation passed its dependency
   The final `pnpm check` passed lint, boundaries, contracts, all 22 test files /
   77 tests, formatting, TypeScript type-check, and production build at
   `2026-12-05 17:47:44.285 +01:00`, 1 hour 29 minutes 50.047 seconds after the
-  recorded start. The earlier `16:20:21.775` entry was candidate preparation,
-  not completion; the defective tracked source remained at that point. The
-  restoration is committed as `b12a288`.
+  recorded start. The earlier `16:20:21.775` completion claim is superseded:
+  tracked revision `2a11fc2` still contained the fault, so that time does not
+  evidence a verified restored candidate. These checks ran later, before commit
+  `b12a288`, created at `17:56:37 +01:00`; the committed Permits tree matches
+  the tested local source tree and rollback point exactly.
 
 ### Known limitations
 
@@ -597,7 +606,8 @@ services/permits/` succeeds. Candidate preparation passed its dependency
   be completed. This is not a live-browser smoke pass. The named `jsdom`
   detector exercised failure and retry through recovery; the manual browser
   smoke remains open, alongside the prior 2026-12-03 Chromium and 2026-12-05
-  desktop Chrome evidence.
+  desktop Chrome evidence. The focused detector was also rerun against commit
+  `b12a288` and passed at `2026-12-05 20:05:52 +01:00`.
 
 ### Integration assumptions for the facility-access module
 

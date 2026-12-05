@@ -36,18 +36,18 @@ The drill parameters were defined as follows:
 
 ## Executed drill record
 
-| Drill field                   | Recorded value                                                                                                                                                                                                                                                                                                   |
-| ----------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Start                         | `2026-12-05 16:17:54.238 +01:00`                                                                                                                                                                                                                                                                                 |
-| Simulated defective candidate | Submitted workspace source at `HEAD` `2a11fc2`; its tracked `services/permits/AppointmentRequest.tsx` still contained the temporary fault despite the earlier record claiming it had been removed                                                                                                                |
-| Fault                         | Omitted the `"service-unavailable"` branch in `submitSyntheticExample` so the temporary failure selection returned `{ status: "confirmed" }` instead of `{ status: "failed", failureClass: "service-unavailable" }`                                                                                              |
-| Detection signal              | `pnpm exec vitest run services/permits/index.test.tsx -t "uses its local synthetic adapter for deterministic demo failure and retry" --maxWorkers=1`                                                                                                                                                             |
-| Detection result              | Expected failure (exit code 1): `Unable to find role="region" and name "Appointment request problem"` because the defective adapter falsely confirmed the request                                                                                                                                                |
-| Active-defect blast radius    | `pnpm boundaries`, `pnpm contracts` (5 contract tests), and 8 host/sibling test files (19 tests covering `App`, `ResidentSupportModule`, and `CommunityServicesModule`) all passed with zero changes outside `services/permits/`                                                                                 |
-| Recovery action               | Restored the explicit `service-unavailable` failure result in `submitSyntheticExample`; confirmed `git diff --quiet 683964ec9e06 -- services/permits/` succeeds. This was the only Permits source change from `2a11fc2` and is now committed as `b12a288`.                                                       |
-| Restored state                | Permits tree matches compatible source `683964ec9e06`; `pnpm service:prepare permits` passed type-check and all 10 tests and reproduced `permits.js` (`0482227D41B49402534577EF22E2EA2C5A8486F3320512D6E10A41F52DE5C905`) and `permits.css` (`674B398B1108DF5E92C0B1E451102DC4F6938D7DCB08209B5CC79D376256682A`) |
-| Completion                    | `2026-12-05 17:47:44.285 +01:00`, after the focused detector, candidate preparation, post-restoration host/sibling suites, and final full `pnpm check` all passed                                                                                                                                                |
-| Recovery duration             | Approximately 1 hour 29 minutes 50.047 seconds from the recorded drill start through the final full check. The earlier `16:20:21.775` time was candidate preparation only, not completion; the fault remained in the submitted source.                                                                           |
+| Drill field                   | Recorded value                                                                                                                                                                                                                                                                                                                       |
+| ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Start                         | `2026-12-05 16:17:54.238 +01:00`                                                                                                                                                                                                                                                                                                     |
+| Simulated defective candidate | Submitted workspace source at `HEAD` `2a11fc2`; its tracked `services/permits/AppointmentRequest.tsx` still contained the temporary fault despite the earlier record claiming it had been removed                                                                                                                                    |
+| Fault                         | Omitted the `"service-unavailable"` branch in `submitSyntheticExample` so the temporary failure selection returned `{ status: "confirmed" }` instead of `{ status: "failed", failureClass: "service-unavailable" }`                                                                                                                  |
+| Detection signal              | `pnpm exec vitest run services/permits/index.test.tsx -t "uses its local synthetic adapter for deterministic demo failure and retry" --maxWorkers=1`                                                                                                                                                                                 |
+| Detection result              | Expected failure (exit code 1): `Unable to find role="region" and name "Appointment request problem"` because the defective adapter falsely confirmed the request                                                                                                                                                                    |
+| Active-defect blast radius    | `pnpm boundaries`, `pnpm contracts` (5 contract tests), and 8 host/sibling test files (19 tests covering `App`, `ResidentSupportModule`, and `CommunityServicesModule`) all passed with zero changes outside `services/permits/`                                                                                                     |
+| Recovery action               | Restored the explicit `service-unavailable` result in `submitSyntheticExample`; at verification time this was an uncommitted worktree change from `2a11fc2` and matched `683964ec9e06`. After the final gate, the same source was committed as `b12a288` at `17:56:37 +01:00`; the committed Permits tree matches the rollback tree. |
+| Restored state                | Permits tree matches compatible source `683964ec9e06`; `pnpm service:prepare permits` passed type-check and all 10 tests and reproduced `permits.js` (`0482227D41B49402534577EF22E2EA2C5A8486F3320512D6E10A41F52DE5C905`) and `permits.css` (`674B398B1108DF5E92C0B1E451102DC4F6938D7DCB08209B5CC79D376256682A`)                     |
+| Completion                    | `2026-12-05 17:47:44.285 +01:00`, after the focused detector, candidate preparation, post-restoration host/sibling suites, and final full `pnpm check` all passed                                                                                                                                                                    |
+| Recovery duration             | Approximately 1 hour 29 minutes 50.047 seconds from the recorded drill start through the final full check. The earlier `16:20:21.775` completion claim is superseded: tracked revision `2a11fc2` still contained the fault, so that time does not evidence a verified restored candidate.                                            |
 
 ## Sibling-service and contract check while the defect was active
 
@@ -81,10 +81,11 @@ covered separately by `ServiceModuleBoundary.test.tsx`.)
 
 ## Verification after restoration
 
-- `git diff --quiet 683964ec9e06 -- services/permits/` succeeded, confirming
-  that the checked Permits tree matches the compatible rollback source. The
-  worktree remains locally modified relative to `HEAD` `2a11fc2`; that is the
-  restoration, not an uncommitted simulated fault.
+- At the time of candidate preparation and the final full gate, `HEAD` was
+  `2a11fc2` and the worktree contained the local Permits restoration. The
+  restored tree matched compatible source `683964ec9e06`:
+  `git diff --quiet 683964ec9e06 -- services/permits/` succeeded. This was a
+  historical uncommitted state, not the current worktree.
 - The focused detector passed. `pnpm service:prepare permits` passed the
   dependency type-check and all 10 tests in `services/permits/index.test.tsx`;
   the generated JS (32.77 kB / 7.51 kB gzip) and CSS (10.60 kB / 2.43 kB gzip)
@@ -96,6 +97,11 @@ covered separately by `ServiceModuleBoundary.test.tsx`.)
 - Full `pnpm check` passed lint, boundaries, contracts, all 22 test files / 77
   tests, formatting, TypeScript type-check, and production build. The final
   rerun completed at `2026-12-05 17:47:44.285 +01:00`.
+- The restored source was committed afterward as `b12a288` at
+  `17:56:37 +01:00`; `git diff --quiet 683964ec9e06 b12a288 -- services/permits/`
+  confirms the committed Permits tree is identical to the tree checked during
+  the rehearsal. The focused detector was run again on `b12a288` and passed at
+  `2026-12-05 20:05:52 +01:00`.
 - A browser page was opened and the form values/outcome selected, but integrated
   browser automation timed out waiting for the submit control to become stable;
   submit/retry were not manually completed. The named automated detector did
