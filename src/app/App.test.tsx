@@ -23,6 +23,7 @@ describe("App", () => {
       ["H3", "Community services"],
       ["H4", "Community resources"],
       ["H4", "Request facility access"],
+      ["H5", "No sample availability checked"],
     ]);
 
     expect(screen.getByRole("main")).toBeInTheDocument();

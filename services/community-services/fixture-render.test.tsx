@@ -42,7 +42,7 @@ describe("facility access fixture states through shared public components", () =
     );
     expect(
       screen.getByRole("textbox", { name: "Facility choice" }),
-    ).toHaveValue("fictional-learning-hall");
+    ).toHaveValue("learning-hall");
     cleanup();
 
     render(

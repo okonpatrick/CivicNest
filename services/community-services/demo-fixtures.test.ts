@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  facilityAccessAvailabilityFixtures,
   facilityAccessRequestFixtures,
   type FacilityAccessFixtureName,
 } from "./demo-fixtures";
@@ -47,6 +48,19 @@ describe("facility access synthetic fixture library", () => {
       status: "recovered",
       recoveryMethod: "retry",
     });
+    expect(facilityAccessAvailabilityFixtures.available).toMatchObject({
+      outcome: "available",
+      facilityChoice: "learning-hall",
+      requestedDate: "2026-04-15",
+    });
+    expect(facilityAccessAvailabilityFixtures.unavailable).toMatchObject({
+      outcome: "unavailable",
+      facilityChoice: "garden-room",
+      requestedDate: "2026-04-15",
+    });
+    expect(
+      facilityAccessAvailabilityFixtures.unavailable.residentMessage,
+    ).toMatch(/choose another date or facility/i);
     expect(JSON.stringify(facilityAccessRequestFixtures)).not.toMatch(
       /https?:\/\/|@|password|credential|token/i,
     );

@@ -40,11 +40,46 @@ export const communityServicesSuccessDemoFixture: CommunityServicesDemoFixture =
   };
 
 export interface FacilityAccessValues {
-  readonly facilityChoice: string;
+  readonly facilityChoice: FacilityChoice;
   readonly requestedDate: string;
   readonly visitPurpose: string;
   readonly optionalAccessNote?: string;
 }
+
+export type FacilityChoice =
+  "" | "learning-hall" | "garden-room" | "accessible-meeting-room";
+
+export type FacilityAccessSyntheticOutcome =
+  "success" | "service-unavailable" | "outcome-uncertain";
+
+export interface FacilityAvailabilityFixture {
+  readonly outcome: "available" | "unavailable";
+  readonly facilityChoice: Exclude<FacilityChoice, "">;
+  readonly requestedDate: string;
+  readonly residentMessage: string;
+}
+
+export type FacilityAvailabilityFixtureName = "available" | "unavailable";
+
+export const facilityAccessAvailabilityFixtures = {
+  available: {
+    outcome: "available",
+    facilityChoice: "learning-hall",
+    requestedDate: "2026-04-15",
+    residentMessage:
+      "This fictional facility has a sample access option for this date. This is not a reservation.",
+  },
+  unavailable: {
+    outcome: "unavailable",
+    facilityChoice: "garden-room",
+    requestedDate: "2026-04-15",
+    residentMessage:
+      "This facility is not available for your selected date. Choose another date or facility.",
+  },
+} as const satisfies Record<
+  FacilityAvailabilityFixtureName,
+  FacilityAvailabilityFixture
+>;
 
 export interface FacilityAccessRequestFixture {
   readonly state: RequestState;
@@ -74,13 +109,13 @@ const emptyRequest: FacilityAccessValues = {
 };
 
 const draftRequest: FacilityAccessValues = {
-  facilityChoice: "fictional-learning-hall",
+  facilityChoice: "learning-hall",
   requestedDate: "2026-04-15",
   visitPurpose:
     "Fictional group meeting to review community learning materials",
 };
 
-const requestIdentity = {
+export const facilityAccessRequestIdentity = {
   correlationId: "SYNTHETIC-DEMO-CORRELATION-FACILITY-0001",
   idempotencyKey: "SYNTHETIC-DEMO-IDEMPOTENCY-FACILITY-0001",
 } as const;
@@ -125,7 +160,7 @@ export const facilityAccessRequestFixtures = {
   loading: {
     state: {
       status: "submitting",
-      ...requestIdentity,
+      ...facilityAccessRequestIdentity,
       attempt: 1,
     },
     requestValues: draftRequest,
@@ -138,7 +173,7 @@ export const facilityAccessRequestFixtures = {
   success: {
     state: {
       status: "success",
-      ...requestIdentity,
+      ...facilityAccessRequestIdentity,
       confirmationReference,
     },
     requestValues: draftRequest,
@@ -149,7 +184,7 @@ export const facilityAccessRequestFixtures = {
   failure: {
     state: {
       status: "failure",
-      ...requestIdentity,
+      ...facilityAccessRequestIdentity,
       attempt: 1,
       failureClass: "service-unavailable",
       recoveryAction: "retry-same-action",
@@ -163,7 +198,7 @@ export const facilityAccessRequestFixtures = {
   recovered: {
     state: {
       status: "recovered",
-      ...requestIdentity,
+      ...facilityAccessRequestIdentity,
       recoveryMethod: "retry",
       confirmationReference,
     },

@@ -178,7 +178,12 @@ export default function App({ appName }: AppProps) {
               >
                 <PermitsModule headingLevel={3} />
               </ServiceModuleBoundary>
-              <CommunityServicesModule headingLevel={3} />
+              <ServiceModuleBoundary
+                unavailableMessage="The community services example cannot be shown. No facility access request is available here. You can continue to other available services."
+                unavailableTitle="Community services are temporarily unavailable"
+              >
+                <CommunityServicesModule headingLevel={3} />
+              </ServiceModuleBoundary>
             </div>
           </ContentRegion>
         </div>

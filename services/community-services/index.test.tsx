@@ -15,9 +15,17 @@ describe("CommunityServicesModule", () => {
     const resourcesLink = within(navigation).getByRole("link", {
       name: "Community resources",
     });
+    const facilityAccessLink = within(navigation).getByRole("link", {
+      name: "Facility access request",
+    });
     expect(
       document.getElementById(resourcesLink.getAttribute("href")!.slice(1)),
     ).toBe(within(card).getByRole("region", { name: "Community resources" }));
+    expect(facilityAccessLink).toHaveAttribute(
+      "href",
+      "#community-facility-access",
+    );
+    expect(document.getElementById("community-facility-access")).toBeTruthy();
     expect(
       within(card).getByRole("heading", { name: "Community resources" }),
     ).toBeInTheDocument();
@@ -30,6 +38,8 @@ describe("CommunityServicesModule", () => {
     });
     await user.tab();
     expect(resourcesLink).toHaveFocus();
+    await user.tab();
+    expect(facilityAccessLink).toHaveFocus();
     await user.tab();
     expect(retry).toHaveFocus();
     await user.keyboard("{Enter}");
