@@ -1,15 +1,14 @@
 # Permits screen-reader practice report
 
-> **SIMULATED PRACTICE DATA — NOT COLLECTED FROM ACTUAL TESTING.**
+> **The mock observation matrix is simulated practice data, not actual test
+> evidence.**
 >
-> Every “mock observed announcement” below is invented for rehearsal. Windows
-> Narrator was not run for this report, and no UI was manually tested to produce
-> these results. The sample speech is illustrative Windows Narrator-style
-> output, not a promise of exact wording, order, timing, or punctuation. Actual
-> announcements depend on Narrator and browser versions, settings, and timing.
-> A “simulated pass” or “simulated fail” is a practice judgment only; it is not
-> test evidence and does not change the accessibility findings in the Permits
-> module contract.
+> Every “mock observed announcement” below is invented for rehearsal. The
+> actual, partial Narrator observations are recorded separately above the
+> matrix. The sample speech is illustrative, not a promise of exact wording,
+> order, timing, or punctuation. A “simulated pass” or “simulated fail” is a
+> practice judgment only and does not change the accessibility findings in the
+> Permits module contract.
 
 ## Scope and assumptions
 
@@ -20,11 +19,12 @@ demonstration. The page is the shared CivicNest Vite demo at
 appointment-request flows. A successful demonstration does not reserve or send
 an appointment.
 
-Suggested practice environment: Windows Narrator with Chrome on Windows. The
-exact Narrator, Windows, and browser versions are **not recorded** because this
-is simulated data. The example phrases below use common screen-reader
-conventions such as “heading level,” “link,” “button,” and “required,” but
-should be replaced with verbatim observed output during real testing.
+Partial actual session configuration on 2026-12-05: Windows 11 Pro
+10.0.26100 (build 26100), Google Chrome 158.0.8127.89, and Windows Narrator
+package 10.0.26100.1. Narrator verbosity and mode settings were not captured.
+The listener transcribed speech; no audio recording was retained. The example
+phrases in the mock matrix below use common screen-reader conventions and
+remain simulated.
 
 **Assumptions, not confirmed contract requirements:** precise spoken strings;
 whether landmarks, headings, labels, descriptions, and required state are
@@ -36,15 +36,26 @@ specify a spoken script or exact announcement timing.
 ## Month 6 Sprint 1 Task 3 observation record
 
 These are actual local observations, separate from the simulated speech
-examples below. The browser check used injected keyboard events and inspected
-focus in the accessibility/browser tree; it is not a physical-keyboard,
-screen-reader, or cross-browser audit.
+examples below. The 2026-12-03 browser check used injected keyboard events and
+inspected focus in the accessibility/browser tree; it was not a
+physical-keyboard, screen-reader, or cross-browser audit. The 2026-12-05
+Narrator session used desktop Chrome and Windows-level focus/input; its speech
+was transcribed by the listener, not captured to an audio file.
 
-| Tested condition                                                                                                                                                                                                                                                                                                                      | Result                                                                                                                                                                                                                | Impact                                                                                                                                                           | Owner role                                         | Next action                                                                                                                                  |
-| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
-| 2026-12-03, local Vite production preview at `/#permits-appointments`, 683 × 528 CSS px. Integrated browser user agent: Code 1.144.0, Electron 43.8.3, Chrome 150.0.7871.250. Keyboard events: Enter on empty submit, Tab/Enter on the first summary link, ArrowDown to choose a category, keyboard date entry, then Enter to submit. | Focus moved to the validation summary, then the Permit category select, then the appointment result. The result had a computed 3 px outline in `rgb(0, 95, 204)`. The journey reached the correction-success message. | Focus behavior was present in this integrated Chromium build. Scripted key events do not prove physical-keyboard usability or behavior in other browser engines. | Permits service UI owner                           | Repeat the same path with a physical keyboard in supported Firefox and Safari and at 200% zoom; record any lost or obscured focus.           |
-| Screen-reader announcements for landmarks, labels, validation, loading, failure, uncertainty, and recovery. No Narrator, NVDA, JAWS, VoiceOver, or other screen reader was run; no spoken transcript was captured.                                                                                                                    | Not tested. The DOM exposes status/alert semantics, field descriptions, and focus targets, but actual announcement wording, timing, interruption, or duplication is unknown.                                          | Residents using assistive technology may miss or hear confusing asynchronous state changes; automated DOM assertions cannot resolve this.                        | Accessibility owner / Service UI team              | Run the listed journey with NVDA and Firefox/Chrome plus VoiceOver and Safari; record verbatim announcements, focus, versions, and settings. |
-| Browser-specific focus outside the integrated Chromium build, including Firefox, Safari, and 200% zoom.                                                                                                                                                                                                                               | Not tested. No cross-engine focus or zoom result is claimed.                                                                                                                                                          | Engine-specific focus loss, clipping, or obscured outlines remains possible.                                                                                     | Frontend Platform owner / Permits service UI owner | Complete cross-browser keyboard and zoom checks before release; remediate and retest any failure.                                            |
+| Tested condition                                                                                                                                                                                                                                                                                                                      | Result                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               | Impact                                                                                                                                                                                                                          | Owner role                                         | Next action                                                                                                                                                                                                             |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 2026-12-03, local Vite production preview at `/#permits-appointments`, 683 × 528 CSS px. Integrated browser user agent: Code 1.144.0, Electron 43.8.3, Chrome 150.0.7871.250. Keyboard events: Enter on empty submit, Tab/Enter on the first summary link, ArrowDown to choose a category, keyboard date entry, then Enter to submit. | Focus moved to the validation summary, then the Permit category select, then the appointment result. The result had a computed 3 px outline in `rgb(0, 95, 204)`. The journey reached the correction-success message.                                                                                                                                                                                                                                                                                                                                                                                | Focus behavior was present in this integrated Chromium build. Scripted key events do not prove physical-keyboard usability or behavior in other browser engines.                                                                | Permits service UI owner                           | Repeat the same path with a physical keyboard in supported Firefox and Safari and at 200% zoom; record any lost or obscured focus.                                                                                      |
+| 2026-12-05, desktop Chrome 158.0.8127.89 with Windows Narrator 10.0.26100.1 on Windows 11 Pro build 26100. UIA/Windows-level input focused the Browse available services and Appointment request links, then submitted the empty permit form. Narrator mode/verbosity were not captured; speech was listener-transcribed.             | On Browse available services, UIA confirmed hyperlink focus and the listener heard “Browse available services.” On Appointment request, UIA confirmed hyperlink focus but the listener heard “Heading level 4. Appointment options.” After empty submission the listener heard “Scan. check the appointment request. Reaching landmark”; the validation summary and two error links were in Chrome’s accessibility tree, but focus was reported as somewhere else and Windows UIA exposed an unnamed Chrome group. Loading, confirmation, failure, uncertainty, and recovery speech were not tested. | Link speech matched once; appointment-link speech did not identify the focused link. Validation focus/speech alignment is uncertain. Residents may miss context or not know where focus moved. No audio recording was retained. | Accessibility owner / Service UI team              | Repeat with Narrator settings and verbosity recorded; confirm focus with a physical keyboard and listener; capture verbatim speech and focus for validation, loading, confirmation, failure, uncertainty, and recovery. |
+| Browser-specific focus outside the integrated Chromium build, including Firefox, Safari, and 200% zoom.                                                                                                                                                                                                                               | Not tested. No cross-engine focus or zoom result is claimed.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         | Engine-specific focus loss, clipping, or obscured outlines remains possible.                                                                                                                                                    | Frontend Platform owner / Permits service UI owner | Complete cross-browser keyboard and zoom checks before release; remediate and retest any failure.                                                                                                                       |
+
+**2026-12-05 status:** A partial Windows Narrator + desktop Chrome session is
+now recorded in the observation table. Only navigation and empty-submit
+validation speech were observed; loading, confirmation, retryable failure,
+uncertainty, and recovery remain **not tested**. Focus did not reliably align
+with the spoken context in the appointment-link and validation observations.
+The Accessibility owner / Service UI team remains accountable for repeating
+those paths with settings recorded and completing the untested states. The
+mock matrix below remains rehearsal material only.
 
 ## Mock observation matrix
 

@@ -210,9 +210,11 @@ confirmation. Pending submissions use an injected unresolved promise; three
 additional form submissions during that state leave the adapter call count at
 one. Failure, uncertainty, and adapter-rejection paths assert that no result
 region is shown; re-submission after contact-required uncertainty/rejection
-does not call the adapter again. The shared request-state tests verify that
-only correction after invalid input or the one documented same-request retry
-after a retryable service failure can reach `recovered`.
+does not call the adapter again. The reviewable shared test source is
+[`packages/utils/request-state.test.ts`](../packages/utils/request-state.test.ts).
+It covers the permitted correction and same-identity retry paths to
+`recovered`, and rejects retry, editing, and reset after uncertainty or
+unexpected failure, plus retry and reset after retry exhaustion.
 
 The service-boundary test throws an error containing internal-looking
 diagnostic text inside the Permits-configured boundary. It asserts the safe
@@ -221,10 +223,12 @@ Permits fallback, absence of the raw error in user-visible content, a
 service. React logs the simulated exception to the test console by design;
 the fallback does not render it.
 
-Recorded focused verification on 2026-12-05: all 18 tests passed across the
-Permits journey, Permits error boundary, and shared request-state contract
-(10, 2, and 6 tests respectively). The boundary's expected React error logs
-were present in stderr; the fallback assertions passed.
+Recorded focused verification on 2026-12-05 with
+`pnpm exec vitest run services/permits/index.test.tsx src/app/ServiceModuleBoundary.test.tsx packages/utils/request-state.test.ts --maxWorkers=1`:
+all 18 tests passed across the Permits journey, Permits error boundary, and
+shared request-state contract (10, 2, and 6 tests respectively). The
+boundary's expected React error logs were present in stderr; the fallback
+assertions passed.
 
 ### Build-size budget
 
@@ -296,24 +300,26 @@ budget decision; no Permits-specific performance remediation is indicated.
 ### Accessibility observations and follow-up
 
 The [Permits screen-reader practice and observation report](./permits-screen-reader-practice-observations.md)
-separates simulated speech examples from the actual browser focus observation
-and records that no screen reader was run. Simulated speech is not
-assistive-technology evidence.
+separates simulated speech examples from partial, listener-transcribed
+Windows Narrator observations. The live session does not cover every required
+state; simulated speech is not assistive-technology evidence.
 
-| Finding and tested condition                                                                                                                                                                                          | Result and impact                                                                                                                                                                                                                                                                                                  | Disposition                                                                                          | Accountable owner role                               | Next action                                                                                                                                                                    |
-| --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------- | ---------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Integrated browser keyboard-event observation on 2026-12-03 at `/#permits-appointments`, 683 × 528 CSS px; Enter on empty submit, Tab/Enter on the first summary link, then keyboard correction and Enter submission. | In Code 1.144.0's integrated Chromium 150.0.7871.250, focus moved to the summary, then the category control, then the result region. The result had a computed 3 px outline (`rgb(0, 95, 204)`). It demonstrates the focus path in this Chromium build only; it is not a physical-keyboard or cross-browser audit. | **Observed in one browser**; other engines and input methods remain unverified.                      | Permits service UI owner                             | Repeat with physical keyboard in supported Firefox and Safari, and at 200% zoom; record any lost or obscured focus.                                                            |
-| Screen-reader announcements for the same flow; no Narrator, NVDA, JAWS, VoiceOver, or other screen reader was run.                                                                                                    | No spoken output was observed. DOM status/alert semantics and focus targets are covered by tests, but announcement wording, timing, interruption, and duplication remain unknown and could affect comprehension of asynchronous changes.                                                                           | **Not tested / scoped follow-up**                                                                    | Accessibility owner / Service UI team                | Test invalid, submitting, confirmed, retryable failure, uncertainty, and recovered states with NVDA + Firefox/Chrome and VoiceOver + Safari; record speech and focus outcomes. |
-| Responsive browser observations at 320, 768, and 1280 CSS px, including invalid, loading, success, failure/retry, and uncertain states (see integrated browser verification above).                                   | No document horizontal overflow was observed; available actions and status text remained within the card, and focus outlines were visible in Chromium. 200% zoom and Firefox/Safari layout/focus were not measured; clipping under those conditions remains a possible usability impact.                           | **Accepted risk** for the measured Chromium widths; zoom/cross-browser coverage is scoped follow-up. | Frontend Platform owner and Permits service UI owner | Before release, repeat at 200% zoom and in supported Firefox/Safari; reopen if actions, errors, or focus rings clip.                                                           |
+| Finding and tested condition                                                                                                                                                                                                                | Result and impact                                                                                                                                                                                                                                                                                                                                                                                                                                                                            | Disposition                                                                                          | Accountable owner role                               | Next action                                                                                                                                                                                                    |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- | ---------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Integrated browser keyboard-event observation on 2026-12-03 at `/#permits-appointments`, 683 × 528 CSS px; Enter on empty submit, Tab/Enter on the first summary link, then keyboard correction and Enter submission.                       | In Code 1.144.0's integrated Chromium 150.0.7871.250, focus moved to the summary, then the category control, then the result region. The result had a computed 3 px outline (`rgb(0, 95, 204)`). It demonstrates the focus path in this Chromium build only; it is not a physical-keyboard or cross-browser audit.                                                                                                                                                                           | **Observed in one browser**; other engines and input methods remain unverified.                      | Permits service UI owner                             | Repeat with physical keyboard in supported Firefox and Safari, and at 200% zoom; record any lost or obscured focus.                                                                                            |
+| Partial live session on 2026-12-05: Windows 11 Pro build 26100, Chrome 158.0.8127.89, Narrator package 10.0.26100.1; settings/verbosity not captured. Listener transcribed navigation and empty-submit output; no audio recording retained. | Narrator said “Browse available services” with that hyperlink focused. With “Appointment request” focused, it said “Heading level 4. Appointment options.” After empty submission it said “Scan. check the appointment request. Reaching landmark”; the validation summary and two error links appeared in Chrome’s accessibility tree, but focus was reported elsewhere and UIA exposed an unnamed Chrome group. Loading, confirmation, failure, uncertainty, and recovery remain untested. | **Partial observation / required evidence outstanding**                                              | Accessibility owner / Service UI team                | Repeat with Narrator settings recorded; resolve speech/focus mismatch and capture validation, loading, confirmation, retryable failure, uncertainty, and recovery speech and focus. Keep untested states open. |
+| Responsive browser observations at 320, 768, and 1280 CSS px, including invalid, loading, success, failure/retry, and uncertain states (see integrated browser verification above).                                                         | No document horizontal overflow was observed; available actions and status text remained within the card, and focus outlines were visible in Chromium. 200% zoom and Firefox/Safari layout/focus were not measured; clipping under those conditions remains a possible usability impact.                                                                                                                                                                                                     | **Accepted risk** for the measured Chromium widths; zoom/cross-browser coverage is scoped follow-up. | Frontend Platform owner and Permits service UI owner | Before release, repeat at 200% zoom and in supported Firefox/Safari; reopen if actions, errors, or focus rings clip.                                                                                           |
 
-Completion status: genuine screen-reader announcement evidence is still
-outstanding. No Narrator, NVDA, JAWS, VoiceOver, or other screen reader was
-used for this verification, so validation, loading, confirmation, failure,
-uncertainty, and recovery announcements remain **not tested**. Automated
-semantics, simulated speech, and scripted browser focus do not satisfy that
-requirement. Keep the announcement finding open until an actual screen-reader
-session records the spoken output and focus result under a documented
-browser/assistive-technology configuration.
+Completion status: the shared recovery-transition source is available for
+Completion status: the shared recovery-transition source is available for
+review and the focused run passed. A partial actual Narrator session is
+recorded, but the overall accessibility task is not complete. Only
+navigation and empty-submit validation speech were transcribed; validation
+focus is unclear, and loading, confirmation, failure, uncertainty, and
+recovery announcements remain **not tested**. Narrator settings/verbosity and
+an audio recording are also outstanding. Keep this finding open until the
+speech/focus mismatch is reviewed and an actual session records all required
+states under a documented configuration.
 
 Simple checks: run the two commands in the behavior section, `pnpm build`,
 and the three-run Lighthouse command above. The boundary test asserts the

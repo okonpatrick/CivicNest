@@ -96,6 +96,10 @@ describe("public request state contract", () => {
       accepted: false,
       state: exhausted,
     });
+    expect(transitionRequestState(exhausted, { type: "retry" })).toMatchObject({
+      accepted: false,
+      state: exhausted,
+    });
   });
 
   it.each([
@@ -122,6 +126,14 @@ describe("public request state contract", () => {
       });
       const retry = transitionRequestState(failure, { type: "retry" });
       expect(retry).toMatchObject({
+        accepted: false,
+        state: failure,
+      });
+      expect(transitionRequestState(failure, { type: "edit" })).toMatchObject({
+        accepted: false,
+        state: failure,
+      });
+      expect(transitionRequestState(failure, { type: "reset" })).toMatchObject({
         accepted: false,
         state: failure,
       });
