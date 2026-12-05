@@ -2,27 +2,41 @@
 
 ## Release identity
 
-| Field                                    | Record                                                                                                                                        |
-| ---------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
-| Status                                   | Local candidate prepared for review; approval pending; not published or deployed                                                              |
-| Module boundary                          | `@civicnest/permits`, implemented privately in `services/permits/` and exported via `PermitsModule` in `services/permits/index.ts`            |
-| Displayed version                        | `Unversioned workspace source`; no independent semantic version is assigned                                                                   |
-| Candidate source revision                | `683964ec9e06`; `services/permits/` and shared package sources were unchanged from this revision when the candidate was prepared              |
-| Artifact boundary                        | `pnpm service:prepare permits`; `build/service-previews/permits/permits.js` and `permits.css`; React remains a host peer dependency           |
-| Candidate artifact sizes                 | JS 32.77 kB (7.51 kB gzip); CSS 10.60 kB (2.43 kB gzip)                                                                                       |
-| Candidate SHA-256                        | JS `0482227D41B49402534577EF22E2EA2C5A8486F3320512D6E10A41F52DE5C905`; CSS `674B398B1108DF5E92C0B1E451102DC4F6938D7DCB08209B5CC79D376256682A` |
-| Compatible shared workspace dependencies | `@civicnest/ui`, `@civicnest/design-tokens`, and `@civicnest/utils`; each is visibly labelled `Unversioned workspace source` in the app       |
-| Approval owner                           | Permits service owner; host owner approves shell integration; shared-package owners review any shared contract changes                        |
-| Promotion / publication                  | Not available. The workspace has no independent module manifest, immutable artifact store, registry, release automation, or live rollback     |
+| Field                                    | Record                                                                                                                                                                                   |
+| ---------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Status                                   | Local candidate prepared for review; approval pending; not published or deployed                                                                                                         |
+| Module boundary                          | `@civicnest/permits`, implemented privately in `services/permits/` and exported via `PermitsModule` in `services/permits/index.ts`                                                       |
+| Displayed version                        | `Unversioned workspace source`; no independent semantic version is assigned                                                                                                              |
+| Candidate source revision                | Permits source tree matches compatible commit `683964ec9e06` exactly; workspace `HEAD` is `2a11fc2`, whose tracked appointment adapter contained the fault before this local restoration |
+| Artifact boundary                        | `pnpm service:prepare permits`; `build/service-previews/permits/permits.js` and `permits.css`; React remains a host peer dependency                                                      |
+| Candidate artifact sizes                 | JS 32.77 kB (7.51 kB gzip); CSS 10.60 kB (2.43 kB gzip)                                                                                                                                  |
+| Candidate SHA-256                        | JS `0482227D41B49402534577EF22E2EA2C5A8486F3320512D6E10A41F52DE5C905`; CSS `674B398B1108DF5E92C0B1E451102DC4F6938D7DCB08209B5CC79D376256682A`                                            |
+| Compatible shared workspace dependencies | `@civicnest/ui`, `@civicnest/design-tokens`, and `@civicnest/utils`; each is visibly labelled `Unversioned workspace source` in the app                                                  |
+| Approval owner                           | Permits service owner; host owner approves shell integration; shared-package owners review any shared contract changes                                                                   |
+| Promotion / publication                  | Not available. The workspace has no independent module manifest, immutable artifact store, registry, release automation, or live rollback                                                |
 
-The documentation and evidence updates in Month 6 Sprint 1 Task 4 are outside
-the isolated `services/permits/` artifact boundary. The Permits implementation
-and shared package sources included in this candidate were unchanged from
-`683964ec9e06`. Candidate files under `build/` are ignored, mutable local build
-outputs rather than checked-in or published release artifacts. Re-run
-`pnpm service:prepare permits` from the reviewed source revision to reproduce
-and verify the checksums; do not treat these values as a permanent release
-identifier.
+The Permits source tree in this candidate was checked against
+`683964ec9e06`; `git diff --quiet 683964ec9e06 -- services/permits/` returned
+success. Workspace `HEAD` is `2a11fc2`, where the deliberate fault was still
+present in the tracked appointment adapter. The local restoration makes the
+candidate's Permits source match the compatible rollback tree; it is not a new
+commit. Shared package sources were not changed. Candidate files under
+`build/` are ignored, mutable local build outputs rather than checked-in or
+published release artifacts. Re-run `pnpm service:prepare permits` from the
+reviewed source tree to reproduce and verify the checksums; do not treat these
+values as a permanent release identifier.
+
+## Verification for the restored candidate
+
+On 2026-12-05, the focused failure-and-retry detector passed. `pnpm
+service:prepare permits` passed the dependency type-check and all 10 Permits
+tests, then rebuilt `permits.js` (32.77 kB / 7.51 kB gzip) and `permits.css`
+(10.60 kB / 2.43 kB gzip). The SHA-256 values match those recorded above.
+The post-restoration host and sibling command passed all 8 files / 20 tests,
+with no sibling or shared-package changes. The full `pnpm check` passed lint,
+boundaries, contracts, all 22 test files / 77 tests, formatting, TypeScript
+type-check, and production build at `2026-12-05 17:47:44.285 +01:00`. These are
+local results only; approval remains pending.
 
 The host application's `#token-reference` section deliberately displays
 `Unversioned workspace source` instead of an invented semantic version. The Git
@@ -126,15 +140,13 @@ Recorded smoke and interactive evidence:
   confirmed submission, while flagging validation-summary persistence after
   entering `2026-04-15` for follow-up review (recorded in
   [`permits-screen-reader-practice-observations.md`](./permits-screen-reader-practice-observations.md)).
-- **Task 4 live preview note:** During Task 4 verification, `pnpm preview --host 127.0.0.1 --port 4173 --strictPort`
-  was launched, but interactive browser automation (`chrome_devtools` MCP) was
-  unavailable in the session environment, so no new live-browser smoke run was
-  executed on 2026-12-05 afternoon. Automated coverage in
-  [`services/permits/index.test.tsx`](../services/permits/index.test.tsx) and
-  [`src/app/App.test.tsx`](../src/app/App.test.tsx) passed in `jsdom`, and
-  during the Task 4 recovery drill (see
-  [`permits-recovery-drill.md`](./permits-recovery-drill.md)), all sibling tests
-  and Permits failure-detection checks were executed directly.
+- **2026-12-05 restored-candidate browser attempt:** The local Vite page opened
+  and accepted the fictional category, date, and temporary-failure selection.
+  Browser automation timed out waiting for the submit control to become stable,
+  so submit and retry were not completed in this live session. Do not count this
+  as a browser smoke pass. The named `jsdom` detector and full Permits tests did
+  exercise the failure region and same-request retry through recovery; the
+  manual browser procedure above remains a follow-up for this candidate.
 
 ## Available health signals and limits
 
