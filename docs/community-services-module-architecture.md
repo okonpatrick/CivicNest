@@ -1,0 +1,178 @@
+# Community Services facility-access module
+
+## Decision and status
+
+This is the version-controlled design baseline for the fictional facility-
+access journey owned by Community Services. The existing module and fixtures
+are the starting point; this record distinguishes implemented behavior from
+decisions that the next implementation change must add. The current form has no
+separate availability preview; this design adds a local deterministic preview
+before submission. In particular, `unavailable-access` is a designed
+facility-domain outcome, not yet a separate fixture or rendered state.
+
+The module demonstrates how a resident could request access to a community
+facility. It does not contact a facility, reserve access, record a real request,
+or establish real facility availability.
+
+## Ownership and module boundary
+
+| Concern                                                                       | Owner and location                                                                                                  | Contract                                                                                                                                                                                                                                                                                                  |
+| ----------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Facility-access language, fields, eligibility, validation, and local workflow | Community Services service owner; `services/community-services/`                                                    | Private service behavior; keep facility rules and wording out of shared packages.                                                                                                                                                                                                                         |
+| Synthetic request and availability examples                                   | Community Services service owner; `services/community-services/demo-fixtures.ts`                                    | Fixed fictional values only; no real facility records, resident details, clock, randomness, network, or persistence.                                                                                                                                                                                      |
+| Public module entry                                                           | `CommunityServicesModule` from `@civicnest/community-services`, resolved to `services/community-services/index.tsx` | Keep the stable host-facing API to presentation composition such as `headingLevel`. The existing `onSubmitExample` callback is a local test seam, not a supported host integration contract.                                                                                                              |
+| Host composition and route ownership                                          | Application host owner; `src/app/App.tsx`                                                                           | Keep the current single-page, in-page navigation approach; do not add a service-owned router. The host should wrap this module in its own `ServiceModuleBoundary`. The current `App.tsx` renders it without that separate boundary, so the wrapper is an integration follow-up, not a completed behavior. |
+| Shared lifecycle, controls, and visual roles                                  | Shared platform owners; `@civicnest/utils`, `@civicnest/ui`, and `@civicnest/design-tokens`                         | Consume only documented package-root APIs. Shared code stays service-neutral and must not encode facility eligibility, availability, or copy.                                                                                                                                                             |
+| Independent candidate preparation                                             | Community Services owner; `pnpm service:prepare community-services`                                                 | Produces a local review candidate and runs the service checks; it is not a separately deployable or live-rollback artifact.                                                                                                                                                                               |
+
+The host imports the public alias already mapped in `tsconfig.json` and
+`vite.config.ts`. Keep the form and its result inside a labelled Community
+Services section with the stable anchor `#community-facility-access`; the
+service may link to it from its own section navigation. The host owns global
+navigation and module containment. No new path route or history behavior is
+needed.
+
+The current form uses facility, requested date, and visit purpose. The typed
+fixture shape also allows an optional access note; expose it only as an
+optional, fictional field if the implementation needs it, and do not ask for
+resident names, contact details, real addresses, or identity documents.
+
+## Dependency and fixture rules
+
+Approved service imports are limited to public roots:
+
+- `@civicnest/ui`: documented controls and presentation such as `ActionButton`,
+  `EmptyState`, `FailureFeedback`, `FormErrorSummary`, `FormField`, `Heading`,
+  `LoadingIndicator`, `Select`, `ServiceCard`, `SiteNavigation`, `StatusMessage`,
+  `TextArea`, and `TextInput`.
+- `@civicnest/design-tokens`: `civicNestSemanticTokenTaxonomy`,
+  `civicNestFocusRingTokens`, and documented responsive roles.
+- `@civicnest/utils`: `RequestState`, `RequestStateEvent`,
+  `transitionRequestState`, and service-neutral helpers such as
+  `normalizeDisplayText`.
+- React is the host runtime dependency; it is not a service-specific shared
+  business API.
+
+Do not import from `services/permits/`, `services/resident-support/`, or any
+private path under `packages/`. Do not reuse their fixtures, terminology,
+validation, request adapters, or workflow code. Keep facility-specific types,
+copy, local adapter, styles, and tests under `services/community-services/`.
+The `community-services` module owns every fixture in
+`services/community-services/demo-fixtures.ts`; fixtures must remain static,
+fictional, and independent of real facility operations.
+
+## Request and outcome model
+
+Use the public `RequestState` transition contract for request lifecycle states.
+Facility availability is a separate, service-owned domain decision: a known
+unavailable date is not a technical service failure and must not be forced into
+`RequestState.failure` or described as an uncertain result. The availability
+preview runs before submission. The resident selects a fictional facility and
+date, then requests a sample availability check. An unavailable result leaves
+the request editable and no request is submitted; changing the facility or date
+is a new availability check. Only an available selection can proceed to
+synthetic submission.
+
+| State or outcome                                       | Resident-facing result and allowed next action                                                                                                                                                                                                                               | Simple verification                                                                                                                                                    |
+| ------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Empty (`initial`)                                      | No example request or availability result is shown. Invite the resident to choose a facility and date and provide a fictional visit purpose.                                                                                                                                 | Render `facilityAccessRequestFixtures.empty`; assert its empty message and zero request history in `fixture-render.test.tsx`.                                          |
+| Draft (`draft`)                                        | Keep entered facility, date, purpose, and optional note visible. Explain that editing does not save or submit the example. The resident may check the selected option or correct details.                                                                                    | Planned: extend `form.test.tsx` to assert entered values remain in labelled controls and no request is submitted before the availability check.                        |
+| Invalid (`invalid`)                                    | Show field-level messages and a focused summary with links to the invalid controls. Preserve entered values; the resident corrects the named fields and submits again.                                                                                                       | `form.test.tsx` asserts summary focus, field links, `aria-invalid`, correction, and resubmission.                                                                      |
+| Loading (`submitting`)                                 | Announce that the fictional request is being submitted. Set the form busy and prevent duplicate activation while preserving the request values.                                                                                                                              | `form.test.tsx` holds the adapter pending and asserts `aria-busy` plus the visible status.                                                                             |
+| Success (`success`)                                    | Say the fictional request was received for demonstration purposes and that no facility access is booked. Show only a synthetic reference; offer a clear start-another action.                                                                                                | Planned: extend `form.test.tsx` to assert the named result region, synthetic-only copy, and reference.                                                                 |
+| Recoverable failure (`failure`, `service-unavailable`) | Say the example could not be completed because the service is temporarily unavailable. Offer one retry of the same submitted values; do not ask the resident to re-enter them.                                                                                               | Existing `form.test.tsx` covers failure then retry; extend it to assert exactly one retry with the same submitted values.                                              |
+| Unavailable access (known facility-domain result)      | Say the selected facility is not available for the selected date. Offer a different date, another facility, or the host's documented public contact route. Do not retry the same choice automatically, imply that a request was submitted, or show a confirmation reference. | Planned: add a service fixture and `index.test.tsx` case asserting the neutral message, editable choices, no technical-failure wording, and no request submission.     |
+| Recovered (`recovered`)                                | After a permitted retry or correction succeeds, say the example recovered and show that no access was booked. Offer start-another without hiding the outcome until activated.                                                                                                | Planned: extend `form.test.tsx` to assert the `recovered` result after retry and correction; shared transitions are covered by `packages/utils/request-state.test.ts`. |
+
+The existing fixture set covers `empty`, `draft`, `invalid`, `loading`,
+`success`, `failure`, and `recovered`. Add the unavailable-access example as a
+typed Community Services fixture alongside the form's local availability
+decision; do not add it to the shared `RequestState` union without a separate
+service-neutral contract proposal and review.
+
+## Availability detail and resident safety
+
+There is a trade-off between explaining why a facility cannot be used and
+protecting its operations. Detailed schedules, staffing, occupancy, room
+turnover, access-control arrangements, security practices, or internal system
+status could expose information residents do not need and operators may not
+want disclosed. Use the same plain resident-facing availability message for
+the fictional unavailable outcome, without a specific operational cause.
+
+Approved example: "This facility is not available for your selected date.
+Choose another date or facility." If another option does not work, direct the
+resident only to a public contact route already owned and documented by the
+host; do not invent a phone number, promise a response time, or expose internal
+diagnostics. Technical failure, unavailable access, and uncertain completion
+must remain distinguishable: only the technical temporary failure gets the
+one same-request retry, and only uncertainty warns the resident not to submit
+again until status is checked.
+
+## Responsive and interaction contract
+
+Use the shared responsive token steps rather than service-local breakpoint
+values. At the default root size, the inspection ranges are narrow **320-639
+CSS px**, intermediate **640-1023 CSS px**, and wide **1024 CSS px and above**;
+the corresponding shared tokens are `responsive.breakpoint.compact` (`40rem`)
+and `responsive.breakpoint.wide` (`64rem`).
+
+| Concern                 | Narrow: 320-639px                                                                                                                                                                              | Intermediate: 640-1023px                                                                          | Wide: 1024px+                                                                                                                |
+| ----------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| Information priority    | Keep the module heading, fictional-only notice, current result or errors, labelled controls, and next action in normal reading flow. Put optional explanatory detail after the primary action. | Preserve the same content and order; use available width for a restrained two-column arrangement. | Keep the same semantic order within the shared content width; do not add operational detail just because space is available. |
+| Form groups             | Stack facility, date, purpose, and optional note in one column.                                                                                                                                | Facility and date may share a row; purpose and optional note span the full form width.            | Use the same two-column grouping as intermediate unless content or zoom requires one column.                                 |
+| Long content and errors | Wrap facility names, labels, instructions, and error messages; no clipping, truncation, or horizontal scrolling.                                                                               | Allow labels and summaries to wrap without shifting or hiding actions.                            | Keep the shared content cap and `min-width: 0` behavior; long text must wrap rather than widen the card.                     |
+| Actions and focus       | Keep submit, retry, and change-selection actions after the content they act on; no sticky footer. Preserve visible focus and minimum 44px control height.                                      | Keep the DOM, visual, and keyboard orders identical; do not CSS-reorder fields or actions.        | Keep actions reachable in normal flow and avoid fixed or overlay controls that cover focused content.                        |
+
+Reading and keyboard order is: host skip link and navigation; Community
+Services heading and introduction; community resources; facility-access
+heading and synthetic notice; facility; date; purpose; optional note; focused
+error summary when present; submit or availability action; then the resulting
+status and its allowed next action. Error-summary links focus the corresponding
+control. On submission, focus the named failure or result region after state
+change. On correction, keep focus on the edited field; after retry recovery,
+focus the recovered result. Use shared visible-focus tokens, native labelled
+controls, and a 44px minimum control height. Do not use placeholders as labels.
+
+### Manual inspection conditions
+
+Before implementation acceptance, inspect at **320, 375, 639, 640, 768, 1023,
+1024, and 1280 CSS px**. Repeat representative narrow and wide checks at **200%
+browser zoom**. Record browser and version, operating system, viewport, zoom,
+input method, and assistive technology used; do not report an unperformed
+screen-reader or browser check as passed.
+
+At each representative width, verify no page-level horizontal overflow, that
+long facility names and multi-line errors wrap, all required context remains
+visible, and submit/retry/change-selection controls remain reachable without
+overlap. Complete a keyboard-only pass to check tab order, summary links,
+focus movement, visible focus, and status announcements. Use a screen reader
+for invalid, loading, unavailable-access, temporary-failure/retry, success, and
+recovered states; verify the neutral availability wording exposes no internal
+details. JSDOM assertions and the current shared responsive token tests do not
+measure browser geometry and cannot replace this inspection.
+
+## Release and version visibility
+
+Continue to show `Unversioned workspace source` for Community Services and
+shared packages in the local demonstration. Do not infer a semantic version
+from a Git hash or imply that service preparation is publication. The module
+has an independent source/test boundary and local candidate command, but the
+production application is one Vite host build; there is no independent module
+registry, deployment, runtime swap, or live rollback in this workspace.
+
+## Verification
+
+Current automated starting point:
+
+```powershell
+pnpm exec vitest run services/community-services/index.test.tsx services/community-services/form.test.tsx services/community-services/demo-fixtures.test.ts services/community-services/fixture-render.test.tsx --maxWorkers=1
+pnpm service:prepare community-services
+pnpm boundaries
+```
+
+The current tests cover the existing form and seven request fixtures. The
+unavailable-access fixture, message, and test are design requirements for the
+next implementation change, not claims about current code. Before accepting
+that implementation, rerun the commands above, run `pnpm contracts` and
+`pnpm check`, then complete the manual inspection conditions. All example
+outcomes must remain synthetic and must not contact a municipal service.
