@@ -349,6 +349,9 @@ describe("governed workspace public APIs", () => {
   it("uses shared responsive tokens for narrow and wide service layouts", async () => {
     const user = userEvent.setup();
     const { responsive } = civicNestSemanticTokenTaxonomy;
+    expect(getStylesheetRule(".welcome h1")).toContain(
+      "overflow-wrap: anywhere",
+    );
     const stylesheetRules = Array.from(document.styleSheets)
       .flatMap((styleSheet) => Array.from(styleSheet.cssRules))
       .map((rule) => rule.cssText);

@@ -167,9 +167,42 @@ temporary failure offered one retry and recovered successfully. The invalid
 summary showed two field links, and the long facility option and purpose error
 remained within the form. `document.documentElement.scrollWidth` equalled
 `clientWidth` at 320 CSS px (305/305 after the vertical scrollbar) and 1280 CSS
-px (1265/1265). This was a browser interaction/layout spot-check, not the full
-manual matrix: the remaining listed widths, 200% zoom, recorded browser/OS
-version, keyboard-only walkthrough, and screen-reader inspection remain open.
+px (1265/1265).
+
+**2026-12-06 browser and keyboard evidence:** The integrated Chromium browser
+reported Chrome 150.0.7871.250 / Electron 43.8.13 on Windows (user agent
+`Windows NT 10.0; Win64; x64`; exact Windows release not independently
+confirmed). Browser viewport widths 320, 375, 639, 640, 768, 1023, 1024, and
+1280 CSS px were inspected in the empty and invalid facility-access states.
+At each width, the document `scrollWidth` equalled `clientWidth`; invalid
+summary and availability action stayed within the viewport with a 16px gap.
+The facility and date controls remained 44px tall and invalid fields exposed
+their associated error text; multi-line purpose instructions remained
+readable. The fields stayed in source order and changed from one column at
+639px to two at 640px. Keyboard Tab traversal followed the source order from
+page navigation through facility, date, and purpose; each focused target showed
+a 3px outline. Activating the empty-availability check focused the error
+summary, and Tab reached its first linked field error. The earlier 2026-12-05
+spot-check recorded the long facility option and purpose error remaining
+within the form.
+
+A separate 160 CSS px narrow-width proxy (the available CSS width a 320px
+viewport can yield at 200% zoom) did expose page overflow (`scrollWidth` 173px
+versus `clientWidth` 145px). The unwrapped global welcome heading was identified
+as a likely source, and `overflow-wrap: anywhere` was added to it. This
+hypothesis and fix have not yet been rerun in a real browser at 160px or at
+actual browser zoom. An attempt to launch a separate desktop browser did not
+produce a targetable window, and the integrated browser does not apply browser
+zoom from keyboard shortcuts; the 200% browser-zoom check is therefore still
+open.
+
+The browser accessibility tree exposed the facility labels, required
+indicators, descriptions, invalid states, error text, status/alert roles, and
+the linked error summary. Automated interaction tests cover unavailable,
+loading, failure, success, and recovered outcomes. No screen reader was
+used in this inspection, so no screen-reader announcement or speech quality is
+claimed; an assistive-technology walkthrough remains open. Browser
+geometry and keyboard evidence above do not substitute for those checks.
 
 ## Release and version visibility
 
@@ -182,7 +215,7 @@ registry, deployment, runtime swap, or live rollback in this workspace.
 
 ## Verification
 
-Current automated starting point:
+Current automated checks:
 
 ```powershell
 pnpm exec vitest run services/community-services/index.test.tsx services/community-services/form.test.tsx services/community-services/demo-fixtures.test.ts services/community-services/fixture-render.test.tsx --maxWorkers=1
@@ -196,7 +229,11 @@ pnpm build
 The module tests cover the request form, its seven `RequestState` fixtures, and
 the separate available/unavailable fixtures. Focused form tests assert
 validation, availability gating, success, temporary failure and same-request
-retry, uncertainty without retry, and recovery after correction. Before
-acceptance, rerun the commands above, run `pnpm contracts` and `pnpm check`,
-then complete the manual inspection conditions. All example outcomes must
-remain synthetic and must not contact a municipal service.
+retry, uncertainty without retry, and recovery after correction. On
+2026-12-06, `pnpm check` passed: lint, dependency boundaries, public contracts,
+all 81 tests, formatting, typecheck, and production build. The follow-up
+browser checks above verified the eight requested default-zoom widths and
+keyboard tab order. Actual 200% browser zoom, a rerun of the 160px overflow
+proxy after the heading fix, and a real screen-reader walkthrough remain
+unverified; do not treat them as passed. All example outcomes remain
+synthetic and make no municipal-service calls.
