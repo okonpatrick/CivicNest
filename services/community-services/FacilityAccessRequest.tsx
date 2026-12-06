@@ -136,6 +136,7 @@ export function FacilityAccessRequest({
   const submittedValuesRef = useRef<FacilityAccessValues | null>(null);
   const inFlightRef = useRef(false);
   const focusFacilityAfterResetRef = useRef(false);
+  const focusSummaryAfterValidationRef = useRef(false);
   const requestStateRef = useRef<RequestState>(initialRequestState);
   const [requestState, setRequestState] =
     useState<RequestState>(initialRequestState);
@@ -159,7 +160,13 @@ export function FacilityAccessRequest({
   const hasAvailableSelection = availability.status === "available";
 
   useEffect(() => {
-    if (requestState.status === "invalid") summaryRef.current?.focus();
+    if (
+      requestState.status === "invalid" &&
+      focusSummaryAfterValidationRef.current
+    ) {
+      summaryRef.current?.focus();
+      focusSummaryAfterValidationRef.current = false;
+    }
     if (requestState.status === "failure") failureRef.current?.focus();
     if (
       requestState.status === "success" ||
@@ -199,16 +206,30 @@ export function FacilityAccessRequest({
       return;
     }
 
-    setValues((currentValues) => ({ ...currentValues, [field]: value }));
-    setErrors({});
+    const nextValues = { ...values, [field]: value };
+    setValues(nextValues);
     if (field === "facilityChoice" || field === "requestedDate") {
       setAvailability({ status: "idle" });
     }
     dispatch({ type: "edit" });
+
+    if (current.status === "invalid") {
+      const nextErrors = validate(nextValues, Boolean(errors.visitPurpose));
+      setErrors(nextErrors);
+      if (Object.keys(nextErrors).length > 0) {
+        dispatch({
+          type: "validation-failed",
+          errors: getValidationMessages(nextErrors),
+        });
+      }
+    } else {
+      setErrors({});
+    }
   }
 
   function showValidationErrors(nextErrors: FieldErrors) {
     setErrors(nextErrors);
+    focusSummaryAfterValidationRef.current = true;
     dispatch({
       type: "validation-failed",
       errors: getValidationMessages(nextErrors),

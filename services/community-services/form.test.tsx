@@ -57,15 +57,22 @@ describe("CommunityServicesModule facility access journey", () => {
     expect(selectionErrors).toHaveFocus();
     expect(selectionErrors).toHaveTextContent(/fictional facilities/);
     expect(selectionErrors).toHaveTextContent(/valid fictional date/);
+    expect(within(selectionErrors).getAllByRole("link")).toHaveLength(2);
     expect(submitExample).not.toHaveBeenCalled();
 
-    await user.selectOptions(
-      within(form).getByRole("combobox", { name: "Community facility" }),
-      "learning-hall",
-    );
+    const facility = within(form).getByRole("combobox", {
+      name: "Community facility",
+    });
     const date = within(form).getByRole("textbox", {
       name: "Requested access date",
     });
+    await user.selectOptions(facility, "learning-hall");
+    expect(facility).toHaveFocus();
+    expect(selectionErrors).toHaveTextContent(/valid fictional date/);
+    expect(selectionErrors).not.toHaveTextContent(
+      /choose one of the fictional facilities/i,
+    );
+    expect(date).toHaveAttribute("aria-invalid", "true");
     await user.type(date, "2026-02-31");
     await user.click(
       within(form).getByRole("button", { name: "Check sample availability" }),
