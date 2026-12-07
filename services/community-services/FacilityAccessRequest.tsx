@@ -57,15 +57,22 @@ const initialRequestState: RequestState = { status: "initial" };
 const initialValues = facilityAccessRequestFixtures.empty.requestValues;
 const confirmationReference =
   facilityAccessRequestFixtures.success.confirmationReference;
+const syntheticResponseDelayMs = 500;
 
-function submitSyntheticExample(
+function waitForSyntheticResponse(): Promise<void> {
+  return new Promise((resolve) => {
+    globalThis.setTimeout(resolve, syntheticResponseDelayMs);
+  });
+}
+
+async function submitSyntheticExample(
   _values: FacilityAccessValues,
   outcome: FacilityAccessSyntheticOutcome,
 ): Promise<void> {
+  await waitForSyntheticResponse();
   if (outcome !== "success") {
-    return Promise.reject(new Error("Synthetic facility-access outcome."));
+    throw new Error("Synthetic facility-access outcome.");
   }
-  return Promise.resolve();
 }
 
 function isCalendarDate(value: string) {
@@ -174,7 +181,6 @@ export function FacilityAccessRequest({
     ) {
       resultRef.current?.focus();
     }
-    if (availability.status === "unavailable") availabilityRef.current?.focus();
     if (
       focusFacilityAfterResetRef.current &&
       requestState.status === "initial"
@@ -182,7 +188,16 @@ export function FacilityAccessRequest({
       document.getElementById(facilityId)?.focus();
       focusFacilityAfterResetRef.current = false;
     }
-  }, [availability, facilityId, requestState]);
+  }, [facilityId, requestState]);
+
+  useEffect(() => {
+    if (
+      availability.status === "available" ||
+      availability.status === "unavailable"
+    ) {
+      availabilityRef.current?.focus();
+    }
+  }, [availability.status]);
 
   function dispatch(event: RequestStateEvent) {
     const result = transitionRequestState(requestStateRef.current, event);
@@ -251,8 +266,10 @@ export function FacilityAccessRequest({
     setCheckingAvailability(true);
     setAvailability({ status: "checking" });
     try {
-      const fixture = await Promise.resolve(
-        getAvailabilityFixture(facilityChoice, values.requestedDate),
+      await waitForSyntheticResponse();
+      const fixture = getAvailabilityFixture(
+        facilityChoice,
+        values.requestedDate,
       );
       setAvailability({ status: fixture.outcome, fixture });
     } finally {
@@ -339,14 +356,16 @@ export function FacilityAccessRequest({
         books access.
       </p>
       <form
-        aria-busy={busy}
         aria-labelledby={headingId}
         className="community-services__request-form"
         id={formId}
         noValidate
         onSubmit={submit}
       >
-        <div className="community-services__fields">
+        <div
+          aria-busy={busy || undefined}
+          className="community-services__fields"
+        >
           <div>
             <Select
               description="Choose a fictional community facility. No real location is shown."
@@ -486,26 +505,25 @@ export function FacilityAccessRequest({
               headingLevel={(headingLevel + 1) as 4 | 5}
               title="No sample availability checked"
             />
-          ) : availability.status === "checking" ? (
-            <LoadingIndicator>
-              Checking fictional sample availability...
-            </LoadingIndicator>
           ) : availability.status === "unavailable" ? (
             <StatusMessage>
               {availability.fixture.residentMessage}
             </StatusMessage>
-          ) : (
+          ) : availability.status === "available" ? (
             <StatusMessage tone="success">
               {availability.fixture.residentMessage}
             </StatusMessage>
-          )}
+          ) : null}
+          <LoadingIndicator active={checkingAvailability}>
+            {checkingAvailability
+              ? "Checking fictional sample availability..."
+              : ""}
+          </LoadingIndicator>
         </div>
 
-        {busy && (
-          <LoadingIndicator>
-            Submitting fictional access request...
-          </LoadingIndicator>
-        )}
+        <LoadingIndicator active={busy}>
+          {busy ? "Submitting fictional access request..." : ""}
+        </LoadingIndicator>
 
         {failure && (
           <div

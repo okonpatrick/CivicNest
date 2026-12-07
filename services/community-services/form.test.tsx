@@ -19,6 +19,9 @@ async function selectAvailableFacility(
   await user.click(
     within(form).getByRole("button", { name: "Check sample availability" }),
   );
+  await within(form).findByText(
+    /sample access option for this date|not available for your selected date/i,
+  );
 }
 
 async function enterPurpose(
@@ -87,9 +90,16 @@ describe("CommunityServicesModule facility access journey", () => {
     await user.click(
       within(form).getByRole("button", { name: "Check sample availability" }),
     );
+    const availability = within(form).getByRole("region", {
+      name: "Sample facility availability",
+    });
+    expect(within(availability).getByRole("status")).toHaveTextContent(
+      "Checking fictional sample availability...",
+    );
     expect(
       await within(form).findByText(/sample access option for this date/i),
     ).toBeInTheDocument();
+    await waitFor(() => expect(availability).toHaveFocus());
     expect(submitExample).not.toHaveBeenCalled();
 
     await user.click(
@@ -132,6 +142,7 @@ describe("CommunityServicesModule facility access journey", () => {
     render(<CommunityServicesModule onSubmitExample={submitExample} />);
 
     const form = screen.getByRole("form", { name: "Request facility access" });
+    expect(within(form).getAllByRole("status")).toHaveLength(2);
     await selectAvailableFacility(user, form);
     await enterPurpose(user, form);
     await user.click(
@@ -139,7 +150,16 @@ describe("CommunityServicesModule facility access journey", () => {
         name: "Submit facility access request",
       }),
     );
-    expect(form).toHaveAttribute("aria-busy", "true");
+    expect(form).not.toHaveAttribute("aria-busy");
+    expect(form.querySelector(".community-services__fields")).toHaveAttribute(
+      "aria-busy",
+      "true",
+    );
+    const submitButton = within(form).getByRole("button", {
+      name: "Submit facility access request",
+    });
+    expect(submitButton).toBeDisabled();
+    expect(submitButton).toHaveAttribute("aria-busy", "true");
     expect(
       within(form).getByText("Submitting fictional access request..."),
     ).toBeInTheDocument();
@@ -292,6 +312,9 @@ describe("CommunityServicesModule facility access journey", () => {
         name: "Submit facility access request",
       }),
     );
+    expect(
+      within(form).getByText("Submitting fictional access request..."),
+    ).toBeInTheDocument();
 
     const failure = await within(form).findByRole("region", {
       name: "Facility access request problem",

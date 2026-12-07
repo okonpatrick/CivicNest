@@ -162,19 +162,30 @@ export function AlertMessage({ id, children }: AlertMessageProps) {
 
 export interface LoadingIndicatorProps {
   children: ReactNode;
+  active?: boolean;
 }
 
-export function LoadingIndicator({ children }: LoadingIndicatorProps) {
+export function LoadingIndicator({
+  active = true,
+  children,
+}: LoadingIndicatorProps) {
   return (
     <div
       aria-atomic="true"
-      aria-busy="true"
-      className="cn-loading-indicator"
+      aria-live="polite"
+      className={[
+        "cn-loading-indicator",
+        active ? undefined : "cn-loading-indicator--inactive",
+      ]
+        .filter(Boolean)
+        .join(" ")}
       role="status"
       style={getFeedbackStyle()}
     >
-      <span aria-hidden="true" className="cn-loading-indicator__spinner" />
-      <span>{children}</span>
+      {active ? (
+        <span aria-hidden="true" className="cn-loading-indicator__spinner" />
+      ) : null}
+      <span>{active ? children : null}</span>
     </div>
   );
 }

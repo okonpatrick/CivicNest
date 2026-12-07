@@ -163,9 +163,11 @@ describe("public design-token contracts", () => {
     );
 
     await user.keyboard("{Enter}");
-    expect(within(community).getByRole("status")).toHaveTextContent(
-      "Community learning and shared skills",
-    );
+    expect(
+      within(
+        within(community).getByRole("region", { name: "Community resources" }),
+      ).getByRole("status"),
+    ).toHaveTextContent("Community learning and shared skills");
   });
 
   it("inherits the shared focus token and exposes a keyboard error path", async () => {

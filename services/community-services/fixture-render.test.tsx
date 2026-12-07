@@ -105,6 +105,8 @@ describe("facility access fixture states through shared public components", () =
     expect(screen.getByRole("status")).toHaveTextContent(
       loadingFixture.residentContent.loading,
     );
+    expect(screen.getByRole("status")).toHaveAttribute("aria-live", "polite");
+    expect(screen.getByRole("status")).not.toHaveAttribute("aria-busy");
     cleanup();
 
     render(

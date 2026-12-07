@@ -89,8 +89,28 @@ describe("action and feedback components", () => {
       "Example could not be saved.",
     );
     const loading = statuses[1];
-    expect(loading).toHaveAttribute("aria-busy", "true");
+    expect(loading).toHaveAttribute("aria-live", "polite");
+    expect(loading).not.toHaveAttribute("aria-busy");
+    expect(loading).toHaveAttribute("aria-atomic", "true");
     expect(loading).toHaveTextContent("Loading example results.");
+  });
+
+  it("keeps an empty polite status mounted until loading starts", () => {
+    const { rerender } = render(
+      <LoadingIndicator active={false}>
+        Loading example results.
+      </LoadingIndicator>,
+    );
+    const status = screen.getByRole("status");
+
+    expect(status).toHaveClass("cn-loading-indicator--inactive");
+    expect(status).toHaveTextContent("");
+
+    rerender(<LoadingIndicator>Loading example results.</LoadingIndicator>);
+
+    expect(screen.getByRole("status")).toBe(status);
+    expect(status).not.toHaveClass("cn-loading-indicator--inactive");
+    expect(status).toHaveTextContent("Loading example results.");
   });
 
   it("renders a non-live empty state and a consumer-owned recovery action", async () => {

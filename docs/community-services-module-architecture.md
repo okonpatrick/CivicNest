@@ -76,7 +76,7 @@ proceed to synthetic submission.
 | Empty (`initial`)                                      | No example request or availability result is shown. Invite the resident to choose a facility and date and provide a fictional visit purpose.                                                                                                                                 | Render `facilityAccessRequestFixtures.empty`; assert its empty message and zero request history in `fixture-render.test.tsx`.           |
 | Draft (`draft`)                                        | Keep entered facility, date, purpose, and optional note visible. Explain that editing does not save or submit the example. The resident may check the selected option or correct details.                                                                                    | `form.test.tsx` verifies the request callback is untouched until sample availability is available.                                      |
 | Invalid (`invalid`)                                    | Show field-level messages and a focused summary with links to the invalid controls. Preserve entered values; the resident corrects the named fields and submits again.                                                                                                       | `form.test.tsx` asserts summary focus, field links, `aria-invalid`, correction, and resubmission.                                       |
-| Loading (`submitting`)                                 | Announce that the fictional request is being submitted. Set the form busy and prevent duplicate activation while preserving the request values.                                                                                                                              | `form.test.tsx` holds the adapter pending and asserts `aria-busy` plus the visible status.                                              |
+| Loading (`submitting`)                                 | Announce submission in a persistent polite status region. Keep that live region outside the busy controls subtree; mark the fields and submit action busy, prevent duplicate activation, and preserve request values.                                                        | `form.test.tsx` holds the adapter pending and asserts the mounted status, busy controls, and visible loading text.                      |
 | Success (`success`)                                    | Say the fictional request was received for demonstration purposes and that no facility access is booked. Show only a synthetic reference; offer a clear start-another action.                                                                                                | `form.test.tsx` verifies the named result region, synthetic-only copy, reference, and reset action.                                     |
 | Recoverable failure (`failure`, `service-unavailable`) | Say the example could not be completed because the service is temporarily unavailable. Offer one retry of the same submitted values; do not ask the resident to re-enter them.                                                                                               | `form.test.tsx` verifies the same values are retried and the request recovers.                                                          |
 | Unavailable access (known facility-domain result)      | Say the selected facility is not available for the selected date. Offer a different date, another facility, or the host's documented public contact route. Do not retry the same choice automatically, imply that a request was submitted, or show a confirmation reference. | `form.test.tsx` verifies the neutral message, editable choices, and no request submission for the unavailable fixture.                  |
@@ -96,9 +96,18 @@ facility availability is checked before submission, and a known unavailable
 choice means no request exists to transition. Community Services therefore
 keeps availability fixtures, selection, and feedback local instead of changing
 the shared union. Generic labels, controls, error summaries, feedback, focus,
-and request transitions use the existing public `@civicnest/ui`,
-`@civicnest/design-tokens`, and `@civicnest/utils` APIs; no shared contract
-change was needed.
+and request transitions use the public `@civicnest/ui`,
+`@civicnest/design-tokens`, and `@civicnest/utils` APIs.
+
+**Shared loading-status gap and resolution:** `LoadingIndicator` previously
+set `aria-busy="true"` on its own `role="status"` and was conditionally mounted
+when work began. The busy flag could defer its own announcement, and a newly
+inserted, populated live region is not announced consistently by assistive
+technology. The shared component now has an additive `active` prop (default
+`true`) so consumers can keep an empty polite status mounted; the live status
+itself is no longer marked busy. Facility access marks its controls and submit
+action busy outside that live region. Existing default rendering remains
+visible and unchanged, while facility-specific response timing stays local.
 
 ## Availability detail and resident safety
 
@@ -277,6 +286,11 @@ installed/launchable app and `startApp("NVDA")` could not resolve it. A
 follow-up attempt to launch built-in Narrator did not yield a targetable
 window; it was not running in the app inventory afterward. No speech or
 screen-reader state walkthrough was performed.
+
+**2026-12-07 user clarification:** The user later reported that NVDA Speech
+Viewer ran with Chrome on Windows 11 Pro at 200% browser zoom, using NVDA
+2026.3.2. The transcript and per-state observations were not provided, so this
+record does not claim that any specific announcement or focus response passed.
 
 ## Release and version visibility
 

@@ -408,9 +408,13 @@ describe("governed workspace public APIs", () => {
         name: "Retry sample request",
       }),
     );
-    expect(within(communityServices).getByRole("status")).toHaveTextContent(
-      "without pushing actions outside the card",
-    );
+    expect(
+      within(
+        within(communityServices).getByRole("region", {
+          name: "Community resources",
+        }),
+      ).getByRole("status"),
+    ).toHaveTextContent("without pushing actions outside the card");
   });
 
   it("preserves ServiceCard semantics and consumer interaction", async () => {
@@ -654,10 +658,13 @@ describe("governed workspace public APIs", () => {
     expect(
       within(communityServices).queryByRole("alert"),
     ).not.toBeInTheDocument();
-    expect(within(communityServices).getByRole("status")).toHaveTextContent(
+    const communityResources = within(communityServices).getByRole("region", {
+      name: "Community resources",
+    });
+    expect(within(communityResources).getByRole("status")).toHaveTextContent(
       "Community learning",
     );
-    expect(within(communityServices).getByRole("status")).toHaveTextContent(
+    expect(within(communityResources).getByRole("status")).toHaveTextContent(
       "Shared spaces",
     );
   });

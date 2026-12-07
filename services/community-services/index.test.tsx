@@ -46,7 +46,9 @@ describe("CommunityServicesModule", () => {
     expect(
       within(card).getByRole("region", { name: "Community resources" }),
     ).toHaveFocus();
-    const success = within(card).getByRole("status");
+    const success = within(
+      within(card).getByRole("region", { name: "Community resources" }),
+    ).getByRole("status");
     expect(success).toHaveTextContent("Community learning and shared skills");
     expect(success).toHaveTextContent("no real service listing");
     expect(
@@ -75,8 +77,10 @@ describe("CommunityServicesModule", () => {
     expect(
       within(card).getByRole("region", { name: "Community resources" }),
     ).toHaveFocus();
-    expect(within(card).getByRole("status")).toHaveTextContent(
-      "Community learning and shared skills",
-    );
+    expect(
+      within(
+        within(card).getByRole("region", { name: "Community resources" }),
+      ).getByRole("status"),
+    ).toHaveTextContent("Community learning and shared skills");
   }, 10000);
 });
