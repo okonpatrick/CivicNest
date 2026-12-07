@@ -190,11 +190,9 @@ A separate 160 CSS px narrow-width proxy (the available CSS width a 320px
 viewport can yield at 200% zoom) did expose page overflow (`scrollWidth` 173px
 versus `clientWidth` 145px). The unwrapped global welcome heading was identified
 as a likely source, and `overflow-wrap: anywhere` was added to it. This
-hypothesis and fix have not yet been rerun in a real browser at 160px or at
-actual browser zoom. An attempt to launch a separate desktop browser did not
-produce a targetable window, and the integrated browser does not apply browser
-zoom from keyboard shortcuts; the 200% browser-zoom check is therefore still
-open.
+hypothesis and fix had not yet been rerun in a real browser at 160px or at
+actual browser zoom during the 2026-12-06 inspection. The actual-zoom follow-up
+is recorded below; the 160px proxy remains open.
 
 The browser accessibility tree exposed the facility labels, required
 indicators, descriptions, invalid states, error text, status/alert roles, and
@@ -203,6 +201,27 @@ loading, failure, success, and recovered outcomes. No screen reader was
 used in this inspection, so no screen-reader announcement or speech quality is
 claimed; an assistive-technology walkthrough remains open. Browser
 geometry and keyboard evidence above do not substitute for those checks.
+
+**2026-12-07 actual browser zoom follow-up:** Microsoft Edge 158.0.4370.61
+(Chromium 158.0.8127.108) on Windows 11 Version 24H2 (Build 26100.9711).
+Edge's own toolbar showed **Zoom: 200%**; DevTools device emulation was off.
+The wide maximized view and a snapped narrow view were visually inspected on
+the local demo. The wide view showed the availability action and empty-state
+message; the narrow view showed the same content wrapping within the card.
+No horizontal scrollbar was visible in either screenshot, and the long
+availability instructions remained readable. The snapped view was about 630
+CSS px wide, estimated from its 1260px content viewport at 200%; exact browser
+geometry and `scrollWidth`/`clientWidth` were not measured at this zoom.
+Keyboard focus and the full form were not retested at 200%. No layout issue
+requiring a correction was observed in these views. The 160 CSS px proxy is
+still unverified in a browser.
+
+Narrator Home was available as a targetable Windows window during this
+follow-up, but speech could not be heard or assessed. No screen-reader
+walkthrough was performed for invalid, loading, unavailable, failure/retry,
+success, or recovered states; those checks remain open. The browser
+accessibility tree and automated interaction tests are not presented as a
+substitute for a screen-reader walkthrough.
 
 ## Release and version visibility
 
