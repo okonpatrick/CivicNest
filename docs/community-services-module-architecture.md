@@ -265,6 +265,19 @@ focus, or state observations could be made in this Edge attempt. This is
 inconclusive, not a passing 200% check; actual zoom inspection of the full
 journey remains open.
 
+**2026-12-07 user-shared zoom screenshot:** Edge's zoom popup visibly showed
+**200%**, and the local demo's welcome section was rendered with the heading
+wrapping across two lines. The screenshot does not include the facility form,
+request outcomes, keyboard focus, or measurable page geometry, so it confirms
+the zoom setting and top-level rendering only; it does not close the full-form
+acceptance check.
+
+**2026-12-07 screen-reader launch attempt:** NVDA was not listed as an
+installed/launchable app and `startApp("NVDA")` could not resolve it. A
+follow-up attempt to launch built-in Narrator did not yield a targetable
+window; it was not running in the app inventory afterward. No speech or
+screen-reader state walkthrough was performed.
+
 ## Release and version visibility
 
 Continue to show `Unversioned workspace source` for Community Services and
