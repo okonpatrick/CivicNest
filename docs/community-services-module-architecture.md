@@ -213,8 +213,8 @@ availability instructions remained readable. The snapped view was about 630
 CSS px wide, estimated from its 1260px content viewport at 200%; exact browser
 geometry and `scrollWidth`/`clientWidth` were not measured at this zoom.
 Keyboard focus and the full form were not retested at 200%. No layout issue
-requiring a correction was observed in these views. The 160 CSS px proxy is
-still unverified in a browser.
+requiring a correction was observed in these views. At the time of this
+inspection, the 160 CSS px proxy had not yet been rerun.
 
 Narrator Home was available as a targetable Windows window during this
 follow-up, but speech could not be heard or assessed. No screen-reader
@@ -222,6 +222,38 @@ walkthrough was performed for invalid, loading, unavailable, failure/retry,
 success, or recovered states; those checks remain open. The browser
 accessibility tree and automated interaction tests are not presented as a
 substitute for a screen-reader walkthrough.
+
+**2026-12-07 narrow-width and synthetic journey recheck:** Integrated
+Chromium browser, Chrome 150.0.7871.250 / Electron 43.8.13 on Windows
+(`Windows NT 10.0; Win64; x64`; exact Windows release not independently
+confirmed). Browser automation used viewport resizing at normal page scale
+(`visualViewport.scale` 1); this is a CSS-width reflow check, **not** an actual
+200% browser-zoom check. At a requested 160 CSS px viewport, the document
+`clientWidth` and `scrollWidth` were both 145px (the remaining 15px is the
+vertical scrollbar); the welcome heading wrapped and no page-level horizontal
+overflow was measured. Input for the state walkthrough used browser
+automation with fictional values through the local adapter; keyboard Tab was
+used for the focus check. The built-in Narrator launch did not produce a
+running or targetable window, so speech and announcements could not be
+assessed. At 320px, `clientWidth` and `scrollWidth` were both 305px during
+invalid submission, unavailable/available availability, temporary failure,
+retry/recovered, and success states. At 160, 320, 375, 639,
+640, 768, 1023, 1024, and 1280px requested widths, the successful-result view
+also had equal `clientWidth`/`scrollWidth`, and the “Start another example”
+action remained within the viewport. At the 160px proxy, keyboard Tab focused
+that action with a visible 3px solid focus outline; it remained within the
+145px content viewport. These measurements confirm the narrow-width heading
+fix and local journey reflow at the tested CSS widths, but do not establish
+actual browser zoom behavior.
+
+The invalid, unavailable, available, temporary-failure/retry/recovered, and
+success outcomes above were exercised with fictional values through the local
+synthetic adapter only. The unavailable state hid submission; available state
+exposed it; retry recovered with the fictional reference; and success focused
+the result region. Loading feedback was not separately observed in this
+immediate adapter run, and no screen-reader speech was assessed. The requested
+invalid, loading, unavailable, failure/retry, success, and recovered
+screen-reader walkthrough remains open.
 
 ## Release and version visibility
 
@@ -252,7 +284,9 @@ retry, uncertainty without retry, and recovery after correction. On
 2026-12-06, `pnpm check` passed: lint, dependency boundaries, public contracts,
 all 81 tests, formatting, typecheck, and production build. The follow-up
 browser checks above verified the eight requested default-zoom widths and
-keyboard tab order. Actual 200% browser zoom, a rerun of the 160px overflow
-proxy after the heading fix, and a real screen-reader walkthrough remain
+keyboard tab order. The 160px CSS-width proxy has now been rerun after the
+heading fix with no document overflow, and the local journey was exercised at
+narrow widths. A complete actual 200% browser-zoom check of the form, errors,
+actions, and keyboard focus, and a real screen-reader walkthrough remain
 unverified; do not treat them as passed. All example outcomes remain
 synthetic and make no municipal-service calls.
