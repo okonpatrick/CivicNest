@@ -255,6 +255,16 @@ immediate adapter run, and no screen-reader speech was assessed. The requested
 invalid, loading, unavailable, failure/retry, success, and recovered
 screen-reader walkthrough remains open.
 
+**2026-12-07 Edge full-form attempt:** Microsoft Edge 158.0.4370.61 /
+Chromium 158.0.8127.108 displayed **Zoom: 200%** in its toolbar. After
+reloading the local demo and opening it in a fresh tab, the browser
+accessibility snapshot exposed no application content and the page screenshot
+was blank. Re-entering the local URL did not restore the page rendering,
+although a local HTTP request returned 200. No full-form layout geometry,
+focus, or state observations could be made in this Edge attempt. This is
+inconclusive, not a passing 200% check; actual zoom inspection of the full
+journey remains open.
+
 ## Release and version visibility
 
 Continue to show `Unversioned workspace source` for Community Services and
