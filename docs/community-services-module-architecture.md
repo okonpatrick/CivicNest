@@ -99,15 +99,14 @@ the shared union. Generic labels, controls, error summaries, feedback, focus,
 and request transitions use the public `@civicnest/ui`,
 `@civicnest/design-tokens`, and `@civicnest/utils` APIs.
 
-**Shared loading-status gap and resolution:** `LoadingIndicator` previously
-set `aria-busy="true"` on its own `role="status"` and was conditionally mounted
-when work began. The busy flag could defer its own announcement, and a newly
-inserted, populated live region is not announced consistently by assistive
-technology. The shared component now has an additive `active` prop (default
-`true`) so consumers can keep an empty polite status mounted; the live status
-itself is no longer marked busy. Facility access marks its controls and submit
-action busy outside that live region. Existing default rendering remains
-visible and unchanged, while facility-specific response timing stays local.
+**Shared loading-status gap and resolution:** A conditional, populated live
+region may not be announced consistently by assistive technology. The
+backward-compatible `LoadingIndicator` retains its documented
+`aria-busy="true"` default and adds an `active` prop for keeping the status
+mounted. Facility access opts out with `ariaBusy={false}` for its persistent
+polite status, while marking the controls subtree and submit action busy
+separately. Existing consumers retain the prior default; facility-specific
+response timing stays local.
 
 ## Availability detail and resident safety
 

@@ -99,15 +99,14 @@ the shared union. Generic labels, controls, error summaries, feedback, focus,
 and request transitions use the public `@civicnest/ui`,
 `@civicnest/design-tokens`, and `@civicnest/utils` APIs.
 
-**Shared loading-status gap and resolution:** `LoadingIndicator` previously
-set `aria-busy="true"` on its own `role="status"` and was conditionally mounted
-when work began. The busy flag could defer its own announcement, and a newly
-inserted, populated live region is not announced consistently by assistive
-technology. The shared component now has an additive `active` prop (default
-`true`) so consumers can keep an empty polite status mounted; the live status
-itself is no longer marked busy. Facility access marks its controls and submit
-action busy outside that live region. Existing default rendering remains
-visible and unchanged, while facility-specific response timing stays local.
+**Shared loading-status gap and resolution:** A conditional, populated live
+region may not be announced consistently by assistive technology. The
+backward-compatible `LoadingIndicator` retains its documented
+`aria-busy="true"` default and adds an `active` prop for keeping the status
+mounted. Facility access opts out with `ariaBusy={false}` for its persistent
+polite status, while marking the controls subtree and submit action busy
+separately. Existing consumers retain the prior default; facility-specific
+response timing stays local.
 
 ## Availability detail and resident safety
 
@@ -208,9 +207,9 @@ The browser accessibility tree exposed the facility labels, required
 indicators, descriptions, invalid states, error text, status/alert roles, and
 the linked error summary. Automated interaction tests cover unavailable,
 loading, failure, success, and recovered outcomes. This browser-tree inspection
-was not itself a screen-reader test. A later screen-reader walkthrough covering
-all six requested states is recorded below; no screen-reader product/version
-was supplied in that update, so it is not identified here.
+was not itself a screen-reader test. The later user-reported NVDA Speech Viewer
+session is recorded below, but it supplied no transcript or state-specific
+observations and therefore does not verify spoken feedback.
 
 **2026-12-07 actual browser zoom follow-up:** Microsoft Edge 158.0.4370.61
 (Chromium 158.0.8127.108) on Windows 11 Version 24H2 (Build 26100.9711).
@@ -230,9 +229,10 @@ limited scope of this initial pass and is recorded below.
 
 Narrator Home was targetable during this earlier follow-up, but speech could
 not be heard or assessed in that session. A later screen-reader walkthrough
-covered all six requested states; see the verification update below. The
-browser accessibility tree and automated interaction tests remain distinct
-from that manual assistive-technology check.
+was reported by the user, but no speech output for the requested states was
+provided; see the verification update below. The browser accessibility tree
+and automated interaction tests remain distinct from that manual
+assistive-technology check.
 
 **2026-12-07 narrow-width and synthetic journey recheck:** Integrated
 Chromium browser, Chrome 150.0.7871.250 / Electron 43.8.13 on Windows
@@ -289,6 +289,14 @@ Viewer ran with Chrome on Windows 11 Pro at 200% browser zoom, using NVDA
 update, so this record cannot substantiate the announcements for invalid,
 loading, unavailable, failure/retry, success, or recovered states. Automated
 tests and the fact that Speech Viewer ran do not establish what it announced.
+
+**Current-session follow-up attempt:** The local app inventory showed Chrome
+on the Perezlearn workspace and no running NVDA or Speech Viewer window. The
+discovered NVDA installation path could not be launched without operating
+system elevation. No elevation prompt was submitted, and no screen-reader
+walkthrough was performed in this attempt. Announcements and focus behavior
+for the requested states remain unverified; a user-run NVDA walkthrough with
+state-by-state Speech Viewer observations is still required.
 
 **2026-12-07 user-shared zoom screenshot:** Edge's zoom popup visibly showed
 **200%**, and the local demo's welcome section was rendered with the heading

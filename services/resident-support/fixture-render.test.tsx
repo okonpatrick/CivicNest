@@ -103,7 +103,7 @@ describe("missed-bin fixture states through shared public components", () => {
       loadingFixture.residentContent.loading,
     );
     expect(screen.getByRole("status")).toHaveAttribute("aria-live", "polite");
-    expect(screen.getByRole("status")).not.toHaveAttribute("aria-busy");
+    expect(screen.getByRole("status")).toHaveAttribute("aria-busy", "true");
     cleanup();
 
     render(

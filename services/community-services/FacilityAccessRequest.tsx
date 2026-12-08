@@ -514,14 +514,14 @@ export function FacilityAccessRequest({
               {availability.fixture.residentMessage}
             </StatusMessage>
           ) : null}
-          <LoadingIndicator active={checkingAvailability}>
+          <LoadingIndicator active={checkingAvailability} ariaBusy={false}>
             {checkingAvailability
               ? "Checking fictional sample availability..."
               : ""}
           </LoadingIndicator>
         </div>
 
-        <LoadingIndicator active={busy}>
+        <LoadingIndicator active={busy} ariaBusy={false}>
           {busy ? "Submitting fictional access request..." : ""}
         </LoadingIndicator>
 

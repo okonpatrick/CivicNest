@@ -163,15 +163,18 @@ export function AlertMessage({ id, children }: AlertMessageProps) {
 export interface LoadingIndicatorProps {
   children: ReactNode;
   active?: boolean;
+  ariaBusy?: boolean;
 }
 
 export function LoadingIndicator({
   active = true,
+  ariaBusy = true,
   children,
 }: LoadingIndicatorProps) {
   return (
     <div
       aria-atomic="true"
+      aria-busy={ariaBusy || undefined}
       aria-live="polite"
       className={[
         "cn-loading-indicator",

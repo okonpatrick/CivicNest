@@ -96,6 +96,9 @@ describe("CommunityServicesModule facility access journey", () => {
     expect(within(availability).getByRole("status")).toHaveTextContent(
       "Checking fictional sample availability...",
     );
+    expect(within(availability).getByRole("status")).not.toHaveAttribute(
+      "aria-busy",
+    );
     expect(
       await within(form).findByText(/sample access option for this date/i),
     ).toBeInTheDocument();
@@ -163,6 +166,11 @@ describe("CommunityServicesModule facility access journey", () => {
     expect(
       within(form).getByText("Submitting fictional access request..."),
     ).toBeInTheDocument();
+    expect(
+      within(form)
+        .getByText("Submitting fictional access request...")
+        .closest('[role="status"]'),
+    ).not.toHaveAttribute("aria-busy");
     expect(submitExample).toHaveBeenCalledWith(
       {
         facilityChoice: "learning-hall",
@@ -315,6 +323,11 @@ describe("CommunityServicesModule facility access journey", () => {
     expect(
       within(form).getByText("Submitting fictional access request..."),
     ).toBeInTheDocument();
+    expect(
+      within(form)
+        .getByText("Submitting fictional access request...")
+        .closest('[role="status"]'),
+    ).not.toHaveAttribute("aria-busy");
 
     const failure = await within(form).findByRole("region", {
       name: "Facility access request problem",

@@ -90,7 +90,7 @@ describe("action and feedback components", () => {
     );
     const loading = statuses[1];
     expect(loading).toHaveAttribute("aria-live", "polite");
-    expect(loading).not.toHaveAttribute("aria-busy");
+    expect(loading).toHaveAttribute("aria-busy", "true");
     expect(loading).toHaveAttribute("aria-atomic", "true");
     expect(loading).toHaveTextContent("Loading example results.");
   });
@@ -105,11 +105,17 @@ describe("action and feedback components", () => {
 
     expect(status).toHaveClass("cn-loading-indicator--inactive");
     expect(status).toHaveTextContent("");
+    expect(status).toHaveAttribute("aria-busy", "true");
 
-    rerender(<LoadingIndicator>Loading example results.</LoadingIndicator>);
+    rerender(
+      <LoadingIndicator active ariaBusy={false}>
+        Loading example results.
+      </LoadingIndicator>,
+    );
 
     expect(screen.getByRole("status")).toBe(status);
     expect(status).not.toHaveClass("cn-loading-indicator--inactive");
+    expect(status).not.toHaveAttribute("aria-busy");
     expect(status).toHaveTextContent("Loading example results.");
   });
 
