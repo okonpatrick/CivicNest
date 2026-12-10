@@ -50,6 +50,7 @@ export {
   Heading,
   MainContent,
   PageLayout,
+  ResponsiveFormGrid,
   SiteNavigation,
   SkipNavigation,
 } from "./structural";
@@ -59,6 +60,7 @@ export type {
   HeadingProps,
   MainContentProps,
   PageLayoutProps,
+  ResponsiveFormGridProps,
   SiteNavigationItem,
   SiteNavigationProps,
   SkipNavigationProps,

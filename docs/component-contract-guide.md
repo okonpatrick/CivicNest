@@ -103,9 +103,10 @@ following; use “not applicable” with a reason rather than omitting a heading
   provide operable controls with appropriate names and semantics.
 - **Focus behavior:** Focusable descendants receive the shared
   `:focus-visible` outline using
-  `civicNestFocusRingTokens.colorOnLightSurface`, including the forced-colors
-  `CanvasText` outline. Service consumers inherit this shared value and must
-  not override, suppress, or clip the indicator.
+  `civicNestFocusRingTokens.colorOnLightSurface`. Programmatically focused
+  descendants with `tabindex="-1"` receive the same outline. Both treatments
+  use the forced-colors `CanvasText` outline. Service consumers inherit this
+  shared behavior and must not override, suppress, or clip the indicator.
 - **Responsive behavior:** The card permits long text to wrap and uses the
   compact inset below 40rem and the wide inset at or above 40rem. The host
   owns page grid columns and outer layout.
@@ -119,6 +120,31 @@ following; use “not applicable” with a reason rather than omitting a heading
 - **Verification:** `pnpm contracts` checks the documented export and
   compiles representative consumers; `pnpm test` covers rendered semantics
   and focus behavior.
+
+### Current public component: `ResponsiveFormGrid`
+
+- **Purpose and ownership:** A shared layout-only two-column form grid. It owns
+  its responsive transition; consumers retain field order, labels, validation,
+  and service-specific content.
+- **Public API:** `ResponsiveFormGridProps` requires `children: ReactNode`.
+  The component does not forward arbitrary attributes or expose styling props.
+- **Semantic HTML:** Renders a plain `<div>` without adding a landmark or role.
+  Children remain in semantic and keyboard source order.
+- **Keyboard behavior:** The wrapper is not focusable and does not change child
+  keyboard behavior.
+- **Focus behavior:** Focus remains owned by child controls and the containing
+  `ServiceCard` contract.
+- **Responsive behavior:** One column below
+  `responsive.breakpoint.wide`; two equal, shrinkable columns at and above that
+  shared step. Direct children may span the full grid using consumer-owned
+  layout rules. The query is implemented in shared host styles, not duplicated
+  in service stylesheets.
+- **Error and status handling:** No validation, state, or announcement
+  behavior is provided.
+- **Known limitations:** It is intended for form field groups and does not
+  decide which fields share a row or span columns.
+- **Verification:** `pnpm contracts` verifies the package-root export and
+  `pnpm test` covers the wrapper and shared breakpoint contract.
 
 ### Form and validation primitives
 

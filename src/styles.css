@@ -531,6 +531,17 @@ textarea.cn-form-field__input {
   outline-offset: var(--cn-focus-ring-offset);
 }
 
+.cn-responsive-form-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+  min-width: 0;
+}
+
+.cn-responsive-form-grid > * {
+  min-width: 0;
+}
+
 .service-demo__field-error {
   min-width: 0;
   padding: 0.5rem 0.75rem;
@@ -595,10 +606,16 @@ textarea.cn-form-field__input {
   outline-offset: var(--cn-focus-ring-offset);
 }
 
+.service-card [tabindex="-1"]:focus {
+  outline: var(--cn-focus-ring-width) solid var(--cn-focus-ring-color);
+  outline-offset: var(--cn-focus-ring-offset);
+}
+
 @media (forced-colors: active) {
   .cn-form-field :focus-visible,
   .cn-form-group :focus-visible,
   .service-card :focus-visible,
+  .service-card [tabindex="-1"]:focus,
   .permits__focus-target:focus,
   .missed-bin-report__focus-target:focus,
   .cn-action-button:focus-visible,
@@ -640,6 +657,10 @@ textarea.cn-form-field__input {
 }
 
 @media (min-width: 64rem) {
+  .cn-responsive-form-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
   .service-list {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }

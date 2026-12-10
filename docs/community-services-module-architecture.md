@@ -41,8 +41,8 @@ Approved service imports are limited to public roots:
 
 - `@civicnest/ui`: documented controls and presentation such as `ActionButton`,
   `EmptyState`, `FailureFeedback`, `FormErrorSummary`, `FormField`, `Heading`,
-  `LoadingIndicator`, `Select`, `ServiceCard`, `SiteNavigation`, `StatusMessage`,
-  `TextArea`, and `TextInput`.
+  `LoadingIndicator`, `ResponsiveFormGrid`, `Select`, `ServiceCard`,
+  `SiteNavigation`, `StatusMessage`, `TextArea`, and `TextInput`.
 - `@civicnest/design-tokens`: `civicNestSemanticTokenTaxonomy`,
   `civicNestFocusRingTokens`, and documented responsive roles.
 - `@civicnest/utils`: `RequestState`, `RequestStateEvent`,
@@ -107,6 +107,16 @@ mounted. Facility access opts out with `ariaBusy={false}` for its persistent
 polite status, while marking the controls subtree and submit action busy
 separately. Existing consumers retain the prior default; facility-specific
 response timing stays local.
+
+**Shared styling contract and resolution:** The service previously used
+`ServiceCard`'s private `--cn-focus-ring-*` variables and duplicated the
+compact `40rem` media query. It now relies on the documented `ServiceCard`
+focus treatment for keyboard and programmatic focus, including forced colors,
+and uses the public `ResponsiveFormGrid` for its one-to-two-column field
+layout. The shared component stays single-column until the shared wide step to
+preserve field width when magnified; the service keeps only its
+content-specific full-row field rule. No service-facing CSS custom properties
+or breakpoints are required.
 
 ## Availability detail and resident safety
 

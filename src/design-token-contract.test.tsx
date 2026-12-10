@@ -199,6 +199,22 @@ describe("public design-token contracts", () => {
     );
   });
 
+  it("provides shared focus for programmatically focused service content", () => {
+    const focusRule = getStylesheetRule('.service-card [tabindex="-1"]:focus');
+    expect(focusRule).toContain("outline: var(--cn-focus-ring-width)");
+    expect(
+      Array.from(document.styleSheets)
+        .flatMap((styleSheet) => Array.from(styleSheet.cssRules))
+        .map((rule) => rule.cssText)
+        .some(
+          (rule) =>
+            rule.includes("@media (forced-colors: active)") &&
+            rule.includes('.service-card [tabindex="-1"]:focus') &&
+            rule.includes("CanvasText"),
+        ),
+    ).toBe(true);
+  });
+
   it("communicates token-backed request errors through an accessible alert", () => {
     render(<CommunityServicesModule />);
 

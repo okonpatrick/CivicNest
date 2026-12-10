@@ -6,6 +6,7 @@ import {
   Heading,
   MainContent,
   PageLayout,
+  ResponsiveFormGrid,
   SiteNavigation,
   SkipNavigation,
 } from "./index";
@@ -82,5 +83,26 @@ describe("structural and navigation components", () => {
     await user.keyboard("{Enter}");
     expect(main).toHaveFocus();
     expect(window.location.hash).toBe("#main-content");
+  });
+
+  it("provides the shared responsive form grid wrapper", () => {
+    render(
+      <ResponsiveFormGrid>
+        <div>
+          <label htmlFor="first-example">First example</label>
+          <input id="first-example" />
+        </div>
+        <div>
+          <label htmlFor="second-example">Second example</label>
+          <input id="second-example" />
+        </div>
+      </ResponsiveFormGrid>,
+    );
+
+    const firstInput = screen.getByLabelText("First example");
+    const grid = firstInput.parentElement?.parentElement;
+    expect(grid).toHaveClass("cn-responsive-form-grid");
+    if (!grid) throw new Error("ResponsiveFormGrid wrapper is missing.");
+    expect(within(grid).getByLabelText("Second example")).toBeInTheDocument();
   });
 });

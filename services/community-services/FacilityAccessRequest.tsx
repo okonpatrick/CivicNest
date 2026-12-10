@@ -7,6 +7,7 @@ import {
   FormErrorSummary,
   Heading,
   LoadingIndicator,
+  ResponsiveFormGrid,
   Select,
   StatusMessage,
   TextArea,
@@ -366,84 +367,88 @@ export function FacilityAccessRequest({
           aria-busy={busy || undefined}
           className="community-services__fields"
         >
-          <div>
-            <Select
-              description="Choose a fictional community facility. No real location is shown."
-              disabled={fieldsDisabled || checkingAvailability}
-              error={errors.facilityChoice}
-              id={facilityId}
-              label="Community facility"
-              onChange={(event) =>
-                update(
-                  "facilityChoice",
-                  event.currentTarget.value as FacilityChoice,
-                )
-              }
-              required
-              value={values.facilityChoice}
-            >
-              <option value="">Choose a fictional facility</option>
-              <option value="learning-hall">
-                Fictional community learning hall for neighborhood workshops
-              </option>
-              <option value="garden-room">
-                Fictional shared garden room for small group projects
-              </option>
-              <option value="accessible-meeting-room">
-                Fictional accessible meeting room for community activities
-              </option>
-            </Select>
-          </div>
-          <div>
-            <TextInput
-              description="Use the format YYYY-MM-DD. This is an example date only."
-              disabled={fieldsDisabled || checkingAvailability}
-              error={errors.requestedDate}
-              id={dateId}
-              label="Requested access date"
-              onChange={(event) =>
-                update("requestedDate", event.currentTarget.value)
-              }
-              placeholder="2026-04-15"
-              required
-              value={values.requestedDate}
-            />
-          </div>
-          <div className="community-services__field--wide">
-            <TextArea
-              description="Fictional purpose only; do not enter personal or sensitive details. At least 10 characters."
-              disabled={fieldsDisabled}
-              error={errors.visitPurpose}
-              id={purposeId}
-              label="Purpose of visit"
-              minLength={10}
-              onChange={(event) =>
-                update("visitPurpose", event.currentTarget.value)
-              }
-              required
-              value={values.visitPurpose}
-            />
-          </div>
-          <div className="community-services__field--wide">
-            <Select
-              description="Selects a deterministic local result only; no external system is contacted."
-              disabled={fieldsDisabled}
-              id={outcomeId}
-              label="Fictional request result"
-              onChange={(event) =>
-                setSyntheticOutcome(
-                  event.currentTarget.value as FacilityAccessSyntheticOutcome,
-                )
-              }
-              value={syntheticOutcome}
-            >
-              <option value="success">Show confirmed example</option>
-              <option value="service-unavailable">
-                Show temporary service failure
-              </option>
-              <option value="outcome-uncertain">Show uncertain outcome</option>
-            </Select>
-          </div>
+          <ResponsiveFormGrid>
+            <div>
+              <Select
+                description="Choose a fictional community facility. No real location is shown."
+                disabled={fieldsDisabled || checkingAvailability}
+                error={errors.facilityChoice}
+                id={facilityId}
+                label="Community facility"
+                onChange={(event) =>
+                  update(
+                    "facilityChoice",
+                    event.currentTarget.value as FacilityChoice,
+                  )
+                }
+                required
+                value={values.facilityChoice}
+              >
+                <option value="">Choose a fictional facility</option>
+                <option value="learning-hall">
+                  Fictional community learning hall for neighborhood workshops
+                </option>
+                <option value="garden-room">
+                  Fictional shared garden room for small group projects
+                </option>
+                <option value="accessible-meeting-room">
+                  Fictional accessible meeting room for community activities
+                </option>
+              </Select>
+            </div>
+            <div>
+              <TextInput
+                description="Use the format YYYY-MM-DD. This is an example date only."
+                disabled={fieldsDisabled || checkingAvailability}
+                error={errors.requestedDate}
+                id={dateId}
+                label="Requested access date"
+                onChange={(event) =>
+                  update("requestedDate", event.currentTarget.value)
+                }
+                placeholder="2026-04-15"
+                required
+                value={values.requestedDate}
+              />
+            </div>
+            <div className="community-services__field--wide">
+              <TextArea
+                description="Fictional purpose only; do not enter personal or sensitive details. At least 10 characters."
+                disabled={fieldsDisabled}
+                error={errors.visitPurpose}
+                id={purposeId}
+                label="Purpose of visit"
+                minLength={10}
+                onChange={(event) =>
+                  update("visitPurpose", event.currentTarget.value)
+                }
+                required
+                value={values.visitPurpose}
+              />
+            </div>
+            <div className="community-services__field--wide">
+              <Select
+                description="Selects a deterministic local result only; no external system is contacted."
+                disabled={fieldsDisabled}
+                id={outcomeId}
+                label="Fictional request result"
+                onChange={(event) =>
+                  setSyntheticOutcome(
+                    event.currentTarget.value as FacilityAccessSyntheticOutcome,
+                  )
+                }
+                value={syntheticOutcome}
+              >
+                <option value="success">Show confirmed example</option>
+                <option value="service-unavailable">
+                  Show temporary service failure
+                </option>
+                <option value="outcome-uncertain">
+                  Show uncertain outcome
+                </option>
+              </Select>
+            </div>
+          </ResponsiveFormGrid>
         </div>
 
         {requestState.status === "invalid" && (

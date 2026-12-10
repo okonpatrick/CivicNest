@@ -362,6 +362,13 @@ describe("governed workspace public APIs", () => {
       ),
     ).toBe(true);
     expect(
+      stylesheetRules.some(
+        (rule) =>
+          rule.includes(`@media (min-width: ${responsive.breakpoint.wide})`) &&
+          rule.includes(".cn-responsive-form-grid"),
+      ),
+    ).toBe(true);
+    expect(
       stylesheetRules.some((rule) =>
         rule.includes(`@media (min-width: ${responsive.breakpoint.wide})`),
       ),

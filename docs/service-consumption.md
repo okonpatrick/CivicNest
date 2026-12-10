@@ -109,9 +109,12 @@ and wide **1024px+**, governed by `responsive.breakpoint.compact` (`40rem`) and
 `responsive.breakpoint.wide` (`64rem`). Import semantic sizing through
 `@civicnest/design-tokens`; do not copy breakpoint values into a service
 stylesheet. Shared UI owns the reusable page gutters, card insets, content cap,
-minimum card width, and grid transitions. Each service team owns its page
-composition and service-content density, keeping long content within the
-shared card/grid constraints.
+minimum card width, form-grid transitions, and grid transitions. Use the
+public `ResponsiveFormGrid` component for a one-to-two-column form field group;
+it remains single-column until the shared wide step to retain usable field
+width at intermediate and zoomed viewports.
+Each service team owns its page composition and service-content density,
+keeping long content within the shared card/grid constraints.
 
 This two-step layout is easier to govern and verify for independently released
 modules than an arbitrary device matrix. Fluid sizing inside the grid still

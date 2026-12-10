@@ -94,6 +94,14 @@ export interface ContentRegionProps {
   children: ReactNode;
 }
 
+export interface ResponsiveFormGridProps {
+  children: ReactNode;
+}
+
+export function ResponsiveFormGrid({ children }: ResponsiveFormGridProps) {
+  return <div className="cn-responsive-form-grid">{children}</div>;
+}
+
 export function ContentRegion({
   id,
   labelledBy,

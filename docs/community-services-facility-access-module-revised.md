@@ -41,8 +41,8 @@ Approved service imports are limited to public roots:
 
 - `@civicnest/ui`: documented controls and presentation such as `ActionButton`,
   `EmptyState`, `FailureFeedback`, `FormErrorSummary`, `FormField`, `Heading`,
-  `LoadingIndicator`, `Select`, `ServiceCard`, `SiteNavigation`, `StatusMessage`,
-  `TextArea`, and `TextInput`.
+  `LoadingIndicator`, `ResponsiveFormGrid`, `Select`, `ServiceCard`,
+  `SiteNavigation`, `StatusMessage`, `TextArea`, and `TextInput`.
 - `@civicnest/design-tokens`: `civicNestSemanticTokenTaxonomy`,
   `civicNestFocusRingTokens`, and documented responsive roles.
 - `@civicnest/utils`: `RequestState`, `RequestStateEvent`,
@@ -107,6 +107,16 @@ mounted. Facility access opts out with `ariaBusy={false}` for its persistent
 polite status, while marking the controls subtree and submit action busy
 separately. Existing consumers retain the prior default; facility-specific
 response timing stays local.
+
+**Shared styling contract and resolution:** The service previously used
+`ServiceCard`'s private `--cn-focus-ring-*` variables and duplicated the
+compact `40rem` media query. It now relies on the documented `ServiceCard`
+focus treatment for keyboard and programmatic focus, including forced colors,
+and uses the public `ResponsiveFormGrid` for its one-to-two-column field
+layout. The shared component stays single-column until the shared wide step to
+preserve field width when magnified; the service keeps only its
+content-specific full-row field rule. No service-facing CSS custom properties
+or breakpoints are required.
 
 ## Availability detail and resident safety
 
@@ -304,6 +314,21 @@ wrapping across two lines. This screenshot independently confirms the zoom
 setting and top-level rendering; the later full-form verification above
 provides the evidence for errors, results, actions, and keyboard focus.
 
+**2026-12-10 user-provided Chrome screenshots:** Chrome 158.0.8127.108 showed
+the local facility-access route at actual **200%** browser zoom. The user
+reports no horizontal scrollbar and says they used the laptop keyboard and
+mouse; they describe focus as following the pointer or keyboard entry. The
+facility-specific images show an invalid form with its summary visibly
+focused, and unavailable access with its message visibly focused. Other images
+show Resident Support, Permits, and missed-bin examples, not facility-access
+outcomes. The facility form's two-column layout visibly truncated the selected
+facility text at this zoom. The shared form grid has since been changed to stay
+single-column until the shared wide breakpoint; that correction still needs a
+repeat actual-zoom browser inspection. No Speech Viewer transcript was
+provided, so NVDA 2026.3.2 and these screenshots do not verify spoken
+announcements or focus transitions for loading, failure/retry, success, or
+recovery.
+
 ## Release and version visibility
 
 Continue to show `Unversioned workspace source` for Community Services and
@@ -339,5 +364,9 @@ widths. The later Edge 200% verification checked the full form, errors,
 results, actions, and keyboard focus successfully. The user reports that NVDA
 Speech Viewer ran, but no transcript or per-state announcement observations
 were supplied, so screen-reader announcement behavior remains unverified here.
-Exact zoom geometry measurements were not supplied and are not claimed. All
-example outcomes remain synthetic and make no municipal-service calls.
+The later Chrome 200% screenshot review found a truncated selected facility
+label in the then two-column layout; the shared grid was changed to a single
+column until the wide breakpoint, and that actual-zoom correction remains to
+be visually rechecked. Exact zoom geometry measurements were not supplied and
+are not claimed. All example outcomes remain synthetic and make no
+municipal-service calls.
