@@ -324,12 +324,24 @@ facility-specific images show an invalid form with its summary visibly
 focused, and unavailable access with its message visibly focused. Other images
 show Resident Support, Permits, and missed-bin examples, not facility-access
 outcomes. The facility form's two-column layout visibly truncated the selected
-facility text at this zoom. The shared form grid has since been changed to stay
-single-column until the shared wide breakpoint; that correction still needs a
-repeat actual-zoom browser inspection. No Speech Viewer transcript was
-provided, so NVDA 2026.3.2 and these screenshots do not verify spoken
-announcements or focus transitions for loading, failure/retry, success, or
-recovery.
+facility text at this zoom. The shared form grid was changed to stay
+single-column until the shared wide breakpoint, and the Community Services
+card gained an optional full-width grid contract. During the 2026-12-10
+repeat inspection, Chrome 158.0.8127.108 remained at **200%** and the facility
+form was rechecked in both the wide view and a resized narrow view. The long
+selected facility name remained fully visible in a wrapping text line beneath
+the native select, and the requested-date, purpose, result, validation, and
+unavailable-result text remained in normal flow with reachable controls and no
+ordinary-content horizontal scrolling observed. The narrow repeated check did
+not add a horizontal scrollbar. The repeat was visual and keyboard-oriented;
+it did not include NVDA/Speech Viewer spoken output.
+
+NVDA 2026.3.2 was not installed or running in the verification environment,
+and no NVDA/Speech Viewer transcript was available. Consequently, the browser
+screenshots and accessibility-tree observations do not verify spoken
+announcements or state-by-state screen-reader focus transitions for invalid,
+loading, unavailable, failure/retry, success, or recovered states. A live
+state-by-state NVDA walkthrough remains open.
 
 ## Release and version visibility
 
