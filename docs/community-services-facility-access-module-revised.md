@@ -336,12 +336,34 @@ ordinary-content horizontal scrolling observed. The narrow repeated check did
 not add a horizontal scrollbar. The repeat was visual and keyboard-oriented;
 it did not include NVDA/Speech Viewer spoken output.
 
-NVDA 2026.3.2 was not installed or running in the verification environment,
-and no NVDA/Speech Viewer transcript was available. Consequently, the browser
+NVDA or Speech Viewer was not available as a running, targetable app during
+this repeat, and no transcript was available. Consequently, the browser
 screenshots and accessibility-tree observations do not verify spoken
 announcements or state-by-state screen-reader focus transitions for invalid,
 loading, unavailable, failure/retry, success, or recovered states. A live
-state-by-state NVDA walkthrough remains open.
+state-by-state screen-reader walkthrough remains open.
+
+**2026-12-10 Narrator setup follow-up:** Windows Narrator and Live Captions
+were available in the local app inventory. Narrator Home identified Narrator
+as a screen reader and provided its start/stop shortcut, but did not expose a
+version number or transcript. Live Captions opened and displayed “Ready to
+show live captions in English (United Kingdom).” Captions were not activated,
+and the facility journey was not exercised with Narrator; no spoken output
+was captured. A request to enable Live Captions for this session could not be
+confirmed, so this setup attempt does not close the screen-reader acceptance
+check. Do not treat the browser accessibility tree as spoken-feedback
+evidence.
+
+**2026-12-10 approved Live Captions follow-up:** The user approved enabling
+Live Captions for this verification session. Live Captions was launched again
+and reached the targetable “Live Captions” window, showing “Ready to show live
+captions in English (United Kingdom).” The Win+Ctrl+L-style activation attempts
+did not change that ready state. The facility journey was reopened and the
+browser remained at actual 200% zoom, but no Narrator or NVDA speech source
+was available to produce state-by-state spoken captions. Therefore this session
+does not verify the spoken announcements or focus transitions for invalid,
+loading, unavailable, failure/retry, success, or recovered states. The
+screen-reader walkthrough remains open.
 
 ## Release and version visibility
 
