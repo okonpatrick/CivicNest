@@ -75,6 +75,7 @@ export interface ServiceCardProps {
   description: string;
   headingLevel?: HeadingLevel;
   children?: ReactNode;
+  spanFullWidth?: boolean;
 }
 
 export function ServiceCard({
@@ -82,6 +83,7 @@ export function ServiceCard({
   description,
   headingLevel = 2,
   children,
+  spanFullWidth = false,
 }: ServiceCardProps) {
   const headingId = useId();
   const descriptionId = useId();
@@ -141,7 +143,9 @@ export function ServiceCard({
 
   return (
     <article
-      className="service-card"
+      className={
+        spanFullWidth ? "service-card service-card--full-width" : "service-card"
+      }
       aria-describedby={descriptionId}
       aria-labelledby={headingId}
       style={cardStyle}

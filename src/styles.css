@@ -231,6 +231,10 @@ body {
   overflow-wrap: anywhere;
 }
 
+.service-card--full-width {
+  grid-column: 1 / -1;
+}
+
 .permits__request-form {
   display: grid;
   min-width: 0;

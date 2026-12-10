@@ -56,6 +56,23 @@ export interface FacilityAccessRequestProps {
 
 const initialRequestState: RequestState = { status: "initial" };
 const initialValues = facilityAccessRequestFixtures.empty.requestValues;
+const facilityOptions = [
+  {
+    value: "learning-hall",
+    label: "Fictional community learning hall for neighborhood workshops",
+  },
+  {
+    value: "garden-room",
+    label: "Fictional shared garden room for small group projects",
+  },
+  {
+    value: "accessible-meeting-room",
+    label: "Fictional accessible meeting room for community activities",
+  },
+] as const satisfies readonly {
+  value: Exclude<FacilityChoice, "">;
+  label: string;
+}[];
 const confirmationReference =
   facilityAccessRequestFixtures.success.confirmationReference;
 const syntheticResponseDelayMs = 500;
@@ -166,6 +183,9 @@ export function FacilityAccessRequest({
     failure.recoveryAction === "retry-same-action";
   const fieldsDisabled = busy || terminal || Boolean(failure);
   const hasAvailableSelection = availability.status === "available";
+  const selectedFacility = facilityOptions.find(
+    (option) => option.value === values.facilityChoice,
+  );
 
   useEffect(() => {
     if (
@@ -385,16 +405,20 @@ export function FacilityAccessRequest({
                 value={values.facilityChoice}
               >
                 <option value="">Choose a fictional facility</option>
-                <option value="learning-hall">
-                  Fictional community learning hall for neighborhood workshops
-                </option>
-                <option value="garden-room">
-                  Fictional shared garden room for small group projects
-                </option>
-                <option value="accessible-meeting-room">
-                  Fictional accessible meeting room for community activities
-                </option>
+                {facilityOptions.map((option) => (
+                  <option key={option.value} value={option.value}>
+                    {option.label}
+                  </option>
+                ))}
               </Select>
+              {selectedFacility && (
+                <p
+                  aria-hidden="true"
+                  className="community-services__selected-facility"
+                >
+                  Selected fictional facility: {selectedFacility.label}
+                </p>
+              )}
             </div>
             <div>
               <TextInput

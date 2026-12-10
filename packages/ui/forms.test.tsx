@@ -242,6 +242,25 @@ describe("shared form field components", () => {
     );
   });
 
+  describe("ServiceCard", () => {
+    it("supports spanning the host grid without changing its accessible name", () => {
+      render(
+        <ServiceCard
+          title="Example service"
+          description="A fictional example."
+          spanFullWidth
+        />,
+      );
+
+      const card = screen.getByRole("article", { name: "Example service" });
+      expect(card).toHaveClass("service-card--full-width");
+      expect(card).toHaveAccessibleDescription("A fictional example.");
+      expect(getStylesheetRule(".service-card--full-width")).toContain(
+        "grid-column: 1 / -1",
+      );
+    });
+  });
+
   it.each([320, 1280])(
     "keeps choice controls compact inside service cards at %ipx",
     async (viewportWidth) => {
