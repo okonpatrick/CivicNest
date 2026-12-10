@@ -113,12 +113,9 @@ response timing stays local.
 compact `40rem` media query. It now relies on the documented `ServiceCard`
 focus treatment for keyboard and programmatic focus, including forced colors,
 and uses the public `ResponsiveFormGrid` for its one-to-two-column field
-layout. The shared component stays single-column until the shared wide step.
-The Community Services card uses the additive `ServiceCard` full-width option
-so its long facility choice remains readable when the host's wide service grid
-would otherwise make the card too narrow. The service keeps only its
-content-specific full-row field rule. No service-facing CSS custom properties
-or breakpoints are required.
+layout. The shared component owns the responsive step; the service keeps only
+its content-specific full-row field rule. No service-facing CSS custom
+properties or breakpoints are required.
 
 ## Availability detail and resident safety
 

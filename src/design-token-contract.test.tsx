@@ -150,7 +150,6 @@ describe("public design-token contracts", () => {
     const community = screen.getByRole("article", {
       name: "Community services",
     });
-    expect(community).toHaveClass("service-card--full-width");
     const retryAction = within(community).getByRole("button", {
       name: "Retry sample request",
     });

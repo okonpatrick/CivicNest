@@ -110,9 +110,7 @@ and wide **1024px+**, governed by `responsive.breakpoint.compact` (`40rem`) and
 `@civicnest/design-tokens`; do not copy breakpoint values into a service
 stylesheet. Shared UI owns the reusable page gutters, card insets, content cap,
 minimum card width, form-grid transitions, and grid transitions. Use the
-public `ResponsiveFormGrid` component for a one-to-two-column form field group;
-it remains single-column until the shared wide step to retain usable field
-width at intermediate and zoomed viewports.
+public `ResponsiveFormGrid` component for a one-to-two-column form field group.
 Each service team owns its page composition and service-content density,
 keeping long content within the shared card/grid constraints.
 

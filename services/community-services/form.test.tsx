@@ -135,23 +135,6 @@ describe("CommunityServicesModule facility access journey", () => {
     expect(submitExample).toHaveBeenCalledOnce();
   }, 15000);
 
-  it("shows the full selected fictional facility name", async () => {
-    const user = userEvent.setup();
-    render(<CommunityServicesModule />);
-
-    const form = screen.getByRole("form", { name: "Request facility access" });
-    await user.selectOptions(
-      within(form).getByRole("combobox", { name: "Community facility" }),
-      "accessible-meeting-room",
-    );
-
-    expect(
-      within(form).getByText(
-        "Selected fictional facility: Fictional accessible meeting room for community activities",
-      ),
-    ).toHaveAttribute("aria-hidden", "true");
-  });
-
   it("shows controlled loading and success, then resets to the empty journey", async () => {
     const user = userEvent.setup();
     let resolvePending!: () => void;

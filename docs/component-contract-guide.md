@@ -88,8 +88,7 @@ following; use “not applicable” with a reason rather than omitting a heading
   not own service data, routes, forms, loading, status, or validation.
 - **Public API:** `ServiceCardProps` has required `title: string` and
   `description: string`, optional `children?: ReactNode`, and optional
-  `headingLevel?: HeadingLevel` (defaults to `2`), and optional
-  `spanFullWidth?: boolean` (defaults to `false`). It does not forward
+  `headingLevel?: HeadingLevel` (defaults to `2`). It does not forward
   arbitrary article attributes or expose styling props.
 - **Semantic HTML:** Renders an `<article>` containing the native heading
   selected by `headingLevel`, a paragraph, and then the supplied children.
@@ -109,10 +108,8 @@ following; use “not applicable” with a reason rather than omitting a heading
   use the forced-colors `CanvasText` outline. Service consumers inherit this
   shared behavior and must not override, suppress, or clip the indicator.
 - **Responsive behavior:** The card permits long text to wrap and uses the
-  compact inset below 40rem and the wide inset at or above 40rem. When
-  `spanFullWidth` is true and the host places the card in a grid, it spans all
-  available grid columns; outside a grid, the prop has no layout effect. The
-  host owns page grid columns and outer layout.
+  compact inset below 40rem and the wide inset at or above 40rem. The host
+  owns page grid columns and outer layout.
 - **Error and status handling:** The card does not announce or interpret
   errors, validation, loading, or success. Consumers render those states with
   suitable text and semantics such as `role="alert"` or `role="status"`.
@@ -138,8 +135,8 @@ following; use “not applicable” with a reason rather than omitting a heading
 - **Focus behavior:** Focus remains owned by child controls and the containing
   `ServiceCard` contract.
 - **Responsive behavior:** One column below
-  `responsive.breakpoint.wide`; two equal, shrinkable columns at and above that
-  shared step. Direct children may span the full grid using consumer-owned
+  `responsive.breakpoint.compact`; two equal, shrinkable columns at and above
+  that shared step. Direct children may span the full grid using consumer-owned
   layout rules. The query is implemented in shared host styles, not duplicated
   in service stylesheets.
 - **Error and status handling:** No validation, state, or announcement

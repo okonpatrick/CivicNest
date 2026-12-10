@@ -55,7 +55,6 @@ export function CommunityServicesModule({
         "Example community resources and facility access requests.",
       )}
       headingLevel={headingLevel}
-      spanFullWidth
     >
       <SiteNavigation
         label="Community services sections"

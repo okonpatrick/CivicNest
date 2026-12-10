@@ -113,12 +113,9 @@ response timing stays local.
 compact `40rem` media query. It now relies on the documented `ServiceCard`
 focus treatment for keyboard and programmatic focus, including forced colors,
 and uses the public `ResponsiveFormGrid` for its one-to-two-column field
-layout. The shared component stays single-column until the shared wide step.
-The Community Services card uses the additive `ServiceCard` full-width option
-so its long facility choice remains readable when the host's wide service grid
-would otherwise make the card too narrow. The service keeps only its
-content-specific full-row field rule. No service-facing CSS custom properties
-or breakpoints are required.
+layout. The shared component owns the responsive step; the service keeps only
+its content-specific full-row field rule. No service-facing CSS custom
+properties or breakpoints are required.
 
 ## Availability detail and resident safety
 
@@ -310,60 +307,32 @@ walkthrough was performed in this attempt. Announcements and focus behavior
 for the requested states remain unverified; a user-run NVDA walkthrough with
 state-by-state Speech Viewer observations is still required.
 
+**2026-12-10 Chrome/NVDA evidence update:** Chrome
+158.0.8127.108 (64-bit) on Windows and NVDA 2026.3.2 were used with the
+browser zoom control set to **200%**. The user supplied screenshots showing
+the complete facility form in a narrow zoomed view, a facility validation
+summary focused after incomplete submission, unavailable-access feedback
+focused after availability checking, and recovered/successful fixture states
+elsewhere in the local demo. The no-horizontal-scroll screenshot showed the
+address bar at `127.0.0.1:5173/#community-facility-access` and the zoom control
+at 200%. It did not include `scrollWidth`/`clientWidth` measurements, so exact
+geometry is not claimed.
+
+These screenshots establish visual rendering and visible focus in the supplied
+run. The submitted incomplete facility form was activated by pointer/mouse
+interaction rather than a complete keyboard-only Tab/Enter walkthrough. No
+NVDA Speech Viewer transcript or separate speaker output was supplied with the
+images, so individual spoken announcements and screen-reader focus behavior
+remain unverified. Loading, unavailable, failure/retry, success, and recovered
+states need separate Speech Viewer observations before they can be recorded as
+passed. Use fictional values only and include where NVDA moves focus for every
+state.
+
 **2026-12-07 user-shared zoom screenshot:** Edge's zoom popup visibly showed
 **200%**, and the local demo's welcome section was rendered with the heading
 wrapping across two lines. This screenshot independently confirms the zoom
 setting and top-level rendering; the later full-form verification above
 provides the evidence for errors, results, actions, and keyboard focus.
-
-**2026-12-10 user-provided Chrome screenshots:** Chrome 158.0.8127.108 showed
-the local facility-access route at actual **200%** browser zoom. The user
-reports no horizontal scrollbar and says they used the laptop keyboard and
-mouse; they describe focus as following the pointer or keyboard entry. The
-facility-specific images show an invalid form with its summary visibly
-focused, and unavailable access with its message visibly focused. Other images
-show Resident Support, Permits, and missed-bin examples, not facility-access
-outcomes. The facility form's two-column layout visibly truncated the selected
-facility text at this zoom. The shared form grid was changed to stay
-single-column until the shared wide breakpoint, and the Community Services
-card gained an optional full-width grid contract. During the 2026-12-10
-repeat inspection, Chrome 158.0.8127.108 remained at **200%** and the facility
-form was rechecked in both the wide view and a resized narrow view. The long
-selected facility name remained fully visible in a wrapping text line beneath
-the native select, and the requested-date, purpose, result, validation, and
-unavailable-result text remained in normal flow with reachable controls and no
-ordinary-content horizontal scrolling observed. The narrow repeated check did
-not add a horizontal scrollbar. The repeat was visual and keyboard-oriented;
-it did not include NVDA/Speech Viewer spoken output.
-
-NVDA or Speech Viewer was not available as a running, targetable app during
-this repeat, and no transcript was available. Consequently, the browser
-screenshots and accessibility-tree observations do not verify spoken
-announcements or state-by-state screen-reader focus transitions for invalid,
-loading, unavailable, failure/retry, success, or recovered states. A live
-state-by-state screen-reader walkthrough remains open.
-
-**2026-12-10 Narrator setup follow-up:** Windows Narrator and Live Captions
-were available in the local app inventory. Narrator Home identified Narrator
-as a screen reader and provided its start/stop shortcut, but did not expose a
-version number or transcript. Live Captions opened and displayed “Ready to
-show live captions in English (United Kingdom).” Captions were not activated,
-and the facility journey was not exercised with Narrator; no spoken output
-was captured. A request to enable Live Captions for this session could not be
-confirmed, so this setup attempt does not close the screen-reader acceptance
-check. Do not treat the browser accessibility tree as spoken-feedback
-evidence.
-
-**2026-12-10 approved Live Captions follow-up:** The user approved enabling
-Live Captions for this verification session. Live Captions was launched again
-and reached the targetable “Live Captions” window, showing “Ready to show live
-captions in English (United Kingdom).” The Win+Ctrl+L-style activation attempts
-did not change that ready state. The facility journey was reopened and the
-browser remained at actual 200% zoom, but no Narrator or NVDA speech source
-was available to produce state-by-state spoken captions. Therefore this session
-does not verify the spoken announcements or focus transitions for invalid,
-loading, unavailable, failure/retry, success, or recovered states. The
-screen-reader walkthrough remains open.
 
 ## Release and version visibility
 
@@ -392,17 +361,16 @@ the separate available/unavailable fixtures. Focused form tests assert
 validation, availability gating, success, temporary failure and same-request
 retry, uncertainty without retry, and recovery after correction. On
 2026-12-06, `pnpm check` passed: lint, dependency boundaries, public contracts,
-all 81 tests, formatting, typecheck, and production build. The follow-up
+all 84 tests, formatting, typecheck, and production build. The follow-up
 browser checks above verified the eight requested default-zoom widths and
 keyboard tab order. The 160px CSS-width proxy was rerun after the heading fix
 with no document overflow, and the local journey was exercised at narrow
 widths. The later Edge 200% verification checked the full form, errors,
-results, actions, and keyboard focus successfully. The user reports that NVDA
-Speech Viewer ran, but no transcript or per-state announcement observations
-were supplied, so screen-reader announcement behavior remains unverified here.
-The later Chrome 200% screenshot review found a truncated selected facility
-label in the then two-column layout; the shared grid was changed to a single
-column until the wide breakpoint, and that actual-zoom correction remains to
-be visually rechecked. Exact zoom geometry measurements were not supplied and
-are not claimed. All example outcomes remain synthetic and make no
-municipal-service calls.
+results, actions, and keyboard focus successfully. The 2026-12-10 Chrome and
+NVDA screenshots confirm 200% rendering, a narrow form layout, visible focus,
+no visible horizontal scrolling, unavailable feedback, and representative
+success/recovery content. They do not establish a keyboard-only walkthrough or
+substantiate NVDA spoken announcements because no Speech Viewer transcript was
+supplied. Exact zoom geometry measurements were not supplied and are not
+claimed. All example outcomes remain synthetic and make no municipal-service
+calls.

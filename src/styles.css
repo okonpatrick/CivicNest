@@ -231,10 +231,6 @@ body {
   overflow-wrap: anywhere;
 }
 
-.service-card--full-width {
-  grid-column: 1 / -1;
-}
-
 .permits__request-form {
   display: grid;
   min-width: 0;
@@ -647,6 +643,10 @@ textarea.cn-form-field__input {
 }
 
 @media (min-width: 40rem) {
+  .cn-responsive-form-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
   .page-layout {
     padding-inline: var(--cn-responsive-page-gutter-wide);
   }
@@ -661,10 +661,6 @@ textarea.cn-form-field__input {
 }
 
 @media (min-width: 64rem) {
-  .cn-responsive-form-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
   .service-list {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
